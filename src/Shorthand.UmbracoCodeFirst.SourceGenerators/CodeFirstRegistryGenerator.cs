@@ -109,8 +109,8 @@ public sealed partial class CodeFirstRegistryGenerator : IIncrementalGenerator {
     }
 
     private static void AppendGeneratedCodeAttribute(
-        IndentedStringBuilder builder,
-        bool fullyQualified = false) {
+            IndentedStringBuilder builder,
+            bool fullyQualified = false) {
         builder.Append(fullyQualified
             ? "[global::System.CodeDom.Compiler.GeneratedCode("
             : "[GeneratedCode(");
@@ -146,8 +146,8 @@ public sealed partial class CodeFirstRegistryGenerator : IIncrementalGenerator {
         };
 
     private static (string Name, string Alias) GetPropertyMetadata(
-        AttributeData attribute,
-        AttributeSyntax? syntax) {
+            AttributeData attribute,
+            AttributeSyntax? syntax) {
         var explicitAlias = attribute.ConstructorArguments.Length >= 3;
         var name = GetNameArgument(attribute);
         if (name.Length == 0) {
@@ -225,8 +225,8 @@ public sealed partial class CodeFirstRegistryGenerator : IIncrementalGenerator {
         symbol.GetAttributes().FirstOrDefault(attribute => IsDerivedAttribute(attribute, _validationAttributeMetadataName));
 
     private static ValidationMetadata? GetValidationMetadata(
-        AttributeData? attribute,
-        Compilation compilation) {
+            AttributeData? attribute,
+            Compilation compilation) {
         if (attribute is null) {
             return null;
         }
@@ -280,8 +280,8 @@ public sealed partial class CodeFirstRegistryGenerator : IIncrementalGenerator {
     }
 
     private static IReadOnlyList<object?> GetBaseConstructorArguments(
-        AttributeData attribute,
-        Compilation compilation) {
+            AttributeData attribute,
+            Compilation compilation) {
         if (attribute.AttributeClass is null) {
             return Array.Empty<object?>();
         }

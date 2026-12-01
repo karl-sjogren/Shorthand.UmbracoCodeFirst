@@ -5,9 +5,9 @@ namespace Shorthand.UmbracoCodeFirst.Analyzers;
 
 internal static class CodeFirstAliasDiagnostics {
     public static void ReportDuplicateAliases(
-        CompilationAnalysisContext context,
-        IEnumerable<AliasOccurrence> occurrences,
-        IEnumerable<CompositionOccurrence> compositions) {
+            CompilationAnalysisContext context,
+            IEnumerable<AliasOccurrence> occurrences,
+            IEnumerable<CompositionOccurrence> compositions) {
         var allOccurrences = occurrences.ToArray();
         foreach(var group in allOccurrences
                     .Where(static occurrence => occurrence.Symbol is not IPropertySymbol)
@@ -77,8 +77,8 @@ internal static class CodeFirstAliasDiagnostics {
     }
 
     private static void ReportIfDuplicate(
-        CompilationAnalysisContext context,
-        IEnumerable<AliasOccurrence> group) {
+            CompilationAnalysisContext context,
+            IEnumerable<AliasOccurrence> group) {
         var entries = group
             .OrderBy(static occurrence => occurrence.Location?.SourceSpan.Start ?? int.MaxValue)
             .ToArray();
@@ -91,7 +91,7 @@ internal static class CodeFirstAliasDiagnostics {
     }
 
     private static Dictionary<INamedTypeSymbol, List<INamedTypeSymbol>> BuildCompositionGraph(
-        IEnumerable<CompositionOccurrence> compositions) {
+            IEnumerable<CompositionOccurrence> compositions) {
         var graph = new Dictionary<INamedTypeSymbol, List<INamedTypeSymbol>>(
             SymbolEqualityComparer.Default);
         foreach(var composition in compositions.Where(static composition => composition.TargetHasDocumentType)) {
@@ -107,9 +107,9 @@ internal static class CodeFirstAliasDiagnostics {
     }
 
     private static void CollectEffectiveCompositionTypes(
-        INamedTypeSymbol source,
-        IReadOnlyDictionary<INamedTypeSymbol, List<INamedTypeSymbol>> graph,
-        HashSet<INamedTypeSymbol> effectiveTypes) {
+            INamedTypeSymbol source,
+            IReadOnlyDictionary<INamedTypeSymbol, List<INamedTypeSymbol>> graph,
+            HashSet<INamedTypeSymbol> effectiveTypes) {
         if(!effectiveTypes.Add(source)
             || !graph.TryGetValue(source, out var targets)) {
             return;

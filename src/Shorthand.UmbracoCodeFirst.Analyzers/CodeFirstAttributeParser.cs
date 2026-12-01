@@ -4,9 +4,9 @@ namespace Shorthand.UmbracoCodeFirst.Analyzers;
 
 internal static class CodeFirstAttributeParser {
     public static bool TryGetAlias(
-        AttributeData attribute,
-        ISymbol symbol,
-        out AliasOccurrence occurrence) {
+            AttributeData attribute,
+            ISymbol symbol,
+            out AliasOccurrence occurrence) {
         occurrence = null!;
         var attributeName = attribute.AttributeClass?.Name ?? string.Empty;
         if(attributeName is not (
@@ -69,9 +69,9 @@ internal static class CodeFirstAttributeParser {
     }
 
     public static bool TryGetLayout(
-        AttributeData attribute,
-        ISymbol symbol,
-        out AliasOccurrence occurrence) {
+            AttributeData attribute,
+            ISymbol symbol,
+            out AliasOccurrence occurrence) {
         occurrence = null!;
         var attributeName = attribute.AttributeClass?.Name ?? string.Empty;
         if(attributeName is not ("UCFGroupAttribute" or "UCFTabAttribute")) {
@@ -110,9 +110,9 @@ internal static class CodeFirstAttributeParser {
     }
 
     public static bool TryGetValidation(
-        AttributeData attribute,
-        ISymbol symbol,
-        out ValidationOccurrence occurrence) {
+            AttributeData attribute,
+            ISymbol symbol,
+            out ValidationOccurrence occurrence) {
         occurrence = null!;
         var attributeClass = attribute.AttributeClass;
         if(attributeClass?.Name != "UCFValidationAttribute"
@@ -138,9 +138,9 @@ internal static class CodeFirstAttributeParser {
     }
 
     public static bool TryGetComposition(
-        AttributeData attribute,
-        INamedTypeSymbol source,
-        out CompositionOccurrence occurrence) {
+            AttributeData attribute,
+            INamedTypeSymbol source,
+            out CompositionOccurrence occurrence) {
         occurrence = null!;
         if(attribute.AttributeClass?.Name != "UCFCompositeAttribute"
             || attribute.ConstructorArguments.Length == 0
@@ -159,9 +159,9 @@ internal static class CodeFirstAttributeParser {
     }
 
     public static bool TryGetDataType(
-        AttributeData attribute,
-        ISymbol symbol,
-        out DataTypeOccurrence occurrence) {
+            AttributeData attribute,
+            ISymbol symbol,
+            out DataTypeOccurrence occurrence) {
         occurrence = null!;
         if(attribute.AttributeClass?.Name != "UCFDataTypeAttribute") {
             return false;
@@ -192,9 +192,9 @@ internal static class CodeFirstAttributeParser {
     }
 
     public static bool TryGetEditorProperty(
-        AttributeData attribute,
-        IPropertySymbol property,
-        out EditorPropertyOccurrence occurrence) {
+            AttributeData attribute,
+            IPropertySymbol property,
+            out EditorPropertyOccurrence occurrence) {
         occurrence = null!;
         if(attribute.AttributeClass?.Name != "UCFPropertyAttribute") {
             return false;

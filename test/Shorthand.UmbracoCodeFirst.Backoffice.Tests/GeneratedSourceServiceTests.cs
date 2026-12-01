@@ -1,8 +1,8 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Hosting;
-using Shorthand.UmbracoCodeFirst.Backoffice.Controllers;
 using Shorthand.UmbracoCodeFirst.Backoffice.Contracts;
+using Shorthand.UmbracoCodeFirst.Backoffice.Controllers;
 using Shorthand.UmbracoCodeFirst.Backoffice.GeneratedSources;
 using Shorthand.UmbracoCodeFirst.Backoffice.Models;
 using Shorthand.UmbracoCodeFirst.Contracts;

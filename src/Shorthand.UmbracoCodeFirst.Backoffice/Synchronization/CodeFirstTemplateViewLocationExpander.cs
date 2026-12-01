@@ -23,8 +23,8 @@ internal sealed class CodeFirstTemplateViewLocationExpander(
     }
 
     public IEnumerable<string> ExpandViewLocations(
-        ViewLocationExpanderContext context,
-        IEnumerable<string> viewLocations) =>
+            ViewLocationExpanderContext context,
+            IEnumerable<string> viewLocations) =>
         context.Values.TryGetValue("Shorthand.UmbracoCodeFirst.TemplatePath", out var path) && path is not null
             ? new[] { path.Replace('\\', '/') }.Concat(viewLocations)
             : viewLocations;

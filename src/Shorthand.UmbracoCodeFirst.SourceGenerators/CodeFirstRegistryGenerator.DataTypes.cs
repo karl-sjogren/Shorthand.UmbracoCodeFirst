@@ -14,22 +14,22 @@ public sealed partial class CodeFirstRegistryGenerator {
         "Invalid Data Type configuration type",
         "Configuration type '{0}' for Data Type '{1}' must expose either a public constant string named 'Json' or supported public constant settings",
         "CodeFirst",
-        DiagnosticSeverity.Error,
-        isEnabledByDefault: true);
+            DiagnosticSeverity.Error,
+            isEnabledByDefault: true);
 
     private static readonly DiagnosticDescriptor _unsupportedConfigurationSetting = new(
         "UCF112",
         "Unsupported Data Type configuration setting",
         "Configuration setting '{0}' on '{1}' has type '{2}', which cannot be serialized as editor configuration",
         "CodeFirst",
-        DiagnosticSeverity.Error,
-        isEnabledByDefault: true);
+            DiagnosticSeverity.Error,
+            isEnabledByDefault: true);
 
     private static Compilation EmitDataTypeAliases(
-        SourceProductionContext context,
-        ImmutableArray<INamedTypeSymbol> definitions,
-        Compilation compilation,
-        List<CapturedSource>? capturedSources) {
+            SourceProductionContext context,
+            ImmutableArray<INamedTypeSymbol> definitions,
+            Compilation compilation,
+            List<CapturedSource>? capturedSources) {
         var parseOptions = compilation.SyntaxTrees.FirstOrDefault()?.Options as CSharpParseOptions;
         foreach (var definition in definitions) {
             if (FindAttribute(definition, _dataTypeAttributeMetadataName) is not AttributeData dataTypeAttribute) {
@@ -74,7 +74,7 @@ public sealed partial class CodeFirstRegistryGenerator {
     }
 
     private static IReadOnlyDictionary<string, string> BuildDataTypeAliasMap(
-        ImmutableArray<INamedTypeSymbol> definitions) {
+            ImmutableArray<INamedTypeSymbol> definitions) {
         var aliases = new Dictionary<string, string>(StringComparer.Ordinal);
         foreach (var definition in definitions) {
             if (FindAttribute(definition, _dataTypeAttributeMetadataName) is not AttributeData dataTypeAttribute) {
@@ -90,9 +90,9 @@ public sealed partial class CodeFirstRegistryGenerator {
     }
 
     private static string GetDataTypeArgument(
-        AttributeData attribute,
-        IReadOnlyDictionary<string, string> dataTypeAliases,
-        AttributeSyntax? syntax = null) {
+            AttributeData attribute,
+            IReadOnlyDictionary<string, string> dataTypeAliases,
+            AttributeSyntax? syntax = null) {
         syntax ??= attribute.ApplicationSyntaxReference?.GetSyntax() as AttributeSyntax;
         if(syntax?.ArgumentList?.Arguments.Count(static argument => argument.NameColon is null && argument.NameEquals is null) == 1) {
             return string.Empty;
@@ -147,8 +147,8 @@ public sealed partial class CodeFirstRegistryGenerator {
     }
 
     private static string GetConfigurationJsonLiteral(
-        AttributeData attribute,
-        SourceProductionContext context) {
+            AttributeData attribute,
+            SourceProductionContext context) {
         if(GetConfigurationType(attribute) is { } typedConfigurationType) {
             var typedJson = BuildConfigurationJson(
                 typedConfigurationType,
@@ -188,8 +188,8 @@ public sealed partial class CodeFirstRegistryGenerator {
     }
 
     private static string BuildEditorConfiguration(
-        AttributeData attribute,
-        SourceProductionContext context) {
+            AttributeData attribute,
+            SourceProductionContext context) {
         if(GetConfigurationType(attribute) is not { } configurationType) {
             return "null";
         }
@@ -247,10 +247,10 @@ public sealed partial class CodeFirstRegistryGenerator {
     }
 
     private static string? BuildConfigurationJson(
-        INamedTypeSymbol configurationType,
-        SourceProductionContext context,
-        bool reportUnsupported,
-        out bool unsupported) {
+            INamedTypeSymbol configurationType,
+            SourceProductionContext context,
+            bool reportUnsupported,
+            out bool unsupported) {
         unsupported = false;
         var jsonField = configurationType.GetMembers("Json")
             .OfType<IFieldSymbol>()

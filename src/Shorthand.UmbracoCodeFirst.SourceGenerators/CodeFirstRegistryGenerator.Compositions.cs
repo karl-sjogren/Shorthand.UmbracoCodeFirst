@@ -9,11 +9,11 @@ public sealed partial class CodeFirstRegistryGenerator {
         "Conflicting generated composite member",
         "Cannot generate composite model for '{0}': member '{1}' conflicts with {2}",
         "CodeFirst",
-        DiagnosticSeverity.Error,
-        isEnabledByDefault: true);
+            DiagnosticSeverity.Error,
+            isEnabledByDefault: true);
 
     private static Dictionary<INamedTypeSymbol, ImmutableArray<INamedTypeSymbol>> BuildCompositionGraph(
-        ImmutableArray<INamedTypeSymbol> definitions) {
+            ImmutableArray<INamedTypeSymbol> definitions) {
         var models = definitions.Where(static definition => FindDocumentTypeAttribute(definition) is not null).ToArray();
         var modelSet = new HashSet<INamedTypeSymbol>(models, SymbolEqualityComparer.Default);
         var graph = new Dictionary<INamedTypeSymbol, ImmutableArray<INamedTypeSymbol>>(SymbolEqualityComparer.Default);
@@ -43,10 +43,10 @@ public sealed partial class CodeFirstRegistryGenerator {
     }
 
     private static bool Reaches(
-        INamedTypeSymbol current,
-        INamedTypeSymbol target,
-        IReadOnlyDictionary<INamedTypeSymbol, ImmutableArray<INamedTypeSymbol>> graph,
-        HashSet<INamedTypeSymbol> visited) {
+            INamedTypeSymbol current,
+            INamedTypeSymbol target,
+            IReadOnlyDictionary<INamedTypeSymbol, ImmutableArray<INamedTypeSymbol>> graph,
+            HashSet<INamedTypeSymbol> visited) {
         if(SymbolEqualityComparer.Default.Equals(current, target)) {
             return true;
         }
@@ -56,8 +56,8 @@ public sealed partial class CodeFirstRegistryGenerator {
     }
 
     private static ImmutableArray<INamedTypeSymbol> GetEffectiveCompositions(
-        INamedTypeSymbol model,
-        IReadOnlyDictionary<INamedTypeSymbol, ImmutableArray<INamedTypeSymbol>> graph) {
+            INamedTypeSymbol model,
+            IReadOnlyDictionary<INamedTypeSymbol, ImmutableArray<INamedTypeSymbol>> graph) {
         var result = new List<INamedTypeSymbol>();
         var visited = new HashSet<INamedTypeSymbol>(SymbolEqualityComparer.Default) { model };
         void Visit(INamedTypeSymbol current) {
@@ -88,9 +88,9 @@ public sealed partial class CodeFirstRegistryGenerator {
             : $"global::{model.ContainingNamespace.ToDisplayString()}.") + EscapeIdentifier("I" + model.Name);
 
     private static void RemoveConflictingCompositions(
-        SourceProductionContext context,
-        Dictionary<INamedTypeSymbol, ImmutableArray<INamedTypeSymbol>> graph,
-        Compilation compilation) {
+            SourceProductionContext context,
+            Dictionary<INamedTypeSymbol, ImmutableArray<INamedTypeSymbol>> graph,
+            Compilation compilation) {
         var targets = new HashSet<INamedTypeSymbol>(graph.Values.SelectMany(static value => value), SymbolEqualityComparer.Default);
         var invalid = new HashSet<INamedTypeSymbol>(SymbolEqualityComparer.Default);
         foreach(var model in graph.Keys) {

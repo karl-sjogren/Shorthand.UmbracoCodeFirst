@@ -12,14 +12,14 @@ public sealed partial class CodeFirstRegistryGenerator {
         "Unsupported published model property type",
         "Property '{0}' on content type '{1}' has type '{2}', which cannot be generated as a published model property",
         "CodeFirst",
-        DiagnosticSeverity.Error,
-        isEnabledByDefault: true);
+            DiagnosticSeverity.Error,
+            isEnabledByDefault: true);
 
     private static void EmitPublishedModels(
-        SourceProductionContext context,
-        ImmutableArray<INamedTypeSymbol> definitions,
-        Compilation compilation,
-        List<CapturedSource>? capturedSources) {
+            SourceProductionContext context,
+            ImmutableArray<INamedTypeSymbol> definitions,
+            Compilation compilation,
+            List<CapturedSource>? capturedSources) {
         var graph = BuildCompositionGraph(definitions);
         RemoveConflictingCompositions(context, graph, compilation);
         var compositeTargets = new HashSet<INamedTypeSymbol>(
@@ -41,11 +41,11 @@ public sealed partial class CodeFirstRegistryGenerator {
     }
 
     private static string BuildPublishedModel(
-        INamedTypeSymbol definition,
-        AttributeData documentTypeAttribute,
-        SourceProductionContext context,
-        IReadOnlyDictionary<INamedTypeSymbol, ImmutableArray<INamedTypeSymbol>> graph,
-        bool isComposite) {
+            INamedTypeSymbol definition,
+            AttributeData documentTypeAttribute,
+            SourceProductionContext context,
+            IReadOnlyDictionary<INamedTypeSymbol, ImmutableArray<INamedTypeSymbol>> graph,
+            bool isComposite) {
         var namespaceName = definition.ContainingNamespace.IsGlobalNamespace
             ? null
             : definition.ContainingNamespace.ToDisplayString();
@@ -222,11 +222,11 @@ public sealed partial class CodeFirstRegistryGenerator {
         && type.SpecialType != SpecialType.System_Void;
 
     private static void AppendCompositeInterface(
-        IndentedStringBuilder builder,
-        INamedTypeSymbol definition,
-        bool isElement,
-        ImmutableArray<INamedTypeSymbol> compositions,
-        IEnumerable<IPropertySymbol> properties) {
+            IndentedStringBuilder builder,
+            INamedTypeSymbol definition,
+            bool isElement,
+            ImmutableArray<INamedTypeSymbol> compositions,
+            IEnumerable<IPropertySymbol> properties) {
         builder.Append("public partial interface ");
         builder.Append(EscapeIdentifier("I" + definition.Name));
         builder.Append(isElement ? " : IPublishedElement" : " : IPublishedContent");

@@ -8,9 +8,9 @@ namespace Shorthand.UmbracoCodeFirst.Backoffice.Synchronization;
 
 internal static class BlockEditorConfigurationResolver {
     public static string Resolve(
-        CodeFirstDefinition definition,
-        IContentTypeService contentTypes,
-        ICodeFirstOwnershipStore ownership) {
+            CodeFirstDefinition definition,
+            IContentTypeService contentTypes,
+            ICodeFirstOwnershipStore ownership) {
         var configuration = definition.EditorConfiguration!;
         var json = JsonNode.Parse(configuration.Json)?.AsObject()
             ?? throw new InvalidOperationException("The block editor configuration must be a JSON object.");

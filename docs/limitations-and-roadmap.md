@@ -50,6 +50,64 @@ collection layouts and the workspace icon, name and content-first settings are n
 - A Document Type that already exists without the marker is skipped, not adopted.
 - Analyzer help links point at the `feature/initial-implementation` branch until merged.
 
+## Backoffice parity gaps (Umbraco 18)
+
+### Document Type settings
+
+- **History cleanup** – `HistoryCleanup` settings (enable/disable, keep all versions, keep latest versions
+  for days)
+- **Per-property culture variations** – `Variations` on individual properties, not just at type level
+- **Mandatory with message** – `MandatoryMessage` custom validation message for mandatory fields
+
+### Member Type settings
+
+- **IsSensitive** – masks property values in backoffice for sensitive member data
+- **MemberCanView** – controls whether members can view this property value
+- **MemberCanEdit** – controls whether members can edit this property value
+- **Compositions** – member types cannot currently use `UCFComposite`
+
+### Media Type settings
+
+- **Compositions** – media types cannot currently use `UCFComposite`
+
+### Template settings
+
+- **Master template** – specifying a parent/master template for layout inheritance
+- **Code-first template creation** – currently requires pre-existing Razor files
+
+### Collection settings
+
+- **Custom grid view alias** – grid always uses built-in `Umb.CollectionView.{entity}.Grid`; table view
+  supports `ListViewAlias`
+- **Workspace icon** – custom icon for the collection workspace
+- **Workspace name** – custom name for the collection workspace
+- **Content-first mode** – toggle between content-first vs collection-first display
+- **Bulk action configuration** – configure which bulk actions are available
+
+### Data Type / Property Editor configurations
+
+Editors with partial typed configuration (raw JSON only for some properties):
+
+- **Checkbox List** – `Items` is raw JSON only
+- **Color Picker** – `Items` (color palette) is raw JSON only
+- **Content Picker** – `DynamicRoot` is raw JSON only
+- **Document Picker** – `DynamicRoot` is raw JSON only
+- **Dropdown** – `Items` is raw JSON only
+- **Eye Dropper** – `Items` is raw JSON only
+- **File Upload** – `FileExtensions` is raw JSON only
+- **Image Cropper** – `Crops` is raw JSON only (Media Picker has typed crops)
+- **Radio Button List** – `Items` is raw JSON only
+
+### Property settings
+
+- **SupportsReadOnly** – mark property as supporting read-only mode
+
+### Additional Umbraco features
+
+- **Webhook configuration** – per-document-type webhook event triggers
+- **Document blueprints** – content blueprints/scaffolds
+- **Segment variations** – property-level segment configuration
+
 ## Possible next stages
 
 1. Add concrete list-view entity aliases/keys.

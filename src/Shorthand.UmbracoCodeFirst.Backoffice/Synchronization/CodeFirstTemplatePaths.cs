@@ -26,14 +26,14 @@ internal sealed class CodeFirstTemplatePaths(
     internal const string OwnershipKeyPrefix = "shorthand.umbraco-codefirst:template:";
 
     private readonly ConcurrentDictionary<string, string> _paths = new(
-        registry.Definitions
+            registry.Definitions
             .Where(definition => definition.Kind == CodeFirstDefinitionKind.Template
                 && (customViews is not null || IsNested(definition.TemplateViewPath)))
             .GroupBy(definition => definition.Alias, StringComparer.OrdinalIgnoreCase)
             .Where(group => group.Count() == 1)
             .Select(group => new KeyValuePair<string, string>(group.Key,
                 group.Single().TemplateViewPath ?? group.Single().Alias + ".cshtml")),
-        StringComparer.OrdinalIgnoreCase);
+            StringComparer.OrdinalIgnoreCase);
 
     private readonly ConcurrentDictionary<string, Guid> _verified = new(StringComparer.OrdinalIgnoreCase);
 

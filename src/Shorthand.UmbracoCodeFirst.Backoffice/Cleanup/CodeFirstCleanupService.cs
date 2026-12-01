@@ -246,9 +246,9 @@ internal sealed class CodeFirstCleanupService(
     }
 
     private static void AddObsoleteMembers(
-        ICollection<CodeFirstCleanupItem> items,
-        IContentTypeComposition contentType,
-        CodeFirstDefinition definition) {
+            ICollection<CodeFirstCleanupItem> items,
+            IContentTypeComposition contentType,
+            CodeFirstDefinition definition) {
         var propertiesByAlias = definition.Properties
             .ToDictionary(property => property.Alias, StringComparer.OrdinalIgnoreCase);
         var compositionPropertyAliases = contentType.CompositionPropertyTypes
@@ -307,11 +307,11 @@ internal sealed class CodeFirstCleanupService(
     }
 
     private void AddTypeCleanupItems<T>(
-        ICollection<CodeFirstCleanupItem> items,
-        T type,
-        CodeFirstDefinitionKind kind,
-        IReadOnlySet<string> aliases)
-        where T : class, IContentTypeComposition {
+            ICollection<CodeFirstCleanupItem> items,
+            T type,
+            CodeFirstDefinitionKind kind,
+            IReadOnlySet<string> aliases)
+            where T : class, IContentTypeComposition {
         if(!IsOwned(type, type.Alias)) {
             return;
         }
@@ -337,8 +337,8 @@ internal sealed class CodeFirstCleanupService(
             StringComparison.Ordinal) == true;
 
     private static bool TryGetOwnedAlias(
-        IDictionary<string, object> configuration,
-        out string? alias) {
+            IDictionary<string, object> configuration,
+            out string? alias) {
         if(configuration.TryGetValue(_ownershipKey, out var value)
             && value is string stringValue) {
             alias = stringValue;

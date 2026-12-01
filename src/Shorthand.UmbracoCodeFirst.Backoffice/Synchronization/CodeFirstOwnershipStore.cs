@@ -21,9 +21,9 @@ internal sealed class CodeFirstOwnershipStore(IKeyValueService keyValueService) 
     }
 
     public void Set(
-        string alias,
-        Guid documentTypeKey,
-        IEnumerable<string> compositionAliases) {
+            string alias,
+            Guid documentTypeKey,
+            IEnumerable<string> compositionAliases) {
         var ownership = new CodeFirstDocumentTypeOwnership(
             documentTypeKey,
             alias,

@@ -12,20 +12,20 @@ public sealed partial class CodeFirstRegistryGenerator {
     }
 
     private static void AddGeneratedSource(
-        SourceProductionContext context,
-        string fileName,
-        string content,
-        List<CapturedSource>? capturedSources,
-        INamedTypeSymbol? definition = null) {
+            SourceProductionContext context,
+            string fileName,
+            string content,
+            List<CapturedSource>? capturedSources,
+            INamedTypeSymbol? definition = null) {
         context.AddSource(fileName, content);
         capturedSources?.Add(new CapturedSource(fileName, content, definition));
     }
 
     private static void EmitSourceCatalog(
-        SourceProductionContext context,
-        ImmutableArray<INamedTypeSymbol> definitions,
-        IReadOnlyList<TemplateDefinition> templates,
-        IReadOnlyList<CapturedSource> sources) {
+            SourceProductionContext context,
+            ImmutableArray<INamedTypeSymbol> definitions,
+            IReadOnlyList<TemplateDefinition> templates,
+            IReadOnlyList<CapturedSource> sources) {
         var trees = new Dictionary<SyntaxTree, HashSet<int>>();
         for(var index = 0; index < definitions.Length; index++) {
             foreach(var declaration in definitions[index].DeclaringSyntaxReferences) {

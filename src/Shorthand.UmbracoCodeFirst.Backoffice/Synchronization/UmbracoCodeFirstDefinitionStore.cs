@@ -35,8 +35,8 @@ internal sealed class UmbracoCodeFirstDefinitionStore(
     private readonly ConcurrentDictionary<string, IDataType> _ownedDataTypes = new(StringComparer.Ordinal);
 
     public async Task<SynchronizationResult> PrepareBlockDataTypeAsync(
-        CodeFirstDefinition definition,
-        CancellationToken cancellationToken) {
+            CodeFirstDefinition definition,
+            CancellationToken cancellationToken) {
         cancellationToken.ThrowIfCancellationRequested();
         if(await FindOwnedDataTypeAsync(definition.Alias) is not null) {
             return new(SynchronizationStatus.Unchanged);
@@ -730,8 +730,8 @@ internal sealed class UmbracoCodeFirstDefinitionStore(
     }
 
     private static bool ApplyConfiguration(
-        IDataType dataType,
-        string? configurationJson) {
+            IDataType dataType,
+            string? configurationJson) {
         if(string.IsNullOrWhiteSpace(configurationJson)) {
             return false;
         }

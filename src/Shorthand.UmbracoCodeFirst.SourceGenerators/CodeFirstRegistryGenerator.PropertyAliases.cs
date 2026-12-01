@@ -13,29 +13,29 @@ public sealed partial class CodeFirstRegistryGenerator {
         "Property alias constants conflict",
         "Cannot generate property aliases for '{0}' because it already declares a member named 'PropertyAliases'",
         "CodeFirst",
-        DiagnosticSeverity.Error,
-        isEnabledByDefault: true);
+            DiagnosticSeverity.Error,
+            isEnabledByDefault: true);
 
     private static readonly DiagnosticDescriptor _unresolvedPropertyAlias = new(
         "UCF117",
         "Unresolved generated property alias",
         "Generated property alias '{0}' cannot be used in a code-first attribute in the same compilation; use a string constant or reference a compiled model",
         "CodeFirst",
-        DiagnosticSeverity.Error,
-        isEnabledByDefault: true);
+            DiagnosticSeverity.Error,
+            isEnabledByDefault: true);
 
     private static readonly DiagnosticDescriptor _unsupportedPropertyAliasContainer = new(
         "UCF118",
         "Cannot generate property aliases",
         "Cannot generate property aliases for '{0}': its containing types must be partial and it cannot be file-local",
         "CodeFirst",
-        DiagnosticSeverity.Error,
-        isEnabledByDefault: true);
+            DiagnosticSeverity.Error,
+            isEnabledByDefault: true);
 
     private static void EmitOtherPropertyAliases(
-        SourceProductionContext context,
-        ImmutableArray<INamedTypeSymbol> definitions,
-        List<CapturedSource>? capturedSources) {
+            SourceProductionContext context,
+            ImmutableArray<INamedTypeSymbol> definitions,
+            List<CapturedSource>? capturedSources) {
         foreach(var definition in definitions) {
             if(FindContentTypeAttribute(definition) is null || FindDocumentTypeAttribute(definition) is not null
                 || !definition.GetMembers().OfType<IPropertySymbol>()
@@ -86,10 +86,10 @@ public sealed partial class CodeFirstRegistryGenerator {
     }
 
     private static void AppendPropertyAliases(
-        IndentedStringBuilder builder,
-        INamedTypeSymbol definition,
-        SourceProductionContext context,
-        IEnumerable<IPropertySymbol>? effectiveProperties = null) {
+            IndentedStringBuilder builder,
+            INamedTypeSymbol definition,
+            SourceProductionContext context,
+            IEnumerable<IPropertySymbol>? effectiveProperties = null) {
         var properties = (effectiveProperties ?? GetDeclaredModelProperties(definition))
             .OrderBy(static property => property.Name, StringComparer.Ordinal)
             .ToArray();
@@ -170,9 +170,9 @@ public sealed partial class CodeFirstRegistryGenerator {
     }
 
     private static void ReportUnresolvedPropertyAliasArguments(
-        SourceProductionContext context,
-        ImmutableArray<INamedTypeSymbol> definitions,
-        Compilation compilation) {
+            SourceProductionContext context,
+            ImmutableArray<INamedTypeSymbol> definitions,
+            Compilation compilation) {
         foreach(var definition in definitions) {
             foreach(var symbol in new[] { (ISymbol)definition }.Concat(definition.GetMembers())) {
                 foreach(var attribute in symbol.GetAttributes()) {

@@ -7,128 +7,128 @@ internal static class CodeFirstDiagnosticDescriptors {
         "https://github.com/karl-sjogren/Shorthand.UmbracoCodeFirst/blob/develop/docs/analyzers";
 
     public static readonly DiagnosticDescriptor InvalidAlias = new(
-        CodeFirstDiagnosticIds.InvalidAlias,
+            CodeFirstDiagnosticIds.InvalidAlias,
         "Invalid code-first alias",
         "Alias '{0}' contains characters that are not valid for a code-first alias",
         "CodeFirst",
-        DiagnosticSeverity.Error,
-        isEnabledByDefault: true,
-        helpLinkUri: DocumentationBaseUrl + "/UCF100.md",
-        customTags: ["CompilationEnd"]);
+            DiagnosticSeverity.Error,
+            isEnabledByDefault: true,
+            helpLinkUri: DocumentationBaseUrl + "/UCF100.md",
+            customTags: ["CompilationEnd"]);
 
     public static readonly DiagnosticDescriptor DuplicateAlias = new(
-        CodeFirstDiagnosticIds.DuplicateAlias,
+            CodeFirstDiagnosticIds.DuplicateAlias,
         "Duplicate code-first alias",
         "Alias '{0}' is declared more than once in the same code-first scope",
         "CodeFirst",
-        DiagnosticSeverity.Warning,
-        isEnabledByDefault: true,
-        helpLinkUri: DocumentationBaseUrl + "/UCF101.md",
-        customTags: ["CompilationEnd"]);
+            DiagnosticSeverity.Warning,
+            isEnabledByDefault: true,
+            helpLinkUri: DocumentationBaseUrl + "/UCF101.md",
+            customTags: ["CompilationEnd"]);
 
     public static readonly DiagnosticDescriptor DuplicateLayout = new(
-        CodeFirstDiagnosticIds.DuplicateLayout,
+            CodeFirstDiagnosticIds.DuplicateLayout,
         "Repeated layout configuration",
         "The {0} alias '{1}' is repeated; use one shared derived attribute",
         "CodeFirst",
-        DiagnosticSeverity.Warning,
-        isEnabledByDefault: true,
-        helpLinkUri: DocumentationBaseUrl + "/UCF102.md",
-        customTags: ["CompilationEnd"]);
+            DiagnosticSeverity.Warning,
+            isEnabledByDefault: true,
+            helpLinkUri: DocumentationBaseUrl + "/UCF102.md",
+            customTags: ["CompilationEnd"]);
 
     public static readonly DiagnosticDescriptor DuplicateValidation = new(
-        CodeFirstDiagnosticIds.DuplicateValidation,
+            CodeFirstDiagnosticIds.DuplicateValidation,
         "Repeated validation configuration",
         "The validation '{0}' is repeated; use one shared derived UCFValidation attribute",
         "CodeFirst",
-        DiagnosticSeverity.Info,
-        isEnabledByDefault: true,
-        helpLinkUri: DocumentationBaseUrl + "/UCF103.md",
-        customTags: ["CompilationEnd"]);
+            DiagnosticSeverity.Info,
+            isEnabledByDefault: true,
+            helpLinkUri: DocumentationBaseUrl + "/UCF103.md",
+            customTags: ["CompilationEnd"]);
 
     public static readonly DiagnosticDescriptor UnsupportedPropertyType = new(
-        CodeFirstDiagnosticIds.UnsupportedPropertyType,
+            CodeFirstDiagnosticIds.UnsupportedPropertyType,
         "Unsupported code-first property type",
         "Property '{0}' has type '{1}', which is not supported by the code-first contract",
         "CodeFirst",
-        DiagnosticSeverity.Warning,
-        isEnabledByDefault: true,
-        helpLinkUri: DocumentationBaseUrl + "/UCF104.md");
+            DiagnosticSeverity.Warning,
+            isEnabledByDefault: true,
+            helpLinkUri: DocumentationBaseUrl + "/UCF104.md");
 
     public static readonly DiagnosticDescriptor PropertyOutsideDocumentType = new(
-        CodeFirstDiagnosticIds.PropertyOutsideDocumentType,
+            CodeFirstDiagnosticIds.PropertyOutsideDocumentType,
         "Code-first property requires a content type",
         "Property '{0}' uses UCFProperty but its containing class is not a UCFDocument",
         "CodeFirst",
-        DiagnosticSeverity.Warning,
-        isEnabledByDefault: true,
-        helpLinkUri: DocumentationBaseUrl + "/UCF105.md");
+            DiagnosticSeverity.Warning,
+            isEnabledByDefault: true,
+            helpLinkUri: DocumentationBaseUrl + "/UCF105.md");
 
     public static readonly DiagnosticDescriptor InvalidCompositionTarget = new(
-        CodeFirstDiagnosticIds.InvalidCompositionTarget,
+            CodeFirstDiagnosticIds.InvalidCompositionTarget,
         "Invalid content composition target",
         "Composition target '{0}' must have UCFDocumentAttribute",
         "CodeFirst",
-        DiagnosticSeverity.Warning,
-        isEnabledByDefault: true,
-        helpLinkUri: DocumentationBaseUrl + "/UCF106.md",
-        customTags: ["CompilationEnd"]);
+            DiagnosticSeverity.Warning,
+            isEnabledByDefault: true,
+            helpLinkUri: DocumentationBaseUrl + "/UCF106.md",
+            customTags: ["CompilationEnd"]);
 
     public static readonly DiagnosticDescriptor InvalidCompositionGraph = new(
-        CodeFirstDiagnosticIds.InvalidCompositionGraph,
+            CodeFirstDiagnosticIds.InvalidCompositionGraph,
         "Invalid content composition graph",
         "Composition from '{0}' to '{1}' is duplicated or creates a composition cycle",
         "CodeFirst",
-        DiagnosticSeverity.Warning,
-        isEnabledByDefault: true,
-        helpLinkUri: DocumentationBaseUrl + "/UCF107.md",
-        customTags: ["CompilationEnd"]);
+            DiagnosticSeverity.Warning,
+            isEnabledByDefault: true,
+            helpLinkUri: DocumentationBaseUrl + "/UCF107.md",
+            customTags: ["CompilationEnd"]);
 
     public static readonly DiagnosticDescriptor UnknownEditorAlias = new(
-        CodeFirstDiagnosticIds.UnknownEditorAlias,
+            CodeFirstDiagnosticIds.UnknownEditorAlias,
         "Unknown Umbraco property editor",
         "Data Type '{0}' references editor alias '{1}', which is not in the built-in editor catalog",
         "CodeFirst",
-        DiagnosticSeverity.Error,
-        isEnabledByDefault: true,
-        helpLinkUri: DocumentationBaseUrl + "/UCF108.md",
-        customTags: ["CompilationEnd"]);
+            DiagnosticSeverity.Error,
+            isEnabledByDefault: true,
+            helpLinkUri: DocumentationBaseUrl + "/UCF108.md",
+            customTags: ["CompilationEnd"]);
 
     public static readonly DiagnosticDescriptor IncompatibleEditorType = new(
-        CodeFirstDiagnosticIds.IncompatibleEditorType,
+            CodeFirstDiagnosticIds.IncompatibleEditorType,
         "Incompatible Umbraco property editor type",
         "Property '{0}' has CLR type '{1}', but editor '{2}' documents return type '{3}'",
         "CodeFirst",
-        DiagnosticSeverity.Warning,
-        isEnabledByDefault: true,
-        helpLinkUri: DocumentationBaseUrl + "/UCF109.md",
-        customTags: ["CompilationEnd"]);
+            DiagnosticSeverity.Warning,
+            isEnabledByDefault: true,
+            helpLinkUri: DocumentationBaseUrl + "/UCF109.md",
+            customTags: ["CompilationEnd"]);
 
     public static readonly DiagnosticDescriptor IncompatibleCompositionType = new(
-        CodeFirstDiagnosticIds.IncompatibleCompositionType,
+            CodeFirstDiagnosticIds.IncompatibleCompositionType,
         "Incompatible content composition type",
         "Composition from '{0}' to '{1}' must use the same DocumentType or ElementType kind",
         "CodeFirst",
-        DiagnosticSeverity.Warning,
-        isEnabledByDefault: true,
-        helpLinkUri: DocumentationBaseUrl + "/UCF110.md",
-        customTags: ["CompilationEnd"]);
+            DiagnosticSeverity.Warning,
+            isEnabledByDefault: true,
+            helpLinkUri: DocumentationBaseUrl + "/UCF110.md",
+            customTags: ["CompilationEnd"]);
 
     public static readonly DiagnosticDescriptor InvalidCollectionConfigurationType = new(
-        CodeFirstDiagnosticIds.InvalidCollectionConfigurationType,
+            CodeFirstDiagnosticIds.InvalidCollectionConfigurationType,
         "Invalid collection configuration type",
         "Collection configuration type '{0}' must inherit from CodeFirstCollectionConfiguration",
         "CodeFirst",
-        DiagnosticSeverity.Error,
-        isEnabledByDefault: true,
-        helpLinkUri: DocumentationBaseUrl + "/UCF115.md");
+            DiagnosticSeverity.Error,
+            isEnabledByDefault: true,
+            helpLinkUri: DocumentationBaseUrl + "/UCF115.md");
 
     public static readonly DiagnosticDescriptor DefaultTemplateNotAllowed = new(
-        CodeFirstDiagnosticIds.DefaultTemplateNotAllowed,
+            CodeFirstDiagnosticIds.DefaultTemplateNotAllowed,
         "Default template must be allowed",
         "Default template '{0}' must be included in AllowedTemplateAliases",
         "CodeFirst",
-        DiagnosticSeverity.Error,
-        isEnabledByDefault: true,
-        helpLinkUri: DocumentationBaseUrl + "/UCF119.md");
+            DiagnosticSeverity.Error,
+            isEnabledByDefault: true,
+            helpLinkUri: DocumentationBaseUrl + "/UCF119.md");
 }

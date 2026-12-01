@@ -23,9 +23,9 @@ public sealed record CodeFirstEditorConfiguration(
     public IReadOnlyDictionary<string, JsonElement>? TypedSettings { get; init; }
 
     public static CodeFirstEditorConfiguration FromJson(
-        string editorId,
+            string editorId,
         [StringSyntax(StringSyntaxAttribute.Json)] string json,
-        int schemaVersion = 1) {
+            int schemaVersion = 1) {
         ArgumentException.ThrowIfNullOrWhiteSpace(editorId);
         ArgumentException.ThrowIfNullOrWhiteSpace(json);
         if(schemaVersion < 1) {
@@ -46,9 +46,9 @@ public sealed record CodeFirstEditorConfiguration(
     }
 
     public static CodeFirstEditorConfiguration FromType(
-        Type configurationType,
-        string editorId,
-        int schemaVersion = 1) {
+            Type configurationType,
+            string editorId,
+            int schemaVersion = 1) {
         ArgumentNullException.ThrowIfNull(configurationType);
         ArgumentException.ThrowIfNullOrWhiteSpace(editorId);
 

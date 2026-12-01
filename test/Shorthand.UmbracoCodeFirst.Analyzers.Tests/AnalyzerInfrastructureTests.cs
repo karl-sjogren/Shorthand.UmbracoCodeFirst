@@ -4,7 +4,8 @@ public class AnalyzerInfrastructureTests : AnalyzerTestBase {
     [Fact]
     public void AnalyzerDescriptors_HaveDocumentationLinks_ReturnFeatureBranchUris() {
         // Arrange
-        const string documentationBaseUrl = CodeFirstDiagnosticDescriptors.DocumentationBaseUrl;
+        const string documentationBaseUrl =
+            "https://github.com/karl-sjogren/Shorthand.UmbracoCodeFirst/blob/develop/docs/analyzers";
 
         // Act
         var descriptors = AllAnalyzers
