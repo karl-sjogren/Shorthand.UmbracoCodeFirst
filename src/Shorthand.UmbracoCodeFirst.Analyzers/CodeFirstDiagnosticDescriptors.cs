@@ -3,9 +3,6 @@ using Microsoft.CodeAnalysis;
 namespace Shorthand.UmbracoCodeFirst.Analyzers;
 
 internal static class CodeFirstDiagnosticDescriptors {
-    internal const string DocumentationBaseUrl =
-        "https://github.com/karl-sjogren/Shorthand.UmbracoCodeFirst/blob/develop/docs/analyzers";
-
     public static readonly DiagnosticDescriptor InvalidAlias = new(
             CodeFirstDiagnosticIds.InvalidAlias,
         "Invalid code-first alias",
@@ -13,7 +10,7 @@ internal static class CodeFirstDiagnosticDescriptors {
         "CodeFirst",
             DiagnosticSeverity.Error,
             isEnabledByDefault: true,
-            helpLinkUri: DocumentationBaseUrl + "/UCF100.md",
+            helpLinkUri: CodeFirstDiagnosticConstants.DocumentationBaseUrl + "/UCF100.md",
             customTags: ["CompilationEnd"]);
 
     public static readonly DiagnosticDescriptor DuplicateAlias = new(
@@ -23,7 +20,7 @@ internal static class CodeFirstDiagnosticDescriptors {
         "CodeFirst",
             DiagnosticSeverity.Warning,
             isEnabledByDefault: true,
-            helpLinkUri: DocumentationBaseUrl + "/UCF101.md",
+            helpLinkUri: CodeFirstDiagnosticConstants.DocumentationBaseUrl + "/UCF101.md",
             customTags: ["CompilationEnd"]);
 
     public static readonly DiagnosticDescriptor DuplicateLayout = new(
@@ -33,7 +30,7 @@ internal static class CodeFirstDiagnosticDescriptors {
         "CodeFirst",
             DiagnosticSeverity.Warning,
             isEnabledByDefault: true,
-            helpLinkUri: DocumentationBaseUrl + "/UCF102.md",
+            helpLinkUri: CodeFirstDiagnosticConstants.DocumentationBaseUrl + "/UCF102.md",
             customTags: ["CompilationEnd"]);
 
     public static readonly DiagnosticDescriptor DuplicateValidation = new(
@@ -43,7 +40,7 @@ internal static class CodeFirstDiagnosticDescriptors {
         "CodeFirst",
             DiagnosticSeverity.Info,
             isEnabledByDefault: true,
-            helpLinkUri: DocumentationBaseUrl + "/UCF103.md",
+            helpLinkUri: CodeFirstDiagnosticConstants.DocumentationBaseUrl + "/UCF103.md",
             customTags: ["CompilationEnd"]);
 
     public static readonly DiagnosticDescriptor UnsupportedPropertyType = new(
@@ -53,7 +50,7 @@ internal static class CodeFirstDiagnosticDescriptors {
         "CodeFirst",
             DiagnosticSeverity.Warning,
             isEnabledByDefault: true,
-            helpLinkUri: DocumentationBaseUrl + "/UCF104.md");
+            helpLinkUri: CodeFirstDiagnosticConstants.DocumentationBaseUrl + "/UCF104.md");
 
     public static readonly DiagnosticDescriptor PropertyOutsideDocumentType = new(
             CodeFirstDiagnosticIds.PropertyOutsideDocumentType,
@@ -62,7 +59,7 @@ internal static class CodeFirstDiagnosticDescriptors {
         "CodeFirst",
             DiagnosticSeverity.Warning,
             isEnabledByDefault: true,
-            helpLinkUri: DocumentationBaseUrl + "/UCF105.md");
+            helpLinkUri: CodeFirstDiagnosticConstants.DocumentationBaseUrl + "/UCF105.md");
 
     public static readonly DiagnosticDescriptor InvalidCompositionTarget = new(
             CodeFirstDiagnosticIds.InvalidCompositionTarget,
@@ -71,7 +68,7 @@ internal static class CodeFirstDiagnosticDescriptors {
         "CodeFirst",
             DiagnosticSeverity.Warning,
             isEnabledByDefault: true,
-            helpLinkUri: DocumentationBaseUrl + "/UCF106.md",
+            helpLinkUri: CodeFirstDiagnosticConstants.DocumentationBaseUrl + "/UCF106.md",
             customTags: ["CompilationEnd"]);
 
     public static readonly DiagnosticDescriptor InvalidCompositionGraph = new(
@@ -81,7 +78,7 @@ internal static class CodeFirstDiagnosticDescriptors {
         "CodeFirst",
             DiagnosticSeverity.Warning,
             isEnabledByDefault: true,
-            helpLinkUri: DocumentationBaseUrl + "/UCF107.md",
+            helpLinkUri: CodeFirstDiagnosticConstants.DocumentationBaseUrl + "/UCF107.md",
             customTags: ["CompilationEnd"]);
 
     public static readonly DiagnosticDescriptor UnknownEditorAlias = new(
@@ -91,7 +88,7 @@ internal static class CodeFirstDiagnosticDescriptors {
         "CodeFirst",
             DiagnosticSeverity.Error,
             isEnabledByDefault: true,
-            helpLinkUri: DocumentationBaseUrl + "/UCF108.md",
+            helpLinkUri: CodeFirstDiagnosticConstants.DocumentationBaseUrl + "/UCF108.md",
             customTags: ["CompilationEnd"]);
 
     public static readonly DiagnosticDescriptor IncompatibleEditorType = new(
@@ -101,7 +98,7 @@ internal static class CodeFirstDiagnosticDescriptors {
         "CodeFirst",
             DiagnosticSeverity.Warning,
             isEnabledByDefault: true,
-            helpLinkUri: DocumentationBaseUrl + "/UCF109.md",
+            helpLinkUri: CodeFirstDiagnosticConstants.DocumentationBaseUrl + "/UCF109.md",
             customTags: ["CompilationEnd"]);
 
     public static readonly DiagnosticDescriptor IncompatibleCompositionType = new(
@@ -111,7 +108,7 @@ internal static class CodeFirstDiagnosticDescriptors {
         "CodeFirst",
             DiagnosticSeverity.Warning,
             isEnabledByDefault: true,
-            helpLinkUri: DocumentationBaseUrl + "/UCF110.md",
+            helpLinkUri: CodeFirstDiagnosticConstants.DocumentationBaseUrl + "/UCF110.md",
             customTags: ["CompilationEnd"]);
 
     public static readonly DiagnosticDescriptor InvalidCollectionConfigurationType = new(
@@ -121,7 +118,7 @@ internal static class CodeFirstDiagnosticDescriptors {
         "CodeFirst",
             DiagnosticSeverity.Error,
             isEnabledByDefault: true,
-            helpLinkUri: DocumentationBaseUrl + "/UCF115.md");
+            helpLinkUri: CodeFirstDiagnosticConstants.DocumentationBaseUrl + "/UCF115.md");
 
     public static readonly DiagnosticDescriptor DefaultTemplateNotAllowed = new(
             CodeFirstDiagnosticIds.DefaultTemplateNotAllowed,
@@ -130,5 +127,5 @@ internal static class CodeFirstDiagnosticDescriptors {
         "CodeFirst",
             DiagnosticSeverity.Error,
             isEnabledByDefault: true,
-            helpLinkUri: DocumentationBaseUrl + "/UCF119.md");
+            helpLinkUri: CodeFirstDiagnosticConstants.DocumentationBaseUrl + "/UCF119.md");
 }
