@@ -138,7 +138,7 @@ public class CompositePublishedModelTests {
         var registry = sources.Single(item => item.HintName == "CodeFirstRegistry.g.cs").SourceText.ToString();
         page.Split("public global::System.String? Title", StringSplitOptions.None).Length.ShouldBe(2);
         left.ShouldContain("interface ILeft : IPublishedContent, global::Shared.IBase");
-        registry.ShouldContain("new global::System.String[] { \"left\", \"right\" }");
+        registry.ShouldContain("CompositionAliases: [\"left\", \"right\"]");
     }
 
     [Theory]
@@ -334,7 +334,7 @@ public class CompositePublishedModelTests {
             .Where(item => item.Severity == DiagnosticSeverity.Error).ShouldBeEmpty();
         var sources = driver.GetRunResult().Results.Single().GeneratedSources;
         sources.Single(item => item.HintName == "CodeFirstRegistry.g.cs").SourceText.ToString()
-            .ShouldContain("new global::System.String[] { \"base\" }");
+            .ShouldContain("CompositionAliases: [\"base\"]");
         sources.Single(item => item.HintName.EndsWith(".PublishedModel.g.cs", StringComparison.Ordinal)).SourceText.ToString()
             .ShouldNotContain("IBase");
     }

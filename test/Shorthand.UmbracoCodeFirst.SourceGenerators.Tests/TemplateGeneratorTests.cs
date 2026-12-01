@@ -18,7 +18,11 @@ public class TemplateGeneratorTests {
 
         // Assert
         var registry = result.GeneratedSources.Single(source => source.HintName == "CodeFirstRegistry.g.cs").SourceText.ToString();
-        registry.ShouldContain("CodeFirstDefinitionKind.Template, \"landingPage\", \"Landing \\\"Page\\\"\"");
+        registry.ShouldContainCode("""
+            Kind: global::Shorthand.UmbracoCodeFirst.Metadata.CodeFirstDefinitionKind.Template,
+            Alias: "landingPage",
+            Name: "Landing \"Page\"",
+            """);
         var aliases = result.GeneratedSources.Single(source => source.HintName == "UmbracoTemplates.g.cs").SourceText.ToString();
         aliases.ShouldContain("public static class UmbracoTemplates");
         aliases.ShouldContain("/// <summary>Template alias generated from <c>Views\\landingPage.cshtml</c>.</summary>");
@@ -38,7 +42,10 @@ public class TemplateGeneratorTests {
 
         // Assert
         var registry = result.GeneratedSources.Single(source => source.HintName == "CodeFirstRegistry.g.cs").SourceText.ToString();
-        registry.ShouldContain("CodeFirstDefinitionKind.Template, \"Features_Blog_Default\"");
+        registry.ShouldContainCode("""
+            CodeFirstDefinitionKind.Template,
+            Alias: "Features_Blog_Default",
+            """);
         registry.ShouldContain("TemplateViewPath: \"Features/Blog/Default.cshtml\"");
         var aliases = result.GeneratedSources.Single(source => source.HintName == "UmbracoTemplates.g.cs").SourceText.ToString();
         aliases.ShouldContain("public static class Features");
@@ -116,7 +123,10 @@ public class TemplateGeneratorTests {
 
         // Assert
         var registry = result.GeneratedSources.Single(source => source.HintName == "CodeFirstRegistry.g.cs").SourceText.ToString();
-        registry.ShouldContain("CodeFirstDefinitionKind.Template, \"Blog_Page\"");
+        registry.ShouldContainCode("""
+            CodeFirstDefinitionKind.Template,
+            Alias: "Blog_Page",
+            """);
         registry.ShouldContain("TemplateViewPath: \"Blog/Page.cshtml\"");
         invalid.Diagnostics.Single().Location.GetLineSpan().Path.ShouldBe(original);
     }
@@ -173,7 +183,11 @@ public class TemplateGeneratorTests {
         aliases.ShouldContain("public const string TemplateNested = \"Nested_nested\";");
         aliases.ShouldNotContain("Local");
         var registry = result.GeneratedSources.Single(source => source.HintName == "CodeFirstRegistry.g.cs").SourceText.ToString();
-        registry.ShouldContain("CodeFirstDefinitionKind.Template, \"page\", \"Page\"");
+        registry.ShouldContainCode("""
+            CodeFirstDefinitionKind.Template,
+            Alias: "page",
+            Name: "Page",
+            """);
         result.Diagnostics.ShouldBeEmpty();
     }
 
@@ -316,7 +330,10 @@ public class TemplateGeneratorTests {
         driver = driver.RemoveAdditionalTexts([contentOnly]).RunGenerators(compilation, TestContext.Current.CancellationToken);
 
         // Assert
-        updated.ShouldContain("\"Page\", \"New\"");
+        updated.ShouldContainCode("""
+            Alias: "Page",
+            Name: "New",
+            """);
         updated.ShouldNotContain("\"Old\"");
         contentUpdated.ShouldNotBe(updated);
         driver.GetRunResult().Results.Single().GeneratedSources.ShouldBeEmpty();
@@ -356,8 +373,10 @@ public class TemplateGeneratorTests {
 
         // Assert
         result.Diagnostics.ShouldBeEmpty();
-        System.Text.RegularExpressions.Regex.IsMatch(registry, "\"page\",\\s*new global::System.String\\[\\]").ShouldBeTrue();
-        registry.ShouldContain("""new global::System.String[] { "other", "page" }""");
+        registry.ShouldContainCode("""
+            DefaultTemplateAlias: "page",
+            AllowedTemplateAliases: ["other", "page"],
+            """);
     }
 
     [Fact]
@@ -391,8 +410,10 @@ public class TemplateGeneratorTests {
 
         // Assert
         result.Diagnostics.ShouldBeEmpty();
-        System.Text.RegularExpressions.Regex.IsMatch(registry, "\"StartPage_StartPage\",\\s*new global::System.String\\[\\]").ShouldBeTrue();
-        registry.ShouldContain("""new global::System.String[] { "StartPage_StartPage" }""");
+        registry.ShouldContainCode("""
+            DefaultTemplateAlias: "StartPage_StartPage",
+            AllowedTemplateAliases: ["StartPage_StartPage"],
+            """);
     }
 
     [Fact]

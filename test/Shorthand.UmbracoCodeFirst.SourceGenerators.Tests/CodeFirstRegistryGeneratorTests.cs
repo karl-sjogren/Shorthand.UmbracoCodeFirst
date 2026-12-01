@@ -40,7 +40,16 @@ public class CodeFirstRegistryGeneratorTests {
         var registry = result.GeneratedSources.Single(item => item.HintName == "CodeFirstRegistry.g.cs").SourceText.ToString();
 
         // Assert
-        registry.ShouldContain("\"headline\", \"Headline\", \"text\", null, null, null, 0, null, null, 0, 7, true, null, null, true, null");
+        registry.ShouldContainCode("""
+                // Declared by Example.Page.Headline
+                new global::Shorthand.UmbracoCodeFirst.Metadata.CodeFirstPropertyDefinition(
+                    Alias: "headline",
+                    Name: "Headline",
+                    DataTypeAlias: "text",
+                    SortOrder: 7,
+                    Mandatory: true,
+                    LabelOnTop: true),
+            """);
     }
 
     [Fact]
@@ -79,8 +88,12 @@ public class CodeFirstRegistryGeneratorTests {
         var registry = result.GeneratedSources.Single(item => item.HintName == "CodeFirstRegistry.g.cs").SourceText.ToString();
 
         // Assert
-        registry.ShouldContain("\"hero\", \"Image\", \"\"");
-        registry.ShouldContain("\"ad9f0cf2-bda2-45d5-9ea1-a63cfc873fd3\"");
+        registry.ShouldContainCode("""
+                    Alias: "hero",
+                    Name: "Image",
+                    DataTypeAlias: "",
+                    DataTypeKey: "ad9f0cf2-bda2-45d5-9ea1-a63cfc873fd3"),
+            """);
         result.Diagnostics.Count(diagnostic => diagnostic.Id == "UCF123").ShouldBe(2);
     }
 
@@ -510,9 +523,9 @@ public class CodeFirstRegistryGeneratorTests {
 
         // Assert
         registrySource.ShouldContain("CodeFirstTypeSettings(");
-        registrySource.ShouldContain("true,");
-        registrySource.ShouldContain("\"Elements/SEO\"");
-        registrySource.ShouldContain("new global::System.String[] { \"baseElement\" }");
+        registrySource.ShouldContain("IsElement: true,");
+        registrySource.ShouldContain("FolderPath: \"Elements/SEO\"");
+        registrySource.ShouldContain("CompositionAliases: [\"baseElement\"]");
         modelSource.ShouldContain("public partial class SeoElement : PublishedElementModel");
         modelSource.ShouldContain("public SeoElement(IPublishedElement content, IPublishedValueFallback publishedValueFallback)");
         modelSource.ShouldContain("ModelItemType = PublishedItemType.Element");
@@ -589,7 +602,7 @@ public class CodeFirstRegistryGeneratorTests {
             .ToString();
 
         // Assert
-        generatedSource.ShouldContain("new global::System.String[] { \"base\" }");
+        generatedSource.ShouldContain("CompositionAliases: [\"base\"]");
     }
 
     [Fact]
@@ -845,10 +858,14 @@ public class CodeFirstRegistryGeneratorTests {
             .SourceText.ToString();
 
         // Assert
-        generatedSource.ShouldContain("\"marketing\"");
-        generatedSource.ShouldContain("\"Marketing\"");
-        generatedSource.ShouldContain("3, \"marketingTab\"");
-        generatedSource.ShouldContain("\"Marketing tab\", 4");
+        generatedSource.ShouldContainCode("""
+                    GroupAlias: "marketing",
+                    GroupName: "Marketing",
+                    GroupSortOrder: 3,
+                    TabAlias: "marketingTab",
+                    TabName: "Marketing tab",
+                    TabSortOrder: 4
+            """);
     }
 
     [Fact]
@@ -915,8 +932,15 @@ public class CodeFirstRegistryGeneratorTests {
             .ToString();
 
         // Assert
-        generatedSource.ShouldContain("\"seo\", \"SEO\", 4");
-        generatedSource.ShouldContain("\"description\", \"Description\"");
+        generatedSource.ShouldContainCode("""
+                    TabAlias: "seo",
+                    TabName: "SEO",
+                    TabSortOrder: 4
+            """);
+        generatedSource.ShouldContainCode("""
+                    Alias: "description",
+                    Name: "Description",
+            """);
     }
 
     [Fact]
@@ -1013,8 +1037,8 @@ public class CodeFirstRegistryGeneratorTests {
             .ToString();
 
         // Assert
-        generatedSource.ShouldContain("\"Umbraco.TextBox\",");
-        generatedSource.ShouldContain("\"Umb.PropertyEditorUi.TextBox\"");
+        generatedSource.ShouldContain("EditorAlias: \"Umbraco.TextBox\",");
+        generatedSource.ShouldContain("EditorUiAlias: \"Umb.PropertyEditorUi.TextBox\"");
         generatedSource.ShouldNotContain("\"\\\"Umbraco.TextBox\\\"\"");
         generatedSource.ShouldNotContain("\"\\\"Umb.PropertyEditorUi.TextBox\\\"\"");
     }
@@ -1081,8 +1105,8 @@ public class CodeFirstRegistryGeneratorTests {
             .Single(generated => generated.HintName == "CodeFirstRegistry.g.cs")
             .SourceText.ToString();
 
-        var definitions = generatedSource.Split('\n')
-            .Where(line => line.Contains("CodeFirstDefinitionKind.DataType", StringComparison.Ordinal))
+        var definitions = GeneratedSourceAssertions.GetRegistryEntries(generatedSource)
+            .Where(entry => entry.Contains("CodeFirstDefinitionKind.DataType", StringComparison.Ordinal))
             .ToArray();
         definitions.Length.ShouldBe(4);
         foreach(var definition in definitions) {
@@ -1096,8 +1120,9 @@ public class CodeFirstRegistryGeneratorTests {
             .ShouldContain("\\\"min\\\":3");
         definitions.Single(line => line.Contains("\"Override\"", StringComparison.Ordinal))
             .ShouldContain("\\\"min\\\":7");
-        definitions.Single(line => line.Contains("\"No Configuration\"", StringComparison.Ordinal))
-            .TrimEnd().ShouldEndWith(", null),");
+        var noConfiguration = definitions.Single(line => line.Contains("\"No Configuration\"", StringComparison.Ordinal));
+        noConfiguration.ShouldNotContain("ConfigurationJson:");
+        noConfiguration.ShouldNotContain("EditorConfiguration:");
     }
 
     [Fact]
@@ -1208,7 +1233,11 @@ public class CodeFirstRegistryGeneratorTests {
             .SourceText
             .ToString();
 
-        generatedSource.ShouldContain("\"description\", \"Description\", \"codeFirstLongText\"");
+        generatedSource.ShouldContainCode("""
+                    Alias: "description",
+                    Name: "Description",
+                    DataTypeAlias: "codeFirstLongText"
+            """);
     }
 
     [Fact]
@@ -1410,13 +1439,13 @@ public class CodeFirstRegistryGeneratorTests {
 
         // Assert
         result.Diagnostics.ShouldBeEmpty();
-        registry.ShouldContain("""new global::System.String[] { "firstArticle", "literalChild", "customAlias", "constantChild", "externalModel", "Constants" }""");
+        registry.ShouldContain("""AllowedChildAliases: ["firstArticle", "literalChild", "customAlias", "constantChild", "externalModel", "Constants"]""");
     }
 
     [Theory]
-    [InlineData("new string[] { }", "new global::System.String[] {  }")]
-    [InlineData("new[] { \"literal\", Constants.Child }", "new global::System.String[] { \"literal\", \"constantChild\" }")]
-    [InlineData("null", "global::System.Array.Empty<string>()")]
+    [InlineData("new string[] { }", "AllowedChildAliases: []")]
+    [InlineData("new[] { \"literal\", Constants.Child }", "AllowedChildAliases: [\"literal\", \"constantChild\"]")]
+    [InlineData("null", "AllowedChildAliases: []")]
     public void GenerateRegistry_AllowedChildren_ResolvedArrays_PreserveValues(string expression, string expected) {
         // Arrange
         var source = $$"""
