@@ -1,3 +1,4 @@
+using System.Reflection;
 using Shorthand.UmbracoCodeFirst.Backoffice.Controllers;
 using Shorthand.UmbracoCodeFirst.Backoffice.Models;
 using Shorthand.UmbracoCodeFirst.Contracts;
@@ -5,7 +6,6 @@ using Shorthand.UmbracoCodeFirst.Metadata;
 using Shorthand.UmbracoCodeFirst.Synchronization;
 using Umbraco.Cms.Core.Models;
 using Umbraco.Cms.Core.Services;
-using System.Reflection;
 
 namespace Shorthand.UmbracoCodeFirst.Backoffice.Tests;
 

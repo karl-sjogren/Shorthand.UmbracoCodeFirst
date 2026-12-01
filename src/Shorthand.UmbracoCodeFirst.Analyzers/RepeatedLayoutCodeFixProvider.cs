@@ -44,9 +44,9 @@ public sealed class RepeatedLayoutCodeFixProvider : CodeFixProvider {
     }
 
     private static async Task<Document> ApplyFixAsync(
-        Document document,
-        LayoutInfo layout,
-        CancellationToken cancellationToken) {
+            Document document,
+            LayoutInfo layout,
+            CancellationToken cancellationToken) {
         var root = await document.GetSyntaxRootAsync(cancellationToken).ConfigureAwait(false);
         if(root is null) {
             return document;
@@ -113,9 +113,9 @@ public sealed class RepeatedLayoutCodeFixProvider : CodeFixProvider {
     }
 
     private static bool TryGetLayoutInfo(
-        SemanticModel semanticModel,
-        AttributeSyntax attribute,
-        out LayoutInfo layout) {
+            SemanticModel semanticModel,
+            AttributeSyntax attribute,
+            out LayoutInfo layout) {
         layout = null!;
         var attributeType = semanticModel.GetTypeInfo(attribute).Type as INamedTypeSymbol;
         if(attributeType is null) {
@@ -184,10 +184,10 @@ public sealed class RepeatedLayoutCodeFixProvider : CodeFixProvider {
     }
 
     private static bool IsMatchingLayout(
-        SemanticModel semanticModel,
-        AttributeSyntax candidate,
-        INamedTypeSymbol expectedType,
-        SeparatedSyntaxList<AttributeArgumentSyntax> expectedArguments) {
+            SemanticModel semanticModel,
+            AttributeSyntax candidate,
+            INamedTypeSymbol expectedType,
+            SeparatedSyntaxList<AttributeArgumentSyntax> expectedArguments) {
         if(semanticModel.GetTypeInfo(candidate).Type is not INamedTypeSymbol candidateType
             || !SymbolEqualityComparer.Default.Equals(candidateType, expectedType)
             || candidate.ArgumentList is null
@@ -234,11 +234,11 @@ public sealed class RepeatedLayoutCodeFixProvider : CodeFixProvider {
     }
 
     private sealed class LayoutInfo(
-        string kind,
-        string generatedName,
-        string generatedSource,
-        TypeDeclarationSyntax containingType,
-        ImmutableArray<AttributeSyntax> matchingAttributes) {
+            string kind,
+            string generatedName,
+            string generatedSource,
+            TypeDeclarationSyntax containingType,
+            ImmutableArray<AttributeSyntax> matchingAttributes) {
         public string Kind { get; } = kind;
         public string GeneratedName { get; } = generatedName;
         public string GeneratedSource { get; } = generatedSource;

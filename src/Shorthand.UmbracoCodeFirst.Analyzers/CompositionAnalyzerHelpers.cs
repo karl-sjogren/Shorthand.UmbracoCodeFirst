@@ -5,8 +5,8 @@ namespace Shorthand.UmbracoCodeFirst.Analyzers;
 
 internal static class CompositionAnalyzerHelpers {
     public static void ReportInvalidGraph(
-        CompilationAnalysisContext context,
-        IEnumerable<CompositionOccurrence> compositions) {
+            CompilationAnalysisContext context,
+            IEnumerable<CompositionOccurrence> compositions) {
         var validCompositions = compositions
             .Where(static occurrence => occurrence.TargetHasDocumentType)
             .ToArray();
@@ -44,11 +44,11 @@ internal static class CompositionAnalyzerHelpers {
     }
 
     private static void Visit(
-        INamedTypeSymbol source,
-        IReadOnlyDictionary<INamedTypeSymbol, List<CompositionOccurrence>> graph,
-        HashSet<INamedTypeSymbol> visiting,
-        HashSet<INamedTypeSymbol> visited,
-        CompilationAnalysisContext context) {
+            INamedTypeSymbol source,
+            IReadOnlyDictionary<INamedTypeSymbol, List<CompositionOccurrence>> graph,
+            HashSet<INamedTypeSymbol> visiting,
+            HashSet<INamedTypeSymbol> visited,
+            CompilationAnalysisContext context) {
         if(visited.Contains(source) || !visiting.Add(source)) {
             return;
         }
@@ -69,8 +69,8 @@ internal static class CompositionAnalyzerHelpers {
     }
 
     private static void Report(
-        CompilationAnalysisContext context,
-        CompositionOccurrence occurrence) {
+            CompilationAnalysisContext context,
+            CompositionOccurrence occurrence) {
         context.ReportDiagnostic(Diagnostic.Create(
             CodeFirstDiagnosticDescriptors.InvalidCompositionGraph,
             occurrence.Location ?? occurrence.Source.Locations.FirstOrDefault(),

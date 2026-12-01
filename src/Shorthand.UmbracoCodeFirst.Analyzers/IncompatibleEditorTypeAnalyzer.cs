@@ -91,9 +91,9 @@ public sealed class IncompatibleEditorTypeAnalyzer : DiagnosticAnalyzer {
     }
 
     private static void Collect(
-        ISymbol symbol,
-        ConcurrentBag<DataTypeOccurrence> dataTypes,
-        ConcurrentBag<EditorPropertyOccurrence> properties) {
+            ISymbol symbol,
+            ConcurrentBag<DataTypeOccurrence> dataTypes,
+            ConcurrentBag<EditorPropertyOccurrence> properties) {
         foreach(var attribute in symbol.GetAttributes()) {
             if(CodeFirstAttributeParser.TryGetDataType(attribute, symbol, out var dataType)) {
                 dataTypes.Add(dataType);

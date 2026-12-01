@@ -25,9 +25,9 @@ public sealed class DuplicateAliasAnalyzer : DiagnosticAnalyzer {
     }
 
     private static void Collect(
-        ISymbol symbol,
-        ConcurrentBag<AliasOccurrence> aliases,
-        ConcurrentBag<CompositionOccurrence> compositions) {
+            ISymbol symbol,
+            ConcurrentBag<AliasOccurrence> aliases,
+            ConcurrentBag<CompositionOccurrence> compositions) {
         foreach(var attribute in symbol.GetAttributes()) {
             if(CodeFirstAttributeParser.TryGetAlias(attribute, symbol, out var alias)
                 || CodeFirstAttributeParser.TryGetLayout(attribute, symbol, out alias)) {

@@ -20,8 +20,8 @@ internal sealed class CodeFirstTemplateDefinitionStore(
     IShortStringHelper shortStringHelper,
     ICodeFirstTemplatePaths templatePaths) : ICodeFirstTemplateDefinitionStore {
     public async Task<SynchronizationStatus> ApplyAsync(
-        CodeFirstDefinition definition,
-        CancellationToken cancellationToken) {
+            CodeFirstDefinition definition,
+            CancellationToken cancellationToken) {
         cancellationToken.ThrowIfCancellationRequested();
         var existing = await templateService.GetAsync(definition.Alias);
         var ownershipKey = CodeFirstTemplatePaths.OwnershipKey(definition.Alias);

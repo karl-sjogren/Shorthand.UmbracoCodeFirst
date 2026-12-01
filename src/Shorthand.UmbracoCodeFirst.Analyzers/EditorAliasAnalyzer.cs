@@ -39,8 +39,8 @@ public sealed class EditorAliasAnalyzer : DiagnosticAnalyzer {
     }
 
     private static void Collect(
-        ISymbol symbol,
-        ConcurrentBag<DataTypeOccurrence> dataTypes) {
+            ISymbol symbol,
+            ConcurrentBag<DataTypeOccurrence> dataTypes) {
         foreach(var attribute in symbol.GetAttributes()) {
             if(CodeFirstAttributeParser.TryGetDataType(attribute, symbol, out var dataType)) {
                 dataTypes.Add(dataType);

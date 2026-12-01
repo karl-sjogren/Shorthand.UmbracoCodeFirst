@@ -13,9 +13,9 @@ internal sealed class CodeFirstGeneratedSourceService : ICodeFirstGeneratedSourc
         : this(registry, environment, DiscoverCatalog(registry, environment)) { }
 
     internal CodeFirstGeneratedSourceService(
-        ICodeFirstDefinitionRegistry registry,
-        IHostEnvironment environment,
-        ICodeFirstGeneratedSourceCatalog? catalog) {
+            ICodeFirstDefinitionRegistry registry,
+            IHostEnvironment environment,
+            ICodeFirstGeneratedSourceCatalog? catalog) {
         _catalog = environment.IsDevelopment() ? catalog : null;
         if(_catalog is null) {
             return;
@@ -38,8 +38,8 @@ internal sealed class CodeFirstGeneratedSourceService : ICodeFirstGeneratedSourc
         _indices.TryGetValue(id, out var index) ? _catalog?.GetSources(index) : null;
 
     private static ICodeFirstGeneratedSourceCatalog? DiscoverCatalog(
-        ICodeFirstDefinitionRegistry registry,
-        IHostEnvironment environment) {
+            ICodeFirstDefinitionRegistry registry,
+            IHostEnvironment environment) {
         if(!environment.IsDevelopment()
             || registry.GetType().FullName != "Shorthand.UmbracoCodeFirst.Generated.GeneratedCodeFirstDefinitionRegistry") {
             return null;

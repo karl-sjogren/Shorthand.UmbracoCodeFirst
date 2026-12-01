@@ -13,32 +13,32 @@ public sealed partial class CodeFirstRegistryGenerator {
         "Unresolved allowed child alias",
         "Allowed child alias expression '{0}' on '{1}' could not be resolved; use a string constant or a generated document type's ModelTypeAlias",
         "CodeFirst",
-        DiagnosticSeverity.Error,
-        isEnabledByDefault: true);
+            DiagnosticSeverity.Error,
+            isEnabledByDefault: true);
 
     private static readonly DiagnosticDescriptor _invalidCollectionConfiguration = new(
         "UCF114",
         "Invalid collection configuration",
         "Collection on '{0}' requires a document or media type and a concrete CodeFirstCollectionConfiguration with a public parameterless constructor",
         "CodeFirst",
-        DiagnosticSeverity.Error,
-        isEnabledByDefault: true);
+            DiagnosticSeverity.Error,
+            isEnabledByDefault: true);
 
     private static readonly DiagnosticDescriptor _invalidPropertyDataType = new(
         "UCF123",
         "Invalid property data type reference",
         "Property '{0}' must specify exactly one data type alias or a valid non-empty GUID data type key",
         "CodeFirst",
-        DiagnosticSeverity.Error,
-        isEnabledByDefault: true);
+            DiagnosticSeverity.Error,
+            isEnabledByDefault: true);
 
     private static void EmitRegistry(
-        SourceProductionContext context,
-        ImmutableArray<INamedTypeSymbol> definitionSymbols,
-        Compilation compilation,
-        Compilation templateCompilation,
-        IReadOnlyList<TemplateDefinition> templates,
-        List<CapturedSource>? capturedSources) {
+            SourceProductionContext context,
+            ImmutableArray<INamedTypeSymbol> definitionSymbols,
+            Compilation compilation,
+            Compilation templateCompilation,
+            IReadOnlyList<TemplateDefinition> templates,
+            List<CapturedSource>? capturedSources) {
         IEnumerable<INamedTypeSymbol> definitions = definitionSymbols
             .OrderBy(static symbol => symbol.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat), StringComparer.Ordinal);
 
@@ -82,13 +82,13 @@ public sealed partial class CodeFirstRegistryGenerator {
     }
 
     private static void AppendDefinition(
-        IndentedStringBuilder builder,
-        INamedTypeSymbol definition,
-        Compilation compilation,
-        Compilation templateCompilation,
-        ImmutableArray<INamedTypeSymbol> definitionSymbols,
-        IReadOnlyDictionary<string, string> dataTypeAliases,
-        SourceProductionContext context) {
+            IndentedStringBuilder builder,
+            INamedTypeSymbol definition,
+            Compilation compilation,
+            Compilation templateCompilation,
+            ImmutableArray<INamedTypeSymbol> definitionSymbols,
+            IReadOnlyDictionary<string, string> dataTypeAliases,
+            SourceProductionContext context) {
         var contentTypeAttribute = FindContentTypeAttribute(definition);
         if (contentTypeAttribute is not null) {
             var name = GetNameArgument(contentTypeAttribute);
@@ -231,12 +231,12 @@ public sealed partial class CodeFirstRegistryGenerator {
     }
 
     private static string BuildTypeSettings(
-        AttributeData attribute,
-        INamedTypeSymbol definition,
-        Compilation compilation,
-        Compilation templateCompilation,
-        ImmutableArray<INamedTypeSymbol> definitions,
-        SourceProductionContext context) {
+            AttributeData attribute,
+            INamedTypeSymbol definition,
+            Compilation compilation,
+            Compilation templateCompilation,
+            ImmutableArray<INamedTypeSymbol> definitions,
+            SourceProductionContext context) {
         var templateAttribute = ReferenceEquals(compilation, templateCompilation)
             ? attribute
             : GetReboundAttribute(attribute, templateCompilation);
@@ -275,7 +275,7 @@ public sealed partial class CodeFirstRegistryGenerator {
     }
 
     private static string BuildCollectionSettings(
-        INamedTypeSymbol definition, AttributeData typeAttribute, SourceProductionContext context) {
+            INamedTypeSymbol definition, AttributeData typeAttribute, SourceProductionContext context) {
         var collection = FindAttribute(definition, _collectionAttributeMetadataName);
         if(collection is null) {
             return "null";
@@ -353,11 +353,11 @@ public sealed partial class CodeFirstRegistryGenerator {
     }
 
     private static string BuildAllowedChildren(
-        AttributeData attribute,
-        INamedTypeSymbol definition,
-        Compilation compilation,
-        ImmutableArray<INamedTypeSymbol> definitions,
-        SourceProductionContext context) {
+            AttributeData attribute,
+            INamedTypeSymbol definition,
+            Compilation compilation,
+            ImmutableArray<INamedTypeSymbol> definitions,
+            SourceProductionContext context) {
         var syntax = attribute.ApplicationSyntaxReference?.GetSyntax() as AttributeSyntax;
         var argument = syntax?.ArgumentList?.Arguments.FirstOrDefault(argument =>
             argument.NameEquals?.Name.Identifier.ValueText == "AllowedChildAliases");

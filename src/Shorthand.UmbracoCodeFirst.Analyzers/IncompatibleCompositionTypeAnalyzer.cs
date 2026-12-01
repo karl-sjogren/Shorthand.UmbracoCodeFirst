@@ -31,8 +31,8 @@ public sealed class IncompatibleCompositionTypeAnalyzer : DiagnosticAnalyzer {
     }
 
     private static void Collect(
-        ISymbol symbol,
-        ConcurrentBag<CompositionOccurrence> compositions) {
+            ISymbol symbol,
+            ConcurrentBag<CompositionOccurrence> compositions) {
         if(symbol is not INamedTypeSymbol source) {
             return;
         }
