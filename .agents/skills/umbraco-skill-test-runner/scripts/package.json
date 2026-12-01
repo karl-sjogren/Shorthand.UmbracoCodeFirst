@@ -7,7 +7,7 @@
     "test": "npx tsx run-tests.ts"
   },
   "dependencies": {
-    "glob": "^14.0.5",
+    "glob": "^14.0.6",
     "tsx": "^4.19.0"
   },
   "devDependencies": {
