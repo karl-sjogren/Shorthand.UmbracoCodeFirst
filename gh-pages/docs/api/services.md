@@ -19,7 +19,7 @@ Umbraco `IComposer`, so it runs automatically. It registers these services, all 
 | `ICodeFirstDefinitionRegistry` | the generated registry, found by `CodeFirstDefinitionRegistryDiscovery.Discover()` | contract and discovery are public |
 | `ICodeFirstSynchronizer` | `SynchronizationCoordinator` (internal), which wraps `CodeFirstSynchronizer` with [cluster coordination](configuration.md#enableclustercoordination) | contract |
 | `CodeFirstSynchronizer` | `CodeFirstSynchronizer` | yes |
-| `ICodeFirstDefinitionStore` | `UmbracoCodeFirstDefinitionStore` (internal), which also implements `ICodeFirstBlockDefinitionStore` | contract |
+| `ICodeFirstDefinitionStore` | `UmbracoCodeFirstDefinitionStore` (internal), which also implements `ICodeFirstBlockDefinitionStore`; that contract is not registered on its own, so resolve `ICodeFirstDefinitionStore` | contract |
 | `ISynchronizationReportStore` | `SynchronizationReportStore` | yes |
 | `ICodeFirstCleanupService` | internal | contract |
 | `ICodeFirstGeneratedSourceService` | internal | contract |
@@ -27,7 +27,9 @@ Umbraco `IComposer`, so it runs automatically. It registers these services, all 
 | `TimeProvider` | `TimeProvider.System` | – |
 
 It also registers internal stores for Templates, Languages and Webhooks, decorates Umbraco's `IViewHelper` and
-`ITemplateRepository` so Templates are read from the code-first view files, configures the Razor view
+`ITemplateRepository` so Templates are read from the code-first view files, decorates
+`ITemplateContentParserService` so a `Layout` given as a view path resolves to the master template's alias,
+configures the Razor view
 locations, and adds the `UmbracoApplicationStartingNotification` handler that runs synchronization at
 startup. `ShorthandUmbracoCodeFirstBackofficeApiComposer` registers the Management API's OpenAPI document.
 
@@ -45,7 +47,7 @@ Namespace `Shorthand.UmbracoCodeFirst.Contracts`, in the `Shorthand.UmbracoCodeF
 `CodeFirstSynchronizer` (namespace `Shorthand.UmbracoCodeFirst.Synchronization`) is the default
 `ICodeFirstSynchronizer` logic: it takes the registry, the definition store, the report store, a
 `TimeProvider` and a logger. It fails duplicate aliases, orders the definitions (Languages with fallbacks
-first, Templates with master templates first, Data Types, content types with compositions first, Webhooks), applies them one by one,
+first, Templates with master templates first, Data Types, content types with compositions and allowed children first, Webhooks), applies them one by one,
 then configures the deferred block Data Types, and stores the report. It does not coordinate between
 instances; resolve `ICodeFirstSynchronizer` to get that.
 

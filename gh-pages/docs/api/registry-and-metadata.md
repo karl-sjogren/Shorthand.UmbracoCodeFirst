@@ -72,7 +72,7 @@ the kind:
 | Kind | Members used |
 | ---- | ------------ |
 | `DataType` | `EditorAlias`, `EditorUiAlias`, `ConfigurationJson` or `EditorConfiguration`, `FolderPath` |
-| `DocumentType`, `MediaType`, `MemberType` | `Properties`, `Settings`, `Groups`, `CompositionAliases`, `FolderPath` |
+| `DocumentType`, `MediaType`, `MemberType` | `Properties`, `Settings`, `CompositionAliases`, `FolderPath` |
 | `Template` | `TemplateContentHash`, `TemplateViewPath` (the alias is derived from the view path), `TemplateLayoutAlias` (the master template alias read from the view's `Layout`, with a path resolved to the alias of the view it points to; used to synchronize masters first and to set the master template when `Layout` is a path) |
 | `Language` | `Language`; `Alias` is the ISO code |
 | `Webhook` | `Webhook` |
@@ -83,7 +83,9 @@ Computed members:
   `ConfigurationJson`.
 - `EffectiveGroups` and `EffectiveTabs`: the groups and tabs collected from the properties, as
   `CodeFirstGroupDefinition(string Alias, string Name, int SortOrder)` records, ordered by sort order and
-  alias.
+  alias. The generator never sets `Groups`; when a hand-written definition sets it, `EffectiveGroups`
+  returns those groups first, in their given order, followed by the groups collected from the properties
+  that sit inside a tab and are not already listed.
 
 ## Properties and settings
 

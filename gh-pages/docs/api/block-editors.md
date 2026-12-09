@@ -135,8 +135,9 @@ Data Type ("specifies both typed and raw 'toolbar' configuration"). To use raw `
 ## Element picker
 
 `UmbracoEditors.ElementPicker.Configuration` has `MinNumber`, `MaxNumber` and `Filter`. `Filter` takes Element
-Type aliases, such as `Hero.ModelTypeAlias`. At synchronization time `CodeFirstElementPickerConfiguration`
-resolves them to the keys of owned Element Types and writes them as `allowedContentTypes`, and writes
+Type aliases, such as `Hero.ModelTypeAlias`, or Element Type keys. At synchronization time each alias is
+resolved to the key of an owned Element Type (keys are used as they are) and the result is written as
+`allowedContentTypes`, and
 `MinNumber`/`MaxNumber` as `validationLimit`. Setting both a filter and a raw `allowedContentTypes`, or both
 limits and a raw `validationLimit`, fails the Data Type.
 
