@@ -16,7 +16,8 @@ instead of code.
 public sealed class UCFWebhookAttribute : Attribute
 ```
 
-- Targets: classes. The class should declare nothing else (no content type, Data Type or Language).
+- Targets: classes. The class must be `partial`, otherwise the generator ignores it, and should declare
+  nothing else (no content type, Data Type or Language).
 - `AllowMultiple`: `false`. Inherited: no. Sealed: yes.
 
 ## Constructor

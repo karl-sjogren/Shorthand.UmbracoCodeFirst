@@ -62,7 +62,9 @@ ISO culture code, not a display name, and it has no `Alias`: a Language is ident
 
 **Declarations must be `partial`.** Classes that carry a type, Data Type or Language attribute get
 generated members (`Alias`, `ModelTypeAlias`, `PropertyAliases`, `IsoCode`), so they must be
-`partial`; a non-partial class fails to compile. A Media or Member Type with properties that is
+`partial`, and so must a Webhook class. The generator ignores a class that is not `partial`: nothing
+is generated or synchronized for it and no diagnostic is reported. It only fails to compile indirectly,
+for example when it declares `partial` properties or other code uses one of its generated members. A Media or Member Type with properties that is
 nested in a non-partial class, or is file-local, gets [UCF118](../../analyzers/ucf118.md). On
 Document and Element Types the properties are `partial` too: the generator implements them as published model properties and reports
 [UCF001](../../analyzers/ucf001.md) for a property type it cannot generate.

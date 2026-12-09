@@ -16,8 +16,8 @@ is optional. The generator adds a `public const string IsoCode` to the class.
 public sealed class UCFLanguageAttribute : Attribute
 ```
 
-- Targets: classes. The class must be `partial` and should declare nothing else (no content type, Data
-  Type or Webhook attribute).
+- Targets: classes. The class must be `partial`, otherwise the generator ignores it, and should declare
+  nothing else (no content type, Data Type or Webhook attribute).
 - `AllowMultiple`: `false`. Inherited: no. Sealed: yes.
 
 ## Constructor

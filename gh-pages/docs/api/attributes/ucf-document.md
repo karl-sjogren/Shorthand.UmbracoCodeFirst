@@ -17,7 +17,7 @@ the generator adds the `PublishedContentModel` base class, a constructor, `Model
 public sealed class UCFDocumentAttribute : UCFTypeAttribute
 ```
 
-- Targets: classes. The class must be `partial`.
+- Targets: classes. The class must be `partial`; the generator ignores a class that is not.
 - `AllowMultiple`: `false`. Inherited: no. Sealed: yes.
 - Derives from [`UCFType`](ucf-type.md).
 

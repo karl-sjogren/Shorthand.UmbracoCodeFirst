@@ -16,7 +16,8 @@ a `public const string Alias` to the class, which properties use to reference th
 public sealed class UCFDataTypeAttribute : Attribute
 ```
 
-- Targets: classes. The class must be `partial`; it usually has no body.
+- Targets: classes. The class must be `partial` (the generator ignores a class that is not); it usually
+  has no body.
 - `AllowMultiple`: `false`. Inherited: no. Sealed: yes.
 
 ## Constructors
