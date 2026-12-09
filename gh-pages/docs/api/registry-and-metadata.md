@@ -148,7 +148,8 @@ message and the next definition is applied. Definitions with duplicate aliases a
 
 ## Helpers
 
-- `CodeFirstHelper<T>.Alias(x => x.Property)` returns the generated alias of a `UCFProperty` property; see
+- `CodeFirstHelper<T>.Alias(x => x.Property)` returns the generated alias of a `UCFProperty` property or a composed
+  property; see
   [Generated constants](generated-constants.md#property-aliases).
 - `CodeFirstBlockReferences` and `CodeFirstElementPickerConfiguration` resolve the Element Type references
   in block and element picker configuration; see [Block editor configuration](block-editors.md).

@@ -40,6 +40,15 @@ public class CodeFirstHelperTests {
     }
 
     [Fact]
+    public void Alias_ComposedPropertyGeneratedOnComposingModel_UsesComposingModelAlias() {
+        // Act
+        var alias = CodeFirstHelper<ComposingModel>.Alias(model => model.SeoTitle);
+
+        // Assert
+        alias.ShouldBe("seoTitle");
+    }
+
+    [Fact]
     public void Alias_RejectsMissingGeneratedAlias() {
         // Arrange
         Expression<Func<MissingAliases, string>> selector = model => model.Title;
@@ -72,5 +81,16 @@ public class CodeFirstHelperTests {
     private sealed class MissingAliases {
         [UCFProperty("Title", "text")]
         public string Title { get; set; } = string.Empty;
+    }
+
+    // The shape the generator gives a property composed from another type: Umbraco's ImplementPropertyType
+    // attribute instead of UCFProperty, and a constant in the composing model's PropertyAliases.
+    private sealed class ComposingModel {
+        [global::Umbraco.Cms.Infrastructure.ModelsBuilder.ImplementPropertyType("seoTitle")]
+        public string SeoTitle { get; set; } = string.Empty;
+
+        public static class PropertyAliases {
+            public const string SeoTitle = "seoTitle";
+        }
     }
 }

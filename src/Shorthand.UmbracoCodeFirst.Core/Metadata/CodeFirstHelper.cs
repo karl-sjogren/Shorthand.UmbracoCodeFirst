@@ -18,8 +18,8 @@ public static class CodeFirstHelper<T> {
         if(body is not MemberExpression { Member: PropertyInfo property } member
             || member.Expression != selector.Parameters[0]
             || property.GetIndexParameters().Length != 0
-            || property.GetCustomAttribute<UCFPropertyAttribute>(inherit: false) is null) {
-            throw new ArgumentException("Select a direct property marked with UCFProperty.", nameof(selector));
+            || !IsCodeFirstProperty(property)) {
+            throw new ArgumentException("Select a direct property marked with UCFProperty, or one generated from a composition.", nameof(selector));
         }
 
         var field = property.DeclaringType?
@@ -35,4 +35,11 @@ public static class CodeFirstHelper<T> {
 
         return alias;
     }
+
+    // A property declared with UCFProperty, or one the generator added to a composing model, which carries Umbraco's
+    // ImplementPropertyType attribute instead. Matched by name because Core does not reference Umbraco.
+    private static bool IsCodeFirstProperty(PropertyInfo property) =>
+        property.GetCustomAttribute<UCFPropertyAttribute>(inherit: false) is not null
+        || property.GetCustomAttributes(inherit: false).Any(static attribute =>
+            attribute.GetType().FullName == "Umbraco.Cms.Infrastructure.ModelsBuilder.ImplementPropertyTypeAttribute");
 }
