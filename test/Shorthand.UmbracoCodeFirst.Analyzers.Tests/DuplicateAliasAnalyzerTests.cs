@@ -323,4 +323,44 @@ public class DuplicateAliasAnalyzerTests : AnalyzerTestBase {
         await VerifyCS.VerifyAnalyzerAsync(
             source);
     }
+
+    [Fact]
+    public async Task DerivedTabWithOwnParameterAndConflictingSortOrders_ReportsDiagnosticAsync() {
+        // Arrange
+        var source = Source("""
+                using Shorthand.UmbracoCodeFirst.Attributes;
+                public sealed class SeoTabAttribute(int sortOrder) : UCFTabAttribute("SEO", sortOrder);
+                [UCFDocument("Page")]
+                public partial class Page {
+                    [SeoTab(1)]
+                    public string First { get; } = null!;
+                    [[|SeoTab(2)|]]
+                    public string Second { get; } = null!;
+                }
+                """);
+
+        // Act & Assert
+        await VerifyCS.VerifyAnalyzerAsync(source);
+    }
+
+    [Fact]
+    public async Task GroupInDerivedTabWithOwnParameter_ScopesConflictsToThatTabAsync() {
+        // Arrange
+        var source = Source("""
+                using Shorthand.UmbracoCodeFirst.Attributes;
+                public sealed class NamedTabAttribute(string name) : UCFTabAttribute(name);
+                [UCFDocument("Page")]
+                public partial class Page {
+                    [NamedTab("First")]
+                    [UCFGroup("Details", Alias = "details")]
+                    public string First { get; } = null!;
+                    [NamedTab("Second")]
+                    [UCFGroup("Other details", Alias = "details")]
+                    public string Second { get; } = null!;
+                }
+                """);
+
+        // Act & Assert
+        await VerifyCS.VerifyAnalyzerAsync(source);
+    }
 }

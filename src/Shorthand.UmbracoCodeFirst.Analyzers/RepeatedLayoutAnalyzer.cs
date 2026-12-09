@@ -15,7 +15,7 @@ public sealed class RepeatedLayoutAnalyzer : DiagnosticAnalyzer {
         context.RegisterCompilationStartAction(static compilationContext => {
             var layouts = new ConcurrentBag<AliasOccurrence>();
             compilationContext.RegisterSymbolAction(
-                symbolContext => Collect(symbolContext.Symbol, layouts),
+                symbolContext => Collect(symbolContext.Symbol, symbolContext.Compilation, layouts),
                 SymbolKind.NamedType,
                 SymbolKind.Property);
             compilationContext.RegisterCompilationEndAction(endContext => {
@@ -37,9 +37,10 @@ public sealed class RepeatedLayoutAnalyzer : DiagnosticAnalyzer {
         });
     }
 
-    private static void Collect(ISymbol symbol, ConcurrentBag<AliasOccurrence> layouts) {
+    // Repeating a derived attribute is what UCF102 asks for, so only direct UCFTab and UCFGroup uses count.
+    private static void Collect(ISymbol symbol, Compilation compilation, ConcurrentBag<AliasOccurrence> layouts) {
         foreach(var attribute in symbol.GetAttributes()) {
-            if(CodeFirstAttributeParser.TryGetLayout(attribute, symbol, out var layout)) {
+            if(CodeFirstAttributeParser.TryGetLayout(attribute, symbol, compilation, out var layout) && !layout.IsDerived) {
                 layouts.Add(layout);
             }
         }

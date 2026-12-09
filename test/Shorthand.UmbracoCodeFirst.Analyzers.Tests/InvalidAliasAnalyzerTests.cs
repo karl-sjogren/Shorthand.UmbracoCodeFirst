@@ -33,4 +33,23 @@ public class InvalidAliasAnalyzerTests : AnalyzerTestBase {
         await VerifyCS.VerifyAnalyzerAsync(
             source);
     }
+
+    [Fact]
+    public async Task DerivedTabAssigningInvalidAliasInConstructor_ReportsDiagnosticAsync() {
+        // Arrange
+        var source = Source("""
+                using Shorthand.UmbracoCodeFirst.Attributes;
+                public sealed class SeoTabAttribute : UCFTabAttribute {
+                    public SeoTabAttribute() : base("SEO") => Alias = "invalid_alias";
+                }
+                [UCFDocument("Page")]
+                public partial class Page {
+                    [[|SeoTab|]]
+                    public string Title { get; } = null!;
+                }
+                """);
+
+        // Act & Assert
+        await VerifyCS.VerifyAnalyzerAsync(source);
+    }
 }

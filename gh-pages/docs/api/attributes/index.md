@@ -52,9 +52,13 @@ it cannot resolve is reported (for example [UCF113](../../analyzers/ucf113.md) f
 
 **Some attributes can be derived from.** `UCFProperty`, `UCFTab`, `UCFGroup` and `UCFValidation` are
 not sealed. Derive from `UCFTab`, `UCFGroup` or `UCFValidation` to define a tab, group or rule once and
-reuse it: the generator reads the base constructor arguments (from a primary constructor or a
-`: base(...)` call) and constant `Alias` and `SortOrder` assignments in the constructor body. A named
-argument at the use site wins over the body, which wins over the constructor arguments.
+reuse it: the generator follows the constructor chain down to the base attribute (primary constructors,
+`: base(...)` and `: this(...)`, over any number of levels) and reads `Alias` and `SortOrder`
+assignments in constructor bodies. Arguments must be constants or the derived constructor's own
+parameters, so a derived attribute can take parameters of its own, and it must be declared in the same
+project ([UCF136](../../analyzers/ucf136.md)). A named argument at the use site wins over the body,
+which wins over the constructor arguments. A property takes one tab, one group and one validation,
+counting derived attributes ([UCF137](../../analyzers/ucf137.md)).
 `UCFMemberProperty` is the built-in example of a derived `UCFProperty`.
 
 **`UCFLanguage` and `UCFTemplate` are the exceptions.** The first argument of `UCFLanguage` is the

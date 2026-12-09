@@ -262,6 +262,8 @@ set of definitions. All are errors.
 | [UCF128](../analyzers/ucf128.md) | A Language declaration is invalid. |
 | [UCF133](../analyzers/ucf133.md) | A Webhook declaration is invalid. |
 | [UCF135](../analyzers/ucf135.md) | A declaration class is not public, is file-local, is nested in another type or is generic. |
+| [UCF136](../analyzers/ucf136.md) | A derived tab, group or validation attribute is declared in a referenced assembly or passes a value that is not a constant or a constructor parameter to its base. |
+| [UCF137](../analyzers/ucf137.md) | A property has more than one tab, group or validation attribute, counting derived ones. |
 
 A generator error can come with follow-up compiler errors, for example a partial property without an
 implementation when its model could not be generated. Fix the `UCF` error first.

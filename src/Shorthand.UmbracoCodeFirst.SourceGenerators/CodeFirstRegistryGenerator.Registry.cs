@@ -250,9 +250,9 @@ public sealed partial class CodeFirstRegistryGenerator {
         }
 
         var descriptionAttribute = FindAttribute(property, _descriptionAttributeMetadataName);
-        var groupMetadata = GetLayoutMetadata(FindLayoutAttribute(property, _groupAttributeMetadataName), compilation);
-        var tabMetadata = GetLayoutMetadata(FindLayoutAttribute(property, _tabAttributeMetadataName), compilation);
-        var validationMetadata = GetValidationMetadata(FindValidationAttribute(property), compilation);
+        var groupMetadata = GetLayoutMetadata(property, _groupAttributeMetadataName, "group", compilation, context);
+        var tabMetadata = GetLayoutMetadata(property, _tabAttributeMetadataName, "tab", compilation, context);
+        var validationMetadata = GetValidationMetadata(property, compilation, context);
 
         return new ConstructorCall(_propertyDefinitionTypeName)
             .Argument("Alias", SymbolDisplay.FormatLiteral(propertyAlias, true))

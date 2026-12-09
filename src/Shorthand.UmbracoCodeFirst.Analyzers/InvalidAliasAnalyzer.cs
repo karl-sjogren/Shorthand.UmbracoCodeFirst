@@ -17,7 +17,7 @@ public sealed class InvalidAliasAnalyzer : DiagnosticAnalyzer {
     private static void AnalyzeSymbol(SymbolAnalysisContext context) {
         foreach(var attribute in context.Symbol.GetAttributes()) {
             if((CodeFirstAttributeParser.TryGetAlias(attribute, context.Symbol, out var alias)
-                || CodeFirstAttributeParser.TryGetLayout(attribute, context.Symbol, out alias))
+                || CodeFirstAttributeParser.TryGetLayout(attribute, context.Symbol, context.Compilation, out alias))
                 && !alias.IsValid) {
                 context.ReportDiagnostic(Diagnostic.Create(
                     CodeFirstDiagnosticDescriptors.InvalidAlias,

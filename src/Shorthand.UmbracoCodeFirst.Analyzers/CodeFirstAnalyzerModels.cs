@@ -10,7 +10,8 @@ internal sealed class AliasOccurrence(
     bool isValid,
     string? layoutKind = null,
     string? layoutName = null,
-    int sortOrder = 0) {
+    int sortOrder = 0,
+    bool isDerived = false) {
     public string Alias { get; } = alias;
     public ISymbol Symbol { get; } = symbol;
     public AliasScope Scope { get; } = scope;
@@ -19,17 +20,22 @@ internal sealed class AliasOccurrence(
     public string? LayoutKind { get; } = layoutKind;
     public string? LayoutName { get; } = layoutName;
     public int SortOrder { get; } = sortOrder;
+
+    /// <summary>Gets whether the attribute derives from UCFTab, UCFGroup or UCFValidation instead of being one.</summary>
+    public bool IsDerived { get; } = isDerived;
 }
 
 internal sealed class ValidationOccurrence(
     string expression,
     string message,
     INamedTypeSymbol containingType,
-    Location? location) {
+    Location? location,
+    bool isDerived = false) {
     public string Expression { get; } = expression;
     public string Message { get; } = message;
     public INamedTypeSymbol ContainingType { get; } = containingType;
     public Location? Location { get; } = location;
+    public bool IsDerived { get; } = isDerived;
 }
 
 internal sealed class CompositionOccurrence(

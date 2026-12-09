@@ -457,9 +457,9 @@ Place a property on a tab and/or group.
 | `Alias` | named (optional) | Alias; derived from `name` when omitted. |
 
 For example `[UCFTab("Pricing", 2)]` or `[UCFGroup("Pricing", Alias = "prices")]`. Both
-attributes are inheritable and unsealed so they can be subclassed; the generator reads the
-arguments passed to the base constructor and constant `Alias`/`SortOrder` assignments in the
-derived constructor (see [Derived attributes](#derived-attributes)).
+attributes are inheritable and unsealed so they can be subclassed; the generator follows the
+constructor chain to the base constructor and reads `Alias`/`SortOrder` assignments in the derived
+constructors (see [Derived attributes](#derived-attributes)).
 
 If a property has both attributes, the group is placed inside the tab:
 
@@ -501,6 +501,19 @@ public sealed class PricingGroupAttribute : UCFGroupAttribute {
     public PricingGroupAttribute() : base("Pricing", 1) => Alias = "prices";
 }
 ```
+
+A derived attribute can take parameters of its own and pass them on, through any number of derived
+levels and `: this(...)` calls:
+
+```csharp
+public sealed class SeoTabAttribute(int sortOrder) : UCFTabAttribute("SEO", sortOrder);
+// [SeoTab(3)] is the SEO tab with sort order 3.
+```
+
+`CodeFirstDerivedAttributeResolver` (shared by the generator and the analyzers) walks the chain. Each
+argument must be a constant or a parameter of the constructor passing it, and the attribute must be
+declared in the same compilation, since its source is read; otherwise the generator reports UCF136. A
+property with more than one tab, group or validation attribute, counting derived ones, gets UCF137.
 
 ## Migrating from alias-first constructors
 

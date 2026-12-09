@@ -32,7 +32,8 @@ arguments into an attribute of your own:
 ```
 
 `UCFTabAttribute`, `UCFGroupAttribute` and `UCFValidationAttribute` are not sealed so that you can
-derive from them. The generator reads the arguments passed to the base constructor. An explicit alias
+derive from them. The generator reads the arguments passed to the base constructor, which may be
+constants or parameters of the derived attribute's own constructor. An explicit alias
 is assigned in the constructor body, as in `PublishingGroupAttribute`; never pass it as a constructor
 argument. Because the attributes are ordinary classes, one declaration can be used on every type in
 the site: the SEO fields later use `SeoTab`, which gives them a tab sorted after everything else.
