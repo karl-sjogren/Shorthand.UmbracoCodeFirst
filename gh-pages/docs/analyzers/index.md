@@ -128,6 +128,8 @@ open the documentation for the rule.
 | [UCF145](ucf145.md) | Invalid property alias selector | Error | Analyzer | No |
 | [UCF146](ucf146.md) | Unknown allowed child alias | Warning | Source generator | No |
 | [UCF147](ucf147.md) | Unknown template alias | Warning | Source generator | No |
+| [UCF148](ucf148.md) | Template layout is not a code-first template | Warning | Source generator | No |
+| [UCF149](ucf149.md) | Template layout cycle | Error | Source generator | No |
 
 Code fixes for source generator diagnostics are provided by the analyzer package, so they appear in the
 IDE like any other code fix.

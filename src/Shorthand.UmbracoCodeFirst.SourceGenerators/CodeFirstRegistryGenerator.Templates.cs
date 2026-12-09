@@ -47,6 +47,24 @@ public sealed partial class CodeFirstRegistryGenerator {
             isEnabledByDefault: true,
             helpLinkUri: CodeFirstDiagnosticConstants.HelpLinkUri("UCF124"));
 
+    private static readonly DiagnosticDescriptor _unknownTemplateLayout = new(
+        "UCF148",
+        "Template layout is not a code-first template",
+        "The layout '{0}' of template '{1}' is not a code-first template in this project; synchronization fails unless Umbraco already has a template with this alias",
+        "CodeFirst",
+            DiagnosticSeverity.Warning,
+            isEnabledByDefault: true,
+            helpLinkUri: CodeFirstDiagnosticConstants.HelpLinkUri("UCF148"));
+
+    private static readonly DiagnosticDescriptor _templateLayoutCycle = new(
+        "UCF149",
+        "Template layout cycle",
+        "Template '{0}' is part of a layout cycle ({1}); Umbraco cannot save templates whose layouts refer back to themselves",
+        "CodeFirst",
+            DiagnosticSeverity.Error,
+            isEnabledByDefault: true,
+            helpLinkUri: CodeFirstDiagnosticConstants.HelpLinkUri("UCF149"));
+
     private static bool TryGetRelativeViewPath(
             string path,
             string projectDirectory,
@@ -166,7 +184,8 @@ public sealed partial class CodeFirstRegistryGenerator {
             using var sha256 = SHA256.Create();
             var contentHash = Convert.ToBase64String(sha256.ComputeHash(Encoding.UTF8.GetBytes(text.ToString())));
             definitions.Add(new TemplateDefinition(alias, literal.Token.ValueText, relativePath, relativePath, contentHash, location,
-                text.ToString(), GetLayoutAlias(masked, originalPath, projectDirectory, templateDirectory)));
+                text.ToString(), GetLayoutAlias(masked, originalPath, projectDirectory, templateDirectory),
+                GetLayoutLocation(masked, text, originalPath) ?? location));
         }
 
         var duplicates = definitions.GroupBy(definition => definition.Alias, StringComparer.OrdinalIgnoreCase)
@@ -183,9 +202,66 @@ public sealed partial class CodeFirstRegistryGenerator {
             .OrderBy(definition => definition.Alias, StringComparer.Ordinal)
             .ToArray();
         var hierarchicalConflicts = FindHierarchyConflicts(context, uniqueDefinitions);
-        return uniqueDefinitions
+        var result = uniqueDefinitions
             .Where(definition => !hierarchicalConflicts.Contains(definition))
             .ToArray();
+        ReportLayoutProblems(context, result, definitions);
+        return result;
+    }
+
+    /// <summary>
+    /// Reports layouts that are not code-first templates (UCF148) and layout cycles (UCF149). Umbraco refuses to save
+    /// a template whose layout template does not exist or refers back to it, which fails the template at startup.
+    /// </summary>
+    private static void ReportLayoutProblems(
+            SourceProductionContext context,
+            IReadOnlyList<TemplateDefinition> templates,
+            IReadOnlyList<TemplateDefinition> allTemplates) {
+        // Templates that were dropped for another error still count as known, so they do not get a second diagnostic.
+        var known = new HashSet<string>(allTemplates.Select(static template => template.Alias), StringComparer.OrdinalIgnoreCase);
+        var byAlias = templates
+            .GroupBy(static template => template.Alias, StringComparer.OrdinalIgnoreCase)
+            .ToDictionary(static group => group.Key, static group => group.First(), StringComparer.OrdinalIgnoreCase);
+        foreach(var template in templates) {
+            if(template.LayoutAlias is not { } layoutAlias) {
+                continue;
+            }
+
+            if(!known.Contains(layoutAlias)) {
+                context.ReportDiagnostic(Diagnostic.Create(_unknownTemplateLayout, template.LayoutLocation, layoutAlias, template.Alias));
+                continue;
+            }
+
+            // Follow the layouts; a template is in a cycle when the chain leads back to it.
+            var chain = new List<string> { template.Alias };
+            var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { template.Alias };
+            var current = template;
+            while(current.LayoutAlias is { } next && byAlias.TryGetValue(next, out var layout)) {
+                chain.Add(layout.Alias);
+                if(string.Equals(layout.Alias, template.Alias, StringComparison.OrdinalIgnoreCase)) {
+                    context.ReportDiagnostic(Diagnostic.Create(
+                        _templateLayoutCycle, template.LayoutLocation, template.Alias, string.Join(" -> ", chain)));
+                    break;
+                }
+
+                if(!seen.Add(layout.Alias)) {
+                    // A cycle further up the chain, reported on its own templates.
+                    break;
+                }
+
+                current = layout;
+            }
+        }
+    }
+
+    private static Location? GetLayoutLocation(string maskedContent, SourceText text, string path) {
+        var match = Regex.Match(maskedContent, @"\bLayout\s*=[^;\r\n]*;?");
+        if(!match.Success) {
+            return null;
+        }
+
+        var span = new TextSpan(match.Index, match.Length);
+        return Location.Create(path, span, text.Lines.GetLinePositionSpan(span));
     }
 
     private static HashSet<TemplateDefinition> FindHierarchyConflicts(
@@ -428,7 +504,8 @@ public sealed partial class CodeFirstRegistryGenerator {
             string contentHash,
             Location location,
             string content,
-            string? layoutAlias) {
+            string? layoutAlias,
+            Location layoutLocation) {
         public string Alias { get; } = alias;
 
         public string Name { get; } = name;
@@ -444,5 +521,7 @@ public sealed partial class CodeFirstRegistryGenerator {
         public string Content { get; } = content;
 
         public string? LayoutAlias { get; } = layoutAlias;
+
+        public Location LayoutLocation { get; } = layoutLocation;
     }
 }

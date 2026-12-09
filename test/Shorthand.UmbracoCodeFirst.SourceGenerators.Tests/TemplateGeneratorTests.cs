@@ -51,7 +51,8 @@ public class TemplateGeneratorTests {
         // Assert
         var registry = result.GeneratedSources.Single(source => source.HintName == "CodeFirstRegistry.g.cs").SourceText.ToString();
         registry.ShouldContain($"TemplateLayoutAlias: \"{expected}\"");
-        result.Diagnostics.ShouldBeEmpty();
+        // The layout is not a code-first template here.
+        result.Diagnostics.ShouldAllBe(static diagnostic => diagnostic.Id == "UCF148");
     }
 
     [Theory]
@@ -83,7 +84,8 @@ public class TemplateGeneratorTests {
         // Assert
         var registry = result.GeneratedSources.Single(source => source.HintName == "CodeFirstRegistry.g.cs").SourceText.ToString();
         registry.ShouldContain($"TemplateLayoutAlias: \"{expected}\"");
-        result.Diagnostics.ShouldBeEmpty();
+        // The layout is not a code-first template here.
+        result.Diagnostics.ShouldAllBe(static diagnostic => diagnostic.Id == "UCF148");
     }
 
     [Fact]
@@ -102,7 +104,8 @@ public class TemplateGeneratorTests {
         // Assert
         var registry = result.GeneratedSources.Single(source => source.HintName == "CodeFirstRegistry.g.cs").SourceText.ToString();
         registry.ShouldContain("TemplateLayoutAlias: \"Shared_Layout\"");
-        result.Diagnostics.ShouldBeEmpty();
+        // The layout is not a code-first template here.
+        result.Diagnostics.ShouldAllBe(static diagnostic => diagnostic.Id == "UCF148");
     }
 
     [Theory]
