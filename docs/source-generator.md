@@ -1,7 +1,8 @@
 # Source generator
 
 `CodeFirstRegistryGenerator` (project `Shorthand.UmbracoCodeFirst.SourceGenerators`) is an
-incremental generator. It runs over `partial` code-first classes and marked Razor views below the configured views directory and
+incremental generator. It runs over `partial` code-first classes (which must be public, top-level and
+non-generic, see UCF135) and marked Razor views below the configured views directory and
 emits registry, model and alias sources. Output is deterministic (definitions are ordered by fully qualified
 name).
 
@@ -70,8 +71,7 @@ constants for properties from same-compilation composites.
 If a model already declares `PropertyAliases`, UCF116 reports the conflict. UCF117 reports a
 generated property alias used by a UCF attribute in the same compilation: the generator cannot
 read its own output during its initial pass. Other C# attribute arguments and references from a
-previously compiled model can use the generated constants. For media and member models, UCF118
-reports file-local types or nested types whose containing types are not partial.
+previously compiled model can use the generated constants.
 
 ### Data Type alias – `<Type>.DataType.g.cs`
 
@@ -123,7 +123,6 @@ registry aliases but do not contribute a generated consumer contract.
 | [UCF114](https://karl-sjogren.github.io/Shorthand.UmbracoCodeFirst/docs/analyzers/ucf114) | Error | A collection configuration or its target is invalid. |
 | [UCF116](https://karl-sjogren.github.io/Shorthand.UmbracoCodeFirst/docs/analyzers/ucf116) | Error | A model declaration conflicts with the generated `PropertyAliases` class. |
 | [UCF117](https://karl-sjogren.github.io/Shorthand.UmbracoCodeFirst/docs/analyzers/ucf117) | Error | A UCF attribute references a property alias generated in the same compilation. |
-| [UCF118](https://karl-sjogren.github.io/Shorthand.UmbracoCodeFirst/docs/analyzers/ucf118) | Error | A media or member model's container prevents generation of its property aliases. |
 | [UCF120](https://karl-sjogren.github.io/Shorthand.UmbracoCodeFirst/docs/analyzers/ucf120) | Error | A template directive or filename is invalid. |
 | [UCF121](https://karl-sjogren.github.io/Shorthand.UmbracoCodeFirst/docs/analyzers/ucf121) | Error | Multiple marked views have the same template alias (case-insensitive). |
 | [UCF122](https://karl-sjogren.github.io/Shorthand.UmbracoCodeFirst/docs/analyzers/ucf122) | Error | Multiple template aliases generate the same `UmbracoTemplates` constant. |
@@ -134,6 +133,10 @@ registry aliases but do not contribute a generated consumer contract.
 | [UCF127](https://karl-sjogren.github.io/Shorthand.UmbracoCodeFirst/docs/analyzers/ucf127) | Error | A property varies in a way its type does not. |
 | [UCF128](https://karl-sjogren.github.io/Shorthand.UmbracoCodeFirst/docs/analyzers/ucf128) | Error | A language declaration is invalid: duplicate ISO code, several defaults, bad fallback, unknown culture, empty name or combined with another definition. |
 | [UCF133](https://karl-sjogren.github.io/Shorthand.UmbracoCodeFirst/docs/analyzers/ucf133) | Error | A webhook declaration is invalid: no events, bad or duplicate alias, mixed event types, bad content types or combined with another definition. |
+| [UCF135](https://karl-sjogren.github.io/Shorthand.UmbracoCodeFirst/docs/analyzers/ucf135) | Error | A declaration class is not public, is file-local, is nested or is generic. The generator drops it before anything else runs, so it gets no generated code and no registry entry. |
+
+UCF118 (container of a media or member model not partial) is retired: nested declaration classes are no
+longer supported at all and get UCF135.
 
 Other rules include those reported by the [analyzers](https://karl-sjogren.github.io/Shorthand.UmbracoCodeFirst/docs/analyzers).
 The internal catalog generators also report [UCF200–UCF202](property-editors.md#catalog-diagnostics).

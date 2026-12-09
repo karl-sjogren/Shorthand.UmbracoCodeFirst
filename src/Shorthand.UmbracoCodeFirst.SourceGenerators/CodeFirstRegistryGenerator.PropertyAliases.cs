@@ -26,15 +26,6 @@ public sealed partial class CodeFirstRegistryGenerator {
             isEnabledByDefault: true,
             helpLinkUri: CodeFirstDiagnosticConstants.HelpLinkUri("UCF117"));
 
-    private static readonly DiagnosticDescriptor _unsupportedPropertyAliasContainer = new(
-        "UCF118",
-        "Cannot generate property aliases",
-        "Cannot generate property aliases for '{0}': its containing types must be partial and it cannot be file-local",
-        "CodeFirst",
-            DiagnosticSeverity.Error,
-            isEnabledByDefault: true,
-            helpLinkUri: CodeFirstDiagnosticConstants.HelpLinkUri("UCF118"));
-
     private static void EmitOtherPropertyAliases(
             SourceProductionContext context,
             ImmutableArray<INamedTypeSymbol> definitions,
@@ -43,19 +34,6 @@ public sealed partial class CodeFirstRegistryGenerator {
             if(FindContentTypeAttribute(definition) is null || FindDocumentTypeAttribute(definition) is not null
                 || !definition.GetMembers().OfType<IPropertySymbol>()
                     .Any(static property => FindPropertyAttribute(property) is not null)) {
-                continue;
-            }
-
-            var containers = new Stack<INamedTypeSymbol>();
-            for(var current = definition; current is not null; current = current.ContainingType) {
-                containers.Push(current);
-            }
-
-            if(containers.Any(static type => !CanExtendPartialType(type))) {
-                context.ReportDiagnostic(Diagnostic.Create(
-                    _unsupportedPropertyAliasContainer,
-                    definition.Locations.FirstOrDefault(),
-                    definition.ToDisplayString()));
                 continue;
             }
 
@@ -70,16 +48,13 @@ public sealed partial class CodeFirstRegistryGenerator {
                 builder.AppendLine();
             }
 
-            foreach(var container in containers) {
-                AppendPartialTypeDeclaration(builder, container);
-                builder.Indent++;
-            }
-
+            builder.Append("public partial class ");
+            builder.Append(EscapeIdentifier(definition.Name));
+            builder.AppendLine(" {");
+            builder.Indent++;
             AppendPropertyAliases(builder, definition, context);
-            foreach(var _ in containers) {
-                builder.Indent--;
-                builder.AppendLine("}");
-            }
+            builder.Indent--;
+            builder.AppendLine("}");
 
             AddGeneratedSource(
                 context,
@@ -131,33 +106,6 @@ public sealed partial class CodeFirstRegistryGenerator {
 
     private static string EscapeIdentifier(string name) =>
         SyntaxFacts.GetKeywordKind(name) != SyntaxKind.None ? $"@{name}" : name;
-
-    private static bool CanExtendPartialType(INamedTypeSymbol type) =>
-        type.DeclaringSyntaxReferences
-            .Select(static reference => reference.GetSyntax())
-            .OfType<TypeDeclarationSyntax>()
-            .Any(static declaration => declaration.Modifiers.Any(SyntaxKind.PartialKeyword)
-                && !declaration.Modifiers.Any(SyntaxKind.FileKeyword));
-
-    private static void AppendPartialTypeDeclaration(IndentedStringBuilder builder, INamedTypeSymbol type) {
-        builder.Append(type.IsRecord
-            ? type.TypeKind == TypeKind.Struct ? "partial record struct " : "partial record class "
-            : type.TypeKind switch {
-                TypeKind.Struct => "partial struct ",
-                TypeKind.Interface => "partial interface ",
-                _ => "partial class ",
-            });
-        builder.Append(EscapeIdentifier(type.Name));
-        if(type.TypeParameters.Length > 0) {
-            builder.Append("<");
-            builder.Append(string.Join(", ", type.TypeParameters.Select(static parameter =>
-                (parameter.Variance == VarianceKind.In ? "in " : parameter.Variance == VarianceKind.Out ? "out " : string.Empty)
-                + EscapeIdentifier(parameter.Name))));
-            builder.Append(">");
-        }
-
-        builder.AppendLine(" {");
-    }
 
     /// <summary>
     /// Resolves <c>Type.PropertyAliases.Name</c> (or <c>PropertyAliases.Name</c> inside the type) to the alias the

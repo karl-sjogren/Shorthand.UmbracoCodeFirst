@@ -25,6 +25,10 @@ document in the repository.
   manifest, so there is no Code First setting for it.
 - **Published models for Media and Member Types.** They get `PropertyAliases` constants for the
   properties they declare, but no typed model.
+- **Internal, nested, file-local or generic declaration classes.** Every declaration class must be a
+  `public partial class` directly in a namespace, without type parameters. That is the shape Umbraco's own
+  Models Builder generates and the only one Umbraco supports, so Code First does not rely on other shapes
+  that only happen to work. Any other shape gets [UCF135](../analyzers/ucf135.md).
 - **Compositions across projects in generated code.** A composition from a referenced assembly is
   synchronized, but its interface and properties are not added to the composing model.
 - **Several registries.** One registry is used per application; registries in different projects are

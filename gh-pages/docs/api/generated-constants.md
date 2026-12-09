@@ -47,15 +47,16 @@ Media and Member Types, which have no published model, get only this class, in a
 file:
 
 ```csharp title="DocumentFile.PropertyAliases.g.cs"
-partial class DocumentFile {
+public partial class DocumentFile {
     public static class PropertyAliases {
         public const string Summary = "summary";
     }
 }
 ```
 
-A class that already declares a member named `PropertyAliases` is [UCF116](../analyzers/ucf116.md); a Media
-or Member Type nested in a non-partial class is [UCF118](../analyzers/ucf118.md). The generator cannot read its own
+A class that already declares a member named `PropertyAliases` is [UCF116](../analyzers/ucf116.md). The
+constants are only generated for public, top-level, non-generic classes; any other declaration class is
+[UCF135](../analyzers/ucf135.md). The generator cannot read its own
 `PropertyAliases` constants, so they cannot be used in code-first attribute arguments of the same project
 ([UCF117](../analyzers/ucf117.md)); use them in your code instead.
 

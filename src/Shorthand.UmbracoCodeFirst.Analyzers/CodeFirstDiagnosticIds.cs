@@ -24,6 +24,6 @@ internal static class CodeFirstDiagnosticIds {
     public const string InvalidUntypedConfiguration = "UCF111";
     public const string InvalidCollection = "UCF114";
     public const string GeneratedAliasInAttribute = "UCF117";
-    public const string PropertyAliasesContainerNotPartial = "UCF118";
     public const string PropertyVariesMoreThanType = "UCF127";
+    public const string UnsupportedDeclarationClass = "UCF135";
 }

@@ -59,8 +59,8 @@ public UCFMediaAttribute(string name)
 - [UCF110](../../analyzers/ucf110.md) Incompatible composition type
 - [UCF113](../../analyzers/ucf113.md) Unresolved allowed child alias
 - [UCF116](../../analyzers/ucf116.md) Property alias constants conflict
-- [UCF118](../../analyzers/ucf118.md) Cannot generate property aliases
 - [UCF126](../../analyzers/ucf126.md) Invalid variations value
+- [UCF135](../../analyzers/ucf135.md) Unsupported declaration class
 
 ## Example
 

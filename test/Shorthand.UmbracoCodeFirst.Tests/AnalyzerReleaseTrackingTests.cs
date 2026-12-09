@@ -22,7 +22,8 @@ public partial class AnalyzerReleaseTrackingTests {
     public void ReleaseFiles_EveryRule_MatchesItsDescriptorTitle(string project) {
         // Arrange
         var descriptors = GetDescriptors(Assembly.Load(project));
-        var rules = ReadReleaseRules(project);
+        var removed = ReadReleaseRules(project, removedRules: true).Select(rule => rule.Id).ToHashSet(StringComparer.Ordinal);
+        var rules = ReadReleaseRules(project, removedRules: false).Where(rule => !removed.Contains(rule.Id)).ToList();
 
         // Act
         var mismatched = rules
@@ -58,9 +59,13 @@ public partial class AnalyzerReleaseTrackingTests {
             .ToDictionary(descriptor => descriptor.Id, StringComparer.Ordinal);
     }
 
-    private static List<(string Id, string Title)> ReadReleaseRules(string project) =>
+    // A rule listed under a "Removed Rules" heading no longer has a descriptor, so it is checked separately from
+    // the rules that are still reported.
+    private static List<(string Id, string Title)> ReadReleaseRules(string project, bool removedRules) =>
         Directory.GetFiles(Path.Combine(_repositoryRoot, "src", project), "AnalyzerReleases.*.md")
-            .SelectMany(file => RuleRegex().Matches(File.ReadAllText(file)))
+            .SelectMany(file => SectionRegex().Split(File.ReadAllText(file)))
+            .Where(section => section.StartsWith("Removed Rules", StringComparison.Ordinal) == removedRules)
+            .SelectMany(section => RuleRegex().Matches(section))
             .Select(match => (match.Groups["id"].Value, match.Groups["title"].Value.Trim()))
             .ToList();
 
@@ -76,4 +81,8 @@ public partial class AnalyzerReleaseTrackingTests {
     // Rule ID | Category | Severity | Notes
     [GeneratedRegex(@"^(?<id>UCF\d+)\s*\|[^|]*\|[^|]*\|(?<title>[^\r\n]*)", RegexOptions.Multiline)]
     private static partial Regex RuleRegex();
+
+    // "### New Rules", "### Removed Rules", ...; the captured text after each heading starts with its title.
+    [GeneratedRegex(@"^###\s+", RegexOptions.Multiline)]
+    private static partial Regex SectionRegex();
 }

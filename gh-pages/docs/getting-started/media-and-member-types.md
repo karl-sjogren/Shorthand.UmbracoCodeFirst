@@ -76,9 +76,9 @@ On the Code First page they appear on the **Media types** and **Member types** t
 - **Reading media and member values.** There is no `Photo` published model. Read values through
   Umbraco's APIs with the generated constants, for example
   `media.Value<string>(Photo.PropertyAliases.AltText)`.
-- **Nested types need partial containers.** The `PropertyAliases` class is generated inside the
-  declaring class, so a Media or Member Type nested in another class needs every containing class to
-  be `partial`; [UCF118](../analyzers/ucf118.md) reports it with a code fix.
+- **Keep the classes public and top-level.** Like every declaration class, a Media or Member Type must
+  be a `public` class directly in a namespace, not nested in another class and not generic;
+  [UCF135](../analyzers/ucf135.md) reports any other shape.
 - **Picking photos.** The Image picker from the [Element Types](element-types-and-blocks.md) step
   does not limit the Media Types it accepts, so editors can pick Photos as well as Umbraco's own
   Images. Media Type keys are only known once the types exist in Umbraco, so `AcceptedMediaTypeKeys`

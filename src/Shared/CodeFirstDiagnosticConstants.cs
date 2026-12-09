@@ -18,4 +18,18 @@ internal static class CodeFirstDiagnosticConstants {
     /// </summary>
     internal static string HelpLinkUri(string diagnosticId) =>
         DocumentationBaseUrl + "/" + diagnosticId.ToLowerInvariant();
+
+    /// <summary>
+    /// The UCF135 diagnostic property that names why a declaration class is unsupported; one of the
+    /// <c>UnsupportedDeclaration*</c> values below.
+    /// </summary>
+    internal const string UnsupportedDeclarationReasonProperty = "Reason";
+
+    internal const string UnsupportedDeclarationNotPublic = "NotPublic";
+
+    internal const string UnsupportedDeclarationFileLocal = "FileLocal";
+
+    internal const string UnsupportedDeclarationNested = "Nested";
+
+    internal const string UnsupportedDeclarationGeneric = "Generic";
 }
