@@ -41,27 +41,39 @@ internal static class CodeFirstAttributeParser {
     public static bool TryGetLayout(
             AttributeData attribute,
             ISymbol symbol,
+            Compilation compilation,
             out AliasOccurrence occurrence) {
         occurrence = null!;
-        var attributeName = attribute.AttributeClass?.Name ?? string.Empty;
-        if(attributeName is not ("UCFGroupAttribute" or "UCFTabAttribute")) {
+        var baseName = CodeFirstAnalyzerHelpers.FindBaseAttributeName(attribute.AttributeClass, "UCFGroupAttribute", "UCFTabAttribute");
+        if(baseName is null) {
             return false;
         }
 
-        // UCFGroup/UCFTab(name) or (name, sortOrder); Alias and SortOrder may also be named arguments.
-        var arguments = attribute.ConstructorArguments;
-        if(arguments.Length == 0 || arguments[0].Value is not string name) {
+        // UCFGroup/UCFTab(name) or (name, sortOrder), applied directly or passed on by a derived attribute. A value
+        // set in a derived constructor body overrides the base arguments, and a named argument overrides both.
+        // A derived attribute that cannot be read is left to the generator, which reports UCF136.
+        var resolved = CodeFirstDerivedAttributeResolver.Resolve(
+            attribute,
+            type => type.Name == baseName,
+            compilation);
+        if(resolved.Failure is not null
+            || !resolved.Arguments.TryGetValue("name", out var nameValue)
+            || nameValue is not string name) {
             return false;
         }
 
         var alias = GetNamedString(attribute, "Alias") is { Length: > 0 } namedAlias
             ? namedAlias
-            : CodeFirstAnalyzerHelpers.ToAlias(name);
+            : resolved.Assignments.TryGetValue("Alias", out var assignedAlias) && assignedAlias is string { Length: > 0 } bodyAlias
+                ? bodyAlias
+                : CodeFirstAnalyzerHelpers.ToAlias(name);
         var sortOrder = attribute.NamedArguments.FirstOrDefault(static argument => argument.Key == "SortOrder").Value.Value is int namedValue
             ? namedValue
-            : arguments.Length > 1 && arguments[1].Value is int value
-                ? value
-                : 0;
+            : resolved.Assignments.TryGetValue("SortOrder", out var assignedSortOrder) && assignedSortOrder is int bodyValue
+                ? bodyValue
+                : resolved.Arguments.TryGetValue("sortOrder", out var sortOrderValue) && sortOrderValue is int value
+                    ? value
+                    : 0;
 
         occurrence = new AliasOccurrence(
             alias,
@@ -70,37 +82,43 @@ internal static class CodeFirstAttributeParser {
             attribute.ApplicationSyntaxReference?.GetSyntax().GetLocation()
                 ?? symbol.Locations.FirstOrDefault(),
             CodeFirstAnalyzerHelpers.IsValidAlias(alias),
-            attributeName == "UCFGroupAttribute" ? "group" : "tab",
+            baseName == "UCFGroupAttribute" ? "group" : "tab",
             name,
-            sortOrder);
+            sortOrder,
+            isDerived: attribute.AttributeClass?.Name != baseName);
         return true;
     }
 
     public static bool TryGetValidation(
             AttributeData attribute,
             ISymbol symbol,
+            Compilation compilation,
             out ValidationOccurrence occurrence) {
         occurrence = null!;
-        var attributeClass = attribute.AttributeClass;
-        if(attributeClass?.Name != "UCFValidationAttribute"
-            && attributeClass?.BaseType?.Name != "UCFValidationAttribute") {
-            return false;
-        }
-
-        if(attribute.ConstructorArguments.Length == 0
-            || attribute.ConstructorArguments[0].Value is not string expression
+        if(CodeFirstAnalyzerHelpers.FindBaseAttributeName(attribute.AttributeClass, "UCFValidationAttribute") is null
             || symbol.ContainingType is not INamedTypeSymbol containingType) {
             return false;
         }
 
-        var message = attribute.ConstructorArguments.Length > 1
-            ? attribute.ConstructorArguments[1].Value?.ToString() ?? string.Empty
+        var resolved = CodeFirstDerivedAttributeResolver.Resolve(
+            attribute,
+            static type => type.Name == "UCFValidationAttribute",
+            compilation);
+        if(resolved.Failure is not null
+            || !resolved.Arguments.TryGetValue("expression", out var expressionValue)
+            || expressionValue is not string expression) {
+            return false;
+        }
+
+        var message = resolved.Arguments.TryGetValue("message", out var messageValue)
+            ? messageValue?.ToString() ?? string.Empty
             : string.Empty;
         occurrence = new ValidationOccurrence(
             expression,
             message,
             containingType,
-            attribute.ApplicationSyntaxReference?.GetSyntax().GetLocation());
+            attribute.ApplicationSyntaxReference?.GetSyntax().GetLocation(),
+            isDerived: attribute.AttributeClass?.Name != "UCFValidationAttribute");
         return true;
     }
 

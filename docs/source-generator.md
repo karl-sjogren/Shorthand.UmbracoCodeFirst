@@ -134,6 +134,8 @@ registry aliases but do not contribute a generated consumer contract.
 | [UCF128](https://karl-sjogren.github.io/Shorthand.UmbracoCodeFirst/docs/analyzers/ucf128) | Error | A language declaration is invalid: duplicate ISO code, several defaults, bad fallback, unknown culture, empty name or combined with another definition. |
 | [UCF133](https://karl-sjogren.github.io/Shorthand.UmbracoCodeFirst/docs/analyzers/ucf133) | Error | A webhook declaration is invalid: no events, bad or duplicate alias, mixed event types, bad content types or combined with another definition. |
 | [UCF135](https://karl-sjogren.github.io/Shorthand.UmbracoCodeFirst/docs/analyzers/ucf135) | Error | A declaration class is not public, is file-local, is nested or is generic. The generator drops it before anything else runs, so it gets no generated code and no registry entry. |
+| [UCF136](https://karl-sjogren.github.io/Shorthand.UmbracoCodeFirst/docs/analyzers/ucf136) | Error | A derived tab, group or validation attribute cannot be read: it is declared in a referenced assembly, or passes something other than a constant or a constructor parameter to its base. The property is generated without it. |
+| [UCF137](https://karl-sjogren.github.io/Shorthand.UmbracoCodeFirst/docs/analyzers/ucf137) | Error | A property has more than one tab, group or validation attribute, counting derived ones. The first one is used. |
 
 UCF118 (container of a media or member model not partial) is retired: nested declaration classes are no
 longer supported at all and get UCF135.

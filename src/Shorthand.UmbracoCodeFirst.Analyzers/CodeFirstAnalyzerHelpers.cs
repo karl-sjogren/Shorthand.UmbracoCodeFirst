@@ -1,7 +1,6 @@
 using System.Globalization;
 using System.Text;
 using Microsoft.CodeAnalysis;
-using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace Shorthand.UmbracoCodeFirst.Analyzers;
 
@@ -61,71 +60,37 @@ internal static class CodeFirstAnalyzerHelpers {
     public static string GetScopeName(AliasOccurrence occurrence) =>
         occurrence.Symbol.ContainingType?.ToDisplayString() ?? string.Empty;
 
+    /// <summary>
+    /// Returns which of <paramref name="baseNames"/> the attribute class is or derives from, or <see langword="null"/>.
+    /// </summary>
+    public static string? FindBaseAttributeName(INamedTypeSymbol? attributeClass, params string[] baseNames) {
+        for(var current = attributeClass; current is not null; current = current.BaseType) {
+            if(Array.IndexOf(baseNames, current.Name) >= 0) {
+                return current.Name;
+            }
+        }
+
+        return null;
+    }
+
+    // A group is identified by the tab it is in, so the same group alias in two tabs is two groups.
     public static string GetLayoutIdentity(AliasOccurrence occurrence, Compilation compilation) {
         if(occurrence.LayoutKind != "group") {
             return occurrence.Alias;
         }
 
         foreach(var attribute in occurrence.Symbol.GetAttributes()) {
-            var type = attribute.AttributeClass;
-            if(type?.Name == "UCFTabAttribute"
-                && CodeFirstAttributeParser.TryGetLayout(attribute, occurrence.Symbol, out var tab)) {
-                return $"{tab.Alias}/{occurrence.Alias}";
-            }
-
-            if(type?.BaseType?.Name != "UCFTabAttribute") {
+            if(FindBaseAttributeName(attribute.AttributeClass, "UCFTabAttribute") is null) {
                 continue;
             }
 
-            foreach(var syntax in type.DeclaringSyntaxReferences) {
-                if(syntax.GetSyntax() is not ClassDeclarationSyntax declaration) {
-                    continue;
-                }
-
-                var constructor = declaration.Members.OfType<ConstructorDeclarationSyntax>()
-                    .FirstOrDefault(static candidate => candidate.Initializer?.ThisOrBaseKeyword.Text == "base");
-                var arguments = declaration.BaseList?.Types
-                    .SelectMany(static baseType => baseType.ChildNodes().OfType<ArgumentListSyntax>())
-                    .FirstOrDefault()
-                    ?? constructor?.Initializer?.ArgumentList;
-                if(arguments is null || arguments.Arguments.Count == 0) {
-                    continue;
-                }
-
-                // The base constructor is (name) or (name, sortOrder); an explicit alias is assigned in the constructor body.
-                var model = compilation.GetSemanticModel(declaration.SyntaxTree);
-                if(model.GetConstantValue(arguments.Arguments[0].Expression).Value is string name) {
-                    var alias = GetAssignedString(constructor, model, "Alias") ?? ToAlias(name);
-                    return $"{alias}/{occurrence.Alias}";
-                }
-            }
-
-            return $"{type.ToDisplayString()}/{occurrence.Alias}";
+            // A derived tab that cannot be read (UCF136) still separates its groups from the others.
+            return CodeFirstAttributeParser.TryGetLayout(attribute, occurrence.Symbol, compilation, out var tab)
+                ? $"{tab.Alias}/{occurrence.Alias}"
+                : $"{attribute.AttributeClass!.ToDisplayString()}/{occurrence.Alias}";
         }
 
         return occurrence.Alias;
-    }
-
-    private static string? GetAssignedString(ConstructorDeclarationSyntax? constructor, SemanticModel model, string propertyName) {
-        if(constructor is null) {
-            return null;
-        }
-
-        var expressions = constructor.ExpressionBody is { } expressionBody
-            ? new[] { expressionBody.Expression }
-            : constructor.Body?.Statements
-                .OfType<ExpressionStatementSyntax>()
-                .Select(static statement => statement.Expression)
-                ?? Enumerable.Empty<ExpressionSyntax>();
-        return expressions
-            .OfType<AssignmentExpressionSyntax>()
-            .Where(assignment => assignment.Left switch {
-                IdentifierNameSyntax identifier => identifier.Identifier.ValueText == propertyName,
-                MemberAccessExpressionSyntax { Expression: ThisExpressionSyntax } member => member.Name.Identifier.ValueText == propertyName,
-                _ => false,
-            })
-            .Select(assignment => model.GetConstantValue(assignment.Right).Value as string)
-            .LastOrDefault(static value => value is { Length: > 0 });
     }
 
     public static bool IsValidAlias(string alias) =>

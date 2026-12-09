@@ -17,7 +17,9 @@ public class UCFTabAttribute : Attribute
 ```
 
 - Targets: properties marked with [`UCFProperty`](ucf-property.md).
-- `AllowMultiple`: `false`. Inherited: yes.
+- `AllowMultiple`: `false`, and a property takes one tab counting derived attributes too: `UCFTab` together
+  with an attribute derived from it, or two derived ones, is reported as [UCF137](../../analyzers/ucf137.md).
+  Inherited: yes.
 - Not sealed: derive from it to define a tab once.
 
 ## Constructors
@@ -46,9 +48,15 @@ public UCFTabAttribute(string name, int sortOrder)
   same name and sort order, or the type fails to synchronize; a shared derived attribute avoids that. The
   analyzers suggest one with [UCF102](../../analyzers/ucf102.md) when the same tab is written out several
   times.
-- **Derived attributes.** The generator reads the base constructor arguments from a primary constructor
-  (`: UCFTabAttribute("SEO", 4)`) or a `: base(...)` call, and constant `Alias` and `SortOrder`
-  assignments in the constructor body. A named argument at the use site wins over both.
+- **Derived attributes.** The generator follows the constructor the attribute is applied with down to
+  `UCFTabAttribute`, through a primary constructor (`: UCFTabAttribute("SEO", 4)`), `: base(...)` and
+  `: this(...)`, over any number of derived levels. Every argument passed on must be a constant or a
+  parameter of the constructor passing it, so a derived attribute can take its own parameters:
+  `SeoTabAttribute(int sortOrder) : UCFTabAttribute("SEO", sortOrder)` used as `[SeoTab(3)]` is the SEO
+  tab with sort order 3. `Alias` and `SortOrder` assignments in a constructor body, also constants or
+  parameters, override the base arguments, and a named argument at the use site wins over both. The
+  derived attribute must be declared in the same project, because the generator reads its source; one it
+  cannot read is reported as [UCF136](../../analyzers/ucf136.md).
 - **Groups in tabs.** With `UCFGroup` on the same property the group is created inside the tab and its
   alias becomes `tabAlias/groupAlias`. A tab alias may not equal a group alias on the same type.
 - **Existing layouts.** A tab or group that already exists in Umbraco with a matching alias is reused
@@ -64,6 +72,8 @@ public UCFTabAttribute(string name, int sortOrder)
 - [UCF100](../../analyzers/ucf100.md) Invalid alias
 - [UCF101](../../analyzers/ucf101.md) Duplicate alias
 - [UCF102](../../analyzers/ucf102.md) Repeated layout
+- [UCF136](../../analyzers/ucf136.md) Unsupported derived attribute
+- [UCF137](../../analyzers/ucf137.md) Repeated tab, group or validation attribute
 
 ## Example
 

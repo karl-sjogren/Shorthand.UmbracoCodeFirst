@@ -15,7 +15,7 @@ public sealed class RepeatedValidationAnalyzer : DiagnosticAnalyzer {
         context.RegisterCompilationStartAction(static compilationContext => {
             var validations = new ConcurrentBag<ValidationOccurrence>();
             compilationContext.RegisterSymbolAction(
-                symbolContext => Collect(symbolContext.Symbol, validations),
+                symbolContext => Collect(symbolContext.Symbol, symbolContext.Compilation, validations),
                 SymbolKind.NamedType,
                 SymbolKind.Property);
             compilationContext.RegisterCompilationEndAction(endContext => {
@@ -36,9 +36,10 @@ public sealed class RepeatedValidationAnalyzer : DiagnosticAnalyzer {
         });
     }
 
-    private static void Collect(ISymbol symbol, ConcurrentBag<ValidationOccurrence> validations) {
+    // Repeating a derived attribute is what UCF103 asks for, so only direct UCFValidation uses count.
+    private static void Collect(ISymbol symbol, Compilation compilation, ConcurrentBag<ValidationOccurrence> validations) {
         foreach(var attribute in symbol.GetAttributes()) {
-            if(CodeFirstAttributeParser.TryGetValidation(attribute, symbol, out var validation)) {
+            if(CodeFirstAttributeParser.TryGetValidation(attribute, symbol, compilation, out var validation) && !validation.IsDerived) {
                 validations.Add(validation);
             }
         }
