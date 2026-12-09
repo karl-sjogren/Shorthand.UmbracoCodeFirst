@@ -50,8 +50,8 @@ public UCFDataTypeAttribute(string name, string editorAlias, string editorUiAlia
 
 - **Alias.** Umbraco Data Types have no alias, so the code-first alias is stored in the Data Type's
   configuration under the key `shorthand.umbraco-codefirst`. That entry also marks the Data Type as owned
-  by code first. Data Type aliases share a scope with content type aliases for
-  [UCF101](../../analyzers/ucf101.md).
+  by code first. Data Type aliases are checked for duplicates among Data Types only
+  ([UCF101](../../analyzers/ucf101.md)), so a Data Type may use the same alias as a content type.
 - **Configuration type.** Two forms are supported:
   1. A class deriving from the generated `UmbracoEditors.<Editor>.Configuration` (or any
      `CodeFirstEditorConfigurationDefinition`). It is created at runtime with its parameterless
