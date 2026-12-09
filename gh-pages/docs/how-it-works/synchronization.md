@@ -134,6 +134,15 @@ is resolved again from the views folder, and is only used when it names a code-f
 encoding and final newline. Only an edit of a Template's content in the backoffice writes the view,
 and only when the content differs.
 
+A Template whose view is mapped, because it is nested (such as `Blog/Rss.cshtml`) or because
+[`TemplateViewsDirectory`](../api/configuration.md#templateviewsdirectory) is set, is tied to its view
+file in two more ways:
+
+- **Renaming it in the backoffice is refused** ("The code-first template '…' cannot be renamed in
+  Umbraco."): its alias comes from the view's path, so rename the file instead.
+- **Deleting it is refused while a root view with the same alias exists** in the default views folder
+  ("A root view conflicts with code-first template '…'."). Remove or rename the root view first.
+
 ### Data Types
 
 | | |

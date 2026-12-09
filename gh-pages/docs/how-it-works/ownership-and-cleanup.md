@@ -20,7 +20,7 @@ deployments, and it is tied to the Umbraco key of the definition, not just to it
 | ---------- | ---------------- |
 | Data Type | A `shorthand.umbraco-codefirst` entry in the Data Type's configuration data, holding the code-first alias. Collection list views also get `shorthand.umbraco-codefirst.collection`. |
 | Document, Element, Media and Member Type | A key/value entry `shorthand.umbraco-codefirst:content-type:<alias>` holding the type's key, its alias and the compositions declared in code (including ones no longer declared that cleanup has not removed yet). |
-| Template | A key/value entry `shorthand.umbraco-codefirst:template:<alias>` holding the template's key. |
+| Template | A key/value entry `shorthand.umbraco-codefirst:template:<alias>` holding the template's key. A mapped Template (a nested view, or any view when `TemplateViewsDirectory` is set) also gets `shorthand.umbraco-codefirst:template:<alias>:content-hash`, a hash of the view content that decides whether the Template is `Unchanged` or `Updated`. |
 | Language | A key/value entry `shorthand.umbraco-codefirst:language:<iso code>` holding the language's id. |
 | Webhook | A key/value entry `shorthand.umbraco-codefirst:webhook:<alias>` holding the webhook's key. |
 

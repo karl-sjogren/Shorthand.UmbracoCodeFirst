@@ -61,6 +61,9 @@ document in the repository.
   `UCFHistoryCleanup` leaves Umbraco's current value as it is; it does not reset it.
 - **Derived aliases lowercase letters inside words.** `SEO URL` becomes `seoUrl`. Set `Alias` for other
   casing; see [Aliases and naming](aliases-and-naming.md).
+- **Mapped Templates cannot be renamed in the backoffice.** A nested Template, or any Template when
+  `TemplateViewsDirectory` is set, takes its alias from the view path; rename the file instead. See
+  [Synchronization](synchronization.md#templates).
 - **Template aliases keep the file name's case.** `Recipe.cshtml` has the alias `Recipe`, not `recipe`.
 - **The report is in memory.** The synchronization report is not stored; after a restart the backoffice
   shows the run from that start. In a cluster each instance has its own report.
