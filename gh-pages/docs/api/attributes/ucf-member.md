@@ -53,8 +53,10 @@ public UCFMemberAttribute(string name)
 
 - [UCF100](../../analyzers/ucf100.md) Invalid alias
 - [UCF101](../../analyzers/ucf101.md) Duplicate alias
+- [UCF110](../../analyzers/ucf110.md) Incompatible composition type
 - [UCF116](../../analyzers/ucf116.md) Property alias constants conflict
 - [UCF118](../../analyzers/ucf118.md) Cannot generate property aliases
+- [UCF126](../../analyzers/ucf126.md) Invalid variations value
 - [UCF129](../../analyzers/ucf129.md) Member property outside member type
 
 ## Example

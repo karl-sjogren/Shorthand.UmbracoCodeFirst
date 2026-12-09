@@ -68,6 +68,7 @@ public UCFDocumentAttribute(string name)
 - [UCF001](../../analyzers/ucf001.md) Unsupported published model property type
 - [UCF100](../../analyzers/ucf100.md) Invalid alias
 - [UCF101](../../analyzers/ucf101.md) Duplicate alias
+- [UCF110](../../analyzers/ucf110.md) Incompatible composition type
 - [UCF113](../../analyzers/ucf113.md) Unresolved allowed child alias
 - [UCF119](../../analyzers/ucf119.md) Default template not allowed
 - [UCF126](../../analyzers/ucf126.md) Invalid variations value
