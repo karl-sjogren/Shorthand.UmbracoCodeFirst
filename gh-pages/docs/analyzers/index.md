@@ -130,6 +130,7 @@ open the documentation for the rule.
 | [UCF147](ucf147.md) | Unknown template alias | Warning | Source generator | No |
 | [UCF148](ucf148.md) | Template layout is not a code-first template | Warning | Source generator | No |
 | [UCF149](ucf149.md) | Template layout cycle | Error | Source generator | No |
+| [UCF150](ucf150.md) | Invalid collection configuration value | Error | Analyzer | No |
 
 Code fixes for source generator diagnostics are provided by the analyzer package, so they appear in the
 IDE like any other code fix.

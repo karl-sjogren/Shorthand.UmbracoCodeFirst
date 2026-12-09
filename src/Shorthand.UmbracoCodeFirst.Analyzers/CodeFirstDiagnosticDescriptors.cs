@@ -220,4 +220,13 @@ internal static class CodeFirstDiagnosticDescriptors {
             DiagnosticSeverity.Error,
             isEnabledByDefault: true,
             helpLinkUri: CodeFirstDiagnosticConstants.HelpLinkUri("UCF145"));
+
+    public static readonly DiagnosticDescriptor InvalidCollectionConfigurationValue = new(
+            CodeFirstDiagnosticIds.InvalidCollectionConfigurationValue,
+        "Invalid collection configuration value",
+        "Collection configuration '{0}' {1}; the collection fails when the application starts",
+        "CodeFirst",
+            DiagnosticSeverity.Error,
+            isEnabledByDefault: true,
+            helpLinkUri: CodeFirstDiagnosticConstants.HelpLinkUri("UCF150"));
 }
