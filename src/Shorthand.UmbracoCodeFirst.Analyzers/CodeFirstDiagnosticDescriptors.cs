@@ -182,4 +182,14 @@ internal static class CodeFirstDiagnosticDescriptors {
             DiagnosticSeverity.Error,
             isEnabledByDefault: true,
             helpLinkUri: CodeFirstDiagnosticConstants.HelpLinkUri("UCF139"));
+
+    public static readonly DiagnosticDescriptor UnknownDataTypeAlias = new(
+            CodeFirstDiagnosticIds.UnknownDataTypeAlias,
+        "Unknown Data Type alias",
+        "Property '{0}' uses Data Type alias '{1}', but no UCFDataType in this project has that alias; use a code-first Data Type's generated Alias constant, or DataTypeKey for a Data Type created in the backoffice",
+        "CodeFirst",
+            DiagnosticSeverity.Warning,
+            isEnabledByDefault: true,
+            helpLinkUri: CodeFirstDiagnosticConstants.HelpLinkUri("UCF140"),
+            customTags: ["CompilationEnd"]);
 }

@@ -117,6 +117,7 @@ public abstract class AnalyzerTestBase {
         new InvalidColorPickerItemAnalyzer(),
         new BuiltInDataTypeNameAnalyzer(),
         new InvalidConfigurationJsonAnalyzer(),
+        new UnknownDataTypeAliasAnalyzer(),
     ];
 
     protected static string Source(string source) {
