@@ -67,7 +67,7 @@ its alias, `new CodeFirstBlockType("textBlock")`.
 Element Type (it is resolved through its generated `ModelTypeAlias`). At synchronization time each reference
 must resolve to exactly one Element Type that code first owns; otherwise the Data Type fails. The
 analyzers report a model type that is not a code-first Element Type of this project
-([UCF141](../analyzers/ucf141.md)) and a constant alias that matches none ([UCF142](../analyzers/ucf142.md)).
+([UCF143](../analyzers/ucf143.md)) and a constant alias that matches none ([UCF144](../analyzers/ucf144.md)).
 
 ### Groups and areas
 

@@ -31,7 +31,7 @@ public UCFDataTypeAttribute(string name, string editorAlias, string editorUiAlia
 | Parameter | Description |
 | --------- | ----------- |
 | `name` | The Data Type name shown in the backoffice. |
-| `editor` | An editor class from [`UmbracoEditors`](../property-editors.md), such as `typeof(UmbracoEditors.TextBox)`. Its public `Alias` and `UiAlias` constants are read. A type without them is [UCF138](../../analyzers/ucf138.md). |
+| `editor` | An editor class from [`UmbracoEditors`](../property-editors.md), such as `typeof(UmbracoEditors.TextBox)`. Its public `Alias` and `UiAlias` constants are read. A type without them is [UCF140](../../analyzers/ucf140.md). |
 | `configurationType` | A configuration class; sets `ConfigurationType`. |
 | `editorAlias`, `editorUiAlias` | The editor alias and UI alias as strings, for editors that are not in the catalog (for example a package's editor). An alias outside the catalog is reported as [UCF108](../../analyzers/ucf108.md), an error: add the editor to a [catalog override](../property-editors.md#overriding-the-catalog-for-the-analyzers) or suppress the diagnostic. |
 
@@ -45,7 +45,7 @@ public UCFDataTypeAttribute(string name, string editorAlias, string editorUiAlia
 | `EditorUiAlias` | `string` | – | The property editor UI alias, such as `Umb.PropertyEditorUi.TextBox`. |
 | `Editor` | `Type?` | `null` | The editor class passed to the constructor; `null` for the string constructor. |
 | `ConfigurationType` | `Type?` | `null` | A configuration class. Takes precedence over `ConfigurationJson`. |
-| `ConfigurationJson` | `string?` | `null` | The editor configuration as a JSON object. JSON that is not an object is [UCF139](../../analyzers/ucf139.md). |
+| `ConfigurationJson` | `string?` | `null` | The editor configuration as a JSON object. JSON that is not an object is [UCF141](../../analyzers/ucf141.md). |
 
 ## Behaviour
 
@@ -56,7 +56,7 @@ public UCFDataTypeAttribute(string name, string editorAlias, string editorUiAlia
 - **Configuration type.** Two forms are supported:
   1. A class deriving from the generated `UmbracoEditors.<Editor>.Configuration` (or any
      `CodeFirstEditorConfigurationDefinition`). It is created at runtime with its public parameterless
-     constructor ([UCF137](../../analyzers/ucf137.md) when it has none) and serialized to camelCase JSON, leaving out `null` properties. This is the typed and
+     constructor ([UCF139](../../analyzers/ucf139.md) when it has none) and serialized to camelCase JSON, leaving out `null` properties. This is the typed and
      recommended form; see [Property editors and configuration](../property-editors.md).
   2. Any class with public `const` fields (string, bool or numeric); it does not have to be static.
      The constants are serialized to camelCase JSON at compile time, or a single `const string Json`
@@ -96,9 +96,9 @@ public UCFDataTypeAttribute(string name, string editorAlias, string editorUiAlia
 - [UCF132](../../analyzers/ucf132.md) Invalid color picker color
 - [UCF134](../../analyzers/ucf134.md) Data Type name is used by a built-in Umbraco Data Type
 - [UCF135](../../analyzers/ucf135.md) Unsupported declaration class
-- [UCF137](../../analyzers/ucf137.md) Data Type configuration type cannot be created
-- [UCF138](../../analyzers/ucf138.md) Invalid property editor type
-- [UCF139](../../analyzers/ucf139.md) Invalid Data Type configuration JSON
+- [UCF139](../../analyzers/ucf139.md) Data Type configuration type cannot be created
+- [UCF140](../../analyzers/ucf140.md) Invalid property editor type
+- [UCF141](../../analyzers/ucf141.md) Invalid Data Type configuration JSON
 
 ## Examples
 

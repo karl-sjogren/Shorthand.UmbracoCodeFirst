@@ -28,22 +28,22 @@ public sealed partial class CodeFirstRegistryGenerator {
             helpLinkUri: CodeFirstDiagnosticConstants.HelpLinkUri("UCF112"));
 
     private static readonly DiagnosticDescriptor _uncreatableConfigurationType = new(
-        "UCF137",
+        "UCF139",
         "Data Type configuration type cannot be created",
         "Configuration type '{0}' for Data Type '{1}' {2}; it must be a concrete, closed class with a public parameterless constructor",
         "CodeFirst",
             DiagnosticSeverity.Error,
             isEnabledByDefault: true,
-            helpLinkUri: CodeFirstDiagnosticConstants.HelpLinkUri("UCF137"));
+            helpLinkUri: CodeFirstDiagnosticConstants.HelpLinkUri("UCF139"));
 
     private static readonly DiagnosticDescriptor _invalidEditorType = new(
-        "UCF138",
+        "UCF140",
         "Invalid property editor type",
         "'{0}' is not a property editor type: Data Type '{1}' needs it to declare a non-empty public constant string {2}; pass an editor type such as UmbracoEditors.TextBox, or the editor and UI aliases as strings",
         "CodeFirst",
             DiagnosticSeverity.Error,
             isEnabledByDefault: true,
-            helpLinkUri: CodeFirstDiagnosticConstants.HelpLinkUri("UCF138"));
+            helpLinkUri: CodeFirstDiagnosticConstants.HelpLinkUri("UCF140"));
 
     private static Compilation EmitDataTypeAliases(
             SourceProductionContext context,
@@ -170,7 +170,7 @@ public sealed partial class CodeFirstRegistryGenerator {
     }
 
     /// <summary>
-    /// Reports UCF138 when <c>UCFDataType(name, typeof(X))</c> names a type without the public <c>Alias</c> and
+    /// Reports UCF140 when <c>UCFDataType(name, typeof(X))</c> names a type without the public <c>Alias</c> and
     /// <c>UiAlias</c> string constants of a property editor type, which would synchronize a Data Type with an empty
     /// editor alias. An unresolved type is left to the compiler.
     /// </summary>

@@ -58,7 +58,7 @@ declared in code.
   `PropertyAliases.<PropertyName>`.
 - **Data Type reference.** Exactly one of `dataTypeAlias` and `DataTypeKey` must be given, and the key
   must be a non-empty GUID ([UCF123](../../analyzers/ucf123.md)). An alias must belong to a
-  `UCFDataType` in the same project ([UCF140](../../analyzers/ucf140.md)). A key is resolved at
+  `UCFDataType` in the same project ([UCF142](../../analyzers/ucf142.md)). A key is resolved at
   synchronization time and must exist.
 - **Layout.** [`UCFTab`](ucf-tab.md) and [`UCFGroup`](ucf-group.md) place the property. Without them the
   property sits in the type's generic properties area. A property moves when its tab or group changes.
@@ -91,7 +91,7 @@ declared in code.
 - [UCF126](../../analyzers/ucf126.md) Invalid variations value
 - [UCF127](../../analyzers/ucf127.md) Property varies in a way its type does not
 - [UCF130](../../analyzers/ucf130.md) Mandatory message without mandatory property
-- [UCF140](../../analyzers/ucf140.md) Unknown Data Type alias
+- [UCF142](../../analyzers/ucf142.md) Unknown Data Type alias
 
 ## Example
 

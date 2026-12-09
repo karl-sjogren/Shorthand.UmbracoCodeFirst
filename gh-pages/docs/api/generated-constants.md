@@ -62,7 +62,7 @@ constants are only generated for public, top-level, non-generic classes; any oth
 
 `CodeFirstHelper<T>.Alias(x => x.Property)` returns the same value at runtime from a lambda. It only accepts
 a direct property marked with `UCFProperty`, or one generated on the model from a composition, and throws
-otherwise; [UCF143](../analyzers/ucf143.md) reports other selectors at compile time:
+otherwise; [UCF145](../analyzers/ucf145.md) reports other selectors at compile time:
 
 ```csharp snippet="Reference/Services/SynchronizationExamples.cs#helper" title="Services/SynchronizationExamples.cs"
 ```
@@ -113,7 +113,7 @@ public partial class ArticlePage : PublishedContentModel {
   `IPublishedElement` constructor and `PublishedItemType.Element`).
 - The constructor belongs to the generator. A constructor of your own must chain to it with
   `: this(content, publishedValueFallback)` and must not compete with it; anything else is
-  [UCF136](../analyzers/ucf136.md).
+  [UCF138](../analyzers/ucf138.md).
 - Each `partial` property gets an implementation that reads the value with `Value<T>`. The XML summary is the
   property name, or `Name: description` with [`UCFDescription`](attributes/ucf-description.md).
 - Properties whose `Variations` include culture or segment also get a `Get<Property>(culture, segment,

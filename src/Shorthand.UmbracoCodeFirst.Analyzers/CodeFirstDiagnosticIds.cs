@@ -19,11 +19,11 @@ internal static class CodeFirstDiagnosticIds {
     public const string InvalidHistoryCleanup = "UCF131";
     public const string InvalidColorPickerItem = "UCF132";
     public const string BuiltInDataTypeName = "UCF134";
-    public const string InvalidConfigurationJson = "UCF139";
-    public const string UnknownDataTypeAlias = "UCF140";
-    public const string InvalidBlockElementType = "UCF141";
-    public const string UnknownBlockElementAlias = "UCF142";
-    public const string InvalidAliasSelector = "UCF143";
+    public const string InvalidConfigurationJson = "UCF141";
+    public const string UnknownDataTypeAlias = "UCF142";
+    public const string InvalidBlockElementType = "UCF143";
+    public const string UnknownBlockElementAlias = "UCF144";
+    public const string InvalidAliasSelector = "UCF145";
 
     // Reported by the source generator; listed here so code fixes can target them.
     public const string InvalidUntypedConfiguration = "UCF111";

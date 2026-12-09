@@ -9,7 +9,7 @@ public class EditorTypeGeneratorTests {
     [InlineData("typeof(MyEditor)", "public static class MyEditor { public const string Alias = \"\"; public const string UiAlias = \"My.Editor.Ui\"; }", "MyEditor", "'Alias'")]
     [InlineData("typeof(MyEditor)", "public static class MyEditor { internal const string Alias = \"My.Editor\"; public const string UiAlias = \"My.Editor.Ui\"; }", "MyEditor", "'Alias'")]
     [InlineData("typeof(MyEditor)", "public static class MyEditor { public static readonly string Alias = \"My.Editor\"; public const string UiAlias = \"My.Editor.Ui\"; }", "MyEditor", "'Alias'")]
-    public void Generator_EditorTypeWithoutAliasConstants_ReportsUCF138(string editor, string declarations, string displayName, string missing) {
+    public void Generator_EditorTypeWithoutAliasConstants_ReportsUCF140(string editor, string declarations, string displayName, string missing) {
         // Arrange
         var source = $$"""
             using Shorthand.UmbracoCodeFirst.Attributes;
@@ -24,7 +24,7 @@ public class EditorTypeGeneratorTests {
 
         // Assert
         var diagnostic = diagnostics.ShouldHaveSingleItem();
-        diagnostic.Id.ShouldBe("UCF138");
+        diagnostic.Id.ShouldBe("UCF140");
         diagnostic.Severity.ShouldBe(DiagnosticSeverity.Error);
         diagnostic.GetMessage().ShouldBe(
             $"'{displayName}' is not a property editor type: Data Type 'Heading' needs it to declare a non-empty public constant string {missing}; "

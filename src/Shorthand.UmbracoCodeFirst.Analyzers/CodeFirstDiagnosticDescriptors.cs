@@ -181,7 +181,7 @@ internal static class CodeFirstDiagnosticDescriptors {
         "CodeFirst",
             DiagnosticSeverity.Error,
             isEnabledByDefault: true,
-            helpLinkUri: CodeFirstDiagnosticConstants.HelpLinkUri("UCF139"));
+            helpLinkUri: CodeFirstDiagnosticConstants.HelpLinkUri("UCF141"));
 
     public static readonly DiagnosticDescriptor UnknownDataTypeAlias = new(
             CodeFirstDiagnosticIds.UnknownDataTypeAlias,
@@ -190,7 +190,7 @@ internal static class CodeFirstDiagnosticDescriptors {
         "CodeFirst",
             DiagnosticSeverity.Warning,
             isEnabledByDefault: true,
-            helpLinkUri: CodeFirstDiagnosticConstants.HelpLinkUri("UCF140"),
+            helpLinkUri: CodeFirstDiagnosticConstants.HelpLinkUri("UCF142"),
             customTags: ["CompilationEnd"]);
 
     public static readonly DiagnosticDescriptor InvalidBlockElementType = new(
@@ -200,7 +200,7 @@ internal static class CodeFirstDiagnosticDescriptors {
         "CodeFirst",
             DiagnosticSeverity.Error,
             isEnabledByDefault: true,
-            helpLinkUri: CodeFirstDiagnosticConstants.HelpLinkUri("UCF141"));
+            helpLinkUri: CodeFirstDiagnosticConstants.HelpLinkUri("UCF143"));
 
     public static readonly DiagnosticDescriptor UnknownBlockElementAlias = new(
             CodeFirstDiagnosticIds.UnknownBlockElementAlias,
@@ -209,7 +209,7 @@ internal static class CodeFirstDiagnosticDescriptors {
         "CodeFirst",
             DiagnosticSeverity.Error,
             isEnabledByDefault: true,
-            helpLinkUri: CodeFirstDiagnosticConstants.HelpLinkUri("UCF142"),
+            helpLinkUri: CodeFirstDiagnosticConstants.HelpLinkUri("UCF144"),
             customTags: ["CompilationEnd"]);
 
     public static readonly DiagnosticDescriptor InvalidAliasSelector = new(
@@ -219,5 +219,5 @@ internal static class CodeFirstDiagnosticDescriptors {
         "CodeFirst",
             DiagnosticSeverity.Error,
             isEnabledByDefault: true,
-            helpLinkUri: CodeFirstDiagnosticConstants.HelpLinkUri("UCF143"));
+            helpLinkUri: CodeFirstDiagnosticConstants.HelpLinkUri("UCF145"));
 }

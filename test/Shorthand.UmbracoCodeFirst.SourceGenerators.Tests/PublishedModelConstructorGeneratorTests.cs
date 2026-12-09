@@ -38,7 +38,7 @@ public class PublishedModelConstructorGeneratorTests {
 
     [Theory]
     [MemberData(nameof(InvalidConstructors))]
-    public void Generator_UnsupportedPublishedModelConstructor_ReportsUCF136(string attribute, string constructor, string reason) {
+    public void Generator_UnsupportedPublishedModelConstructor_ReportsUCF138(string attribute, string constructor, string reason) {
         // Arrange
         var source = $$"""
             using Shorthand.UmbracoCodeFirst.Attributes;
@@ -56,7 +56,7 @@ public class PublishedModelConstructorGeneratorTests {
 
         // Assert
         var diagnostic = result.Diagnostics.ShouldHaveSingleItem();
-        diagnostic.Id.ShouldBe("UCF136");
+        diagnostic.Id.ShouldBe("UCF138");
         diagnostic.Severity.ShouldBe(DiagnosticSeverity.Error);
         diagnostic.GetMessage().ShouldStartWith($"'Example.Bad' {reason}");
         diagnostic.Location.SourceTree!.GetText(TestContext.Current.CancellationToken)
@@ -67,7 +67,7 @@ public class PublishedModelConstructorGeneratorTests {
     [Theory]
     [InlineData("[UCFDocument(\"Bad thing\")]", "Bad(IPublishedContent, IPublishedValueFallback)")]
     [InlineData("[UCFElementType(\"Bad thing\")]", "Bad(IPublishedElement, IPublishedValueFallback)")]
-    public void Generator_PrimaryConstructorOnPublishedModel_ReportsUCF136OnParameterList(string attribute, string generatedSignature) {
+    public void Generator_PrimaryConstructorOnPublishedModel_ReportsUCF138OnParameterList(string attribute, string generatedSignature) {
         // Arrange
         var source = $$"""
             using Shorthand.UmbracoCodeFirst.Attributes;
@@ -82,7 +82,7 @@ public class PublishedModelConstructorGeneratorTests {
 
         // Assert
         var diagnostic = result.Diagnostics.ShouldHaveSingleItem();
-        diagnostic.Id.ShouldBe("UCF136");
+        diagnostic.Id.ShouldBe("UCF138");
         diagnostic.GetMessage().ShouldBe(
             $"'Example.Bad' declares a primary constructor; the source generator declares the published model constructor '{generatedSignature}', "
             + "so any other constructor must chain to it with ': this(content, publishedValueFallback)'");

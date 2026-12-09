@@ -10,7 +10,7 @@ namespace Shorthand.UmbracoCodeFirst.Analyzers;
 /// Reports block and block settings references (<c>new CodeFirstBlockType(...)</c> and
 /// <c>new CodeFirstElementReference(...)</c>) that synchronization cannot resolve. A reference must identify a
 /// code-first Element Type in this project's registry: a type reference must be a <c>UCFElementType</c> class declared
-/// in this compilation (UCF141), and an alias must be the alias of one (UCF142).
+/// in this compilation (UCF143), and an alias must be the alias of one (UCF144).
 /// </summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class InvalidBlockElementReferenceAnalyzer : DiagnosticAnalyzer {
