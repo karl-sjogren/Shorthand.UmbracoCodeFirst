@@ -106,6 +106,7 @@ public sealed partial class CodeFirstRegistryGenerator : IIncrementalGenerator {
                 ReportLanguageProblems(productionContext, distinctDefinitions);
                 ReportWebhookProblems(productionContext, distinctDefinitions);
                 ReportPublishedModelConstructorProblems(productionContext, distinctDefinitions, input.Left.Right);
+                ReportUnknownReferences(productionContext, distinctDefinitions, input.Left.Right, templateCompilation, templateDefinitions);
                 EmitLanguageConstants(productionContext, distinctDefinitions, capturedSources);
                 EmitRegistry(productionContext, distinctDefinitions, input.Left.Right, templateCompilation, templateDefinitions, capturedSources);
                 EmitPublishedModels(productionContext, distinctDefinitions, input.Left.Right, templateCompilation, capturedSources);

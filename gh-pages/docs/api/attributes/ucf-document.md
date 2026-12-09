@@ -50,12 +50,14 @@ public UCFDocumentAttribute(string name)
   `PublishedContentModel` and gets `[PublishedModel("alias")]`; see
   [Generated constants](../generated-constants.md#published-models).
 - **Templates.** Synchronization sets the allowed Templates and the default Template on every run. A
-  Template alias that does not exist in Umbraco fails the Document Type. A default Template outside the
+  Template alias that does not exist in Umbraco fails the Document Type; one that matches no code-first
+  Template is [UCF147](../../analyzers/ucf147.md). A default Template outside the
   allowed list is [UCF119](../../analyzers/ucf119.md). Removing `DefaultTemplateAlias` later does not clear
   the default Template: the one already set in Umbraco stays as it is.
 - **Allowed children.** Synchronized on every run, in the declared order. Use string constants or another
   generated model's `ModelTypeAlias` (`[ArticleComment.ModelTypeAlias]`); an expression the generator
-  cannot resolve is [UCF113](../../analyzers/ucf113.md). An alias that matches no Document Type fails the item at runtime.
+  cannot resolve is [UCF113](../../analyzers/ucf113.md). An alias that matches no Document Type fails the item at runtime;
+  a constant that matches no code-first Document or Element Type is [UCF146](../../analyzers/ucf146.md).
 - **Ownership.** A Document Type is created when no type with the alias exists. If one exists that code
   first did not create, synchronization skips it rather than taking it over. See
   [Ownership and cleanup](../../how-it-works/ownership-and-cleanup.md).
@@ -74,6 +76,8 @@ public UCFDocumentAttribute(string name)
 - [UCF126](../../analyzers/ucf126.md) Invalid variations value
 - [UCF135](../../analyzers/ucf135.md) Unsupported declaration class
 - [UCF138](../../analyzers/ucf138.md) Unsupported published model constructor
+- [UCF146](../../analyzers/ucf146.md) Unknown allowed child alias
+- [UCF147](../../analyzers/ucf147.md) Unknown template alias
 
 ## Example
 

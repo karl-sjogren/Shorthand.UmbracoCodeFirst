@@ -500,7 +500,8 @@ public class TemplateGeneratorTests {
         var registry = result.GeneratedSources.Single(item => item.HintName == "CodeFirstRegistry.g.cs").SourceText.ToString();
 
         // Assert
-        result.Diagnostics.ShouldBeEmpty();
+        // "other" is not a code-first template, so it gets UCF147.
+        result.Diagnostics.Where(static diagnostic => diagnostic.Id != "UCF147").ShouldBeEmpty();
         registry.ShouldContainCode("""
             DefaultTemplateAlias: "page",
             AllowedTemplateAliases: ["other", "page"],
@@ -628,13 +629,13 @@ public class TemplateGeneratorTests {
         return driver.RunGenerators(compilation, TestContext.Current.CancellationToken).GetRunResult().Results.Single();
     }
 
-    private sealed class InMemoryAdditionalText(string path, string content) : AdditionalText {
+    internal sealed class InMemoryAdditionalText(string path, string content) : AdditionalText {
         public override string Path { get; } = System.IO.Path.GetFullPath(path);
 
         public override SourceText GetText(CancellationToken cancellationToken = default) => SourceText.From(content);
     }
 
-    private sealed class TestOptionsProvider(string? viewsDirectory = null, bool enabled = true, string? originalPath = null) : AnalyzerConfigOptionsProvider {
+    internal sealed class TestOptionsProvider(string? viewsDirectory = null, bool enabled = true, string? originalPath = null) : AnalyzerConfigOptionsProvider {
         private readonly AnalyzerConfigOptions _options = new TestOptions(viewsDirectory, enabled, originalPath);
 
         public override AnalyzerConfigOptions GlobalOptions => _options;

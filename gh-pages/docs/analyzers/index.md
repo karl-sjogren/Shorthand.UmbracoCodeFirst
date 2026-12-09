@@ -126,6 +126,8 @@ open the documentation for the rule.
 | [UCF143](ucf143.md) | Invalid block element type | Error | Analyzer | No |
 | [UCF144](ucf144.md) | Unknown block element alias | Error | Analyzer | No |
 | [UCF145](ucf145.md) | Invalid property alias selector | Error | Analyzer | No |
+| [UCF146](ucf146.md) | Unknown allowed child alias | Warning | Source generator | No |
+| [UCF147](ucf147.md) | Unknown template alias | Warning | Source generator | No |
 
 Code fixes for source generator diagnostics are provided by the analyzer package, so they appear in the
 IDE like any other code fix.
