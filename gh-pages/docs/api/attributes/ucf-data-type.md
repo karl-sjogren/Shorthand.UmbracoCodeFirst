@@ -45,7 +45,7 @@ public UCFDataTypeAttribute(string name, string editorAlias, string editorUiAlia
 | `EditorUiAlias` | `string` | – | The property editor UI alias, such as `Umb.PropertyEditorUi.TextBox`. |
 | `Editor` | `Type?` | `null` | The editor class passed to the constructor; `null` for the string constructor. |
 | `ConfigurationType` | `Type?` | `null` | A configuration class. Takes precedence over `ConfigurationJson`. |
-| `ConfigurationJson` | `string?` | `null` | The editor configuration as a JSON object. |
+| `ConfigurationJson` | `string?` | `null` | The editor configuration as a JSON object. JSON that is not an object is [UCF139](../../analyzers/ucf139.md). |
 
 ## Behaviour
 
@@ -98,6 +98,7 @@ public UCFDataTypeAttribute(string name, string editorAlias, string editorUiAlia
 - [UCF135](../../analyzers/ucf135.md) Unsupported declaration class
 - [UCF137](../../analyzers/ucf137.md) Data Type configuration type cannot be created
 - [UCF138](../../analyzers/ucf138.md) Invalid property editor type
+- [UCF139](../../analyzers/ucf139.md) Invalid Data Type configuration JSON
 
 ## Examples
 

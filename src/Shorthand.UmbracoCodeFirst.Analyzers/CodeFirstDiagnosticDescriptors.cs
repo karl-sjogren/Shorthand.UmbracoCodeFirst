@@ -173,4 +173,13 @@ internal static class CodeFirstDiagnosticDescriptors {
             DiagnosticSeverity.Info,
             isEnabledByDefault: true,
             helpLinkUri: CodeFirstDiagnosticConstants.HelpLinkUri("UCF134"));
+
+    public static readonly DiagnosticDescriptor InvalidConfigurationJson = new(
+            CodeFirstDiagnosticIds.InvalidConfigurationJson,
+        "Invalid Data Type configuration JSON",
+        "{0} {1}; synchronization reads Data Type configuration as a JSON object",
+        "CodeFirst",
+            DiagnosticSeverity.Error,
+            isEnabledByDefault: true,
+            helpLinkUri: CodeFirstDiagnosticConstants.HelpLinkUri("UCF139"));
 }

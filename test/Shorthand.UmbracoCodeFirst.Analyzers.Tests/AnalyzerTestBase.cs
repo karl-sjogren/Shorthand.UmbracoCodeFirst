@@ -28,7 +28,11 @@ public abstract class AnalyzerTestBase {
             public sealed class UCFDataTypeAttribute : global::System.Attribute {
                 public UCFDataTypeAttribute(string name, string editorAlias) { }
                 public UCFDataTypeAttribute(string name, string editorAlias, string editorUiAlias) { }
+                public UCFDataTypeAttribute(string name, global::System.Type editor) { }
+                public UCFDataTypeAttribute(string name, global::System.Type editor, global::System.Type? configurationType) { }
                 public string? Alias { get; set; }
+                public string? ConfigurationJson { get; set; }
+                public global::System.Type? ConfigurationType { get; set; }
             }
             public class UCFPropertyAttribute : global::System.Attribute {
                 public UCFPropertyAttribute(string name) { }
@@ -112,6 +116,7 @@ public abstract class AnalyzerTestBase {
         new InvalidHistoryCleanupAnalyzer(),
         new InvalidColorPickerItemAnalyzer(),
         new BuiltInDataTypeNameAnalyzer(),
+        new InvalidConfigurationJsonAnalyzer(),
     ];
 
     protected static string Source(string source) {

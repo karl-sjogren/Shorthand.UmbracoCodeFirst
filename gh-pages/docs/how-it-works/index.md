@@ -41,7 +41,7 @@ reviewed and versioned with the rest of your code:
      ├─ GeneratedCodeFirstDefinitionRegistry   every definition as data
      ├─ published models                       typed models for Document and Element Types
      ├─ constants                              Data Type Alias, PropertyAliases, UmbracoTemplates, IsoCode
-     └─ diagnostics                            UCF001, UCF100–UCF138 (errors, warnings and info)
+     └─ diagnostics                            UCF001, UCF100–UCF139 (errors, warnings and info)
      │
      ▼
  Startup                       CodeFirstSynchronizer (when Umbraco reaches RuntimeLevel.Run)
