@@ -42,9 +42,10 @@ protected UCFTypeAttribute(string name)
 ## Behaviour
 
 - **Alias.** Without `Alias`, the alias is derived from `Name` (`"Article Page"` → `articlePage`). The
-  alias identifies the type: changing it makes the next synchronization look for a different type. Type
-  aliases and Data Type aliases share one scope when checked for duplicates
-  ([UCF101](../../analyzers/ucf101.md)).
+  alias identifies the type: changing it makes the next synchronization look for a different type. Document,
+  Element, Media and Member Types share one alias scope when checked for duplicates
+  ([UCF101](../../analyzers/ucf101.md)); Data Types have a scope of their own, so a Data Type may use
+  the same alias as a content type.
 - **Icon.** Use the generated [`UmbracoIcons`](../generated-constants.md#umbracoicons) constants to avoid
   typos. A custom icon string is passed to Umbraco as is. The icon is code-first owned like the other
   type settings: leaving `Icon` unset clears an icon chosen in the backoffice on every synchronization.

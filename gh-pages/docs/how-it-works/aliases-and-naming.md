@@ -69,6 +69,10 @@ alias is used exactly as written. The analyzers check it:
 
 - [UCF100](../analyzers/ucf100.md) reports an alias with characters other than letters, digits,
   whitespace, `.` and `-` (an underscore is not allowed). Derived aliases always pass.
+- Webhook aliases follow a stricter rule because they are part of a configuration key:
+  [UCF133](../analyzers/ucf133.md) requires ASCII letters, digits, `_` and `-`, starting with a letter or
+  digit. That applies to derived aliases too, so a name with accented letters, such as `Crème`, needs
+  an explicit `Alias`.
 - [UCF101](../analyzers/ucf101.md) reports duplicate aliases: two definitions of the same kind, two
   properties on one type (including properties that arrive through compositions), or conflicting
   tab and group declarations.

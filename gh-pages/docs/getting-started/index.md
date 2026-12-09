@@ -64,4 +64,12 @@ view of the example site shown in this guide is taken from it, and it is compile
 generator and analyzers on every build, so that code is code that builds. Generated code listings and
 a few configuration fragments are written inline.
 
+:::tip[Building along]
+The code on each page is the finished version from the example site, so a class can already use
+things that a later step introduces, such as a tab, a block Data Type or a Template. Either work in a
+copy of `gh-pages/samples/Site`, or leave out the lines that refer to something you have not added
+yet and put them back when you reach that step. This matters most on the
+[Document Types](document-types.md) page, which lists what its classes borrow from later steps.
+:::
+
 Next: [Installation](installation.md).

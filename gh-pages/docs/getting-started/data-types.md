@@ -113,10 +113,15 @@ is **Updated**. Data Types you create in the backoffice are never touched.
 
 ## Gotchas
 
-- **Aliases must be unique across all type declarations.** A Data Type, a Document Type and an
-  Element Type cannot share an alias. [UCF101](../analyzers/ucf101.md) reports duplicates while you
-  type; if two Data Types still end up with the same alias, synchronization fails both rather than
-  letting one overwrite the other.
+- **Data Type aliases must be unique among Data Types.** Two Data Types cannot share an alias, and
+  neither can two content types; a Data Type and a Document Type or Element Type can (the example
+  site has both a `hero` Data Type and a `hero` Element Type). [UCF101](../analyzers/ucf101.md)
+  reports duplicates while you type; if two Data Types still end up with the same alias,
+  synchronization fails both rather than letting one overwrite the other.
+- **A name already used by a manual Data Type.** If the backoffice already has a Data Type with the
+  same name that Code First does not own, the code-first one is **Skipped** and nothing is created;
+  properties that use it fail. Rename one of them. See
+  [Synchronization](../how-it-works/synchronization.md#data-types).
 - **Unknown editors fail.** [UCF108](../analyzers/ucf108.md) reports an editor alias that is not in
   the catalog, with a code fix that suggests the closest known alias.
 - **Configuration is merged, not replaced.** Only the settings your configuration sets are written.

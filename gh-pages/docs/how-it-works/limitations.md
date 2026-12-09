@@ -61,6 +61,9 @@ document in the repository.
   `UCFHistoryCleanup` leaves Umbraco's current value as it is; it does not reset it.
 - **Derived aliases lowercase letters inside words.** `SEO URL` becomes `seoUrl`. Set `Alias` for other
   casing; see [Aliases and naming](aliases-and-naming.md).
+- **Mapped Templates cannot be renamed in the backoffice.** A nested Template, or any Template when
+  `TemplateViewsDirectory` is set, takes its alias from the view path; rename the file instead. See
+  [Synchronization](synchronization.md#templates).
 - **Template aliases keep the file name's case.** `Recipe.cshtml` has the alias `Recipe`, not `recipe`.
 - **The report is in memory.** The synchronization report is not stored; after a restart the backoffice
   shows the run from that start. In a cluster each instance has its own report.
@@ -69,6 +72,9 @@ document in the repository.
   that needs manual [recovery](synchronization.md#recovery).
 - **A failed definition can block others.** A Document Type that uses a Data Type which failed, a block
   Data Type whose Element Type failed, or a Webhook whose content type failed, fails too.
+- **Blocks reference code-first Element Types only.** Every Element Type a block Data Type references by
+  alias or model type must be one that Code First owns; an Element Type created in the backoffice cannot
+  be referenced that way. See [Block editors](../api/block-editors.md#codefirstblocktype).
 - **Debug builds embed source.** The source catalog for the backoffice viewer contains the original
   declaring files and is compiled into Debug assemblies. See
   [The source catalog](source-generator.md#the-source-catalog).

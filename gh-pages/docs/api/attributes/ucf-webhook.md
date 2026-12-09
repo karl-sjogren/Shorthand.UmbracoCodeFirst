@@ -16,7 +16,8 @@ instead of code.
 public sealed class UCFWebhookAttribute : Attribute
 ```
 
-- Targets: classes. The class should declare nothing else (no content type, Data Type or Language).
+- Targets: classes. The class must be `partial`, otherwise the generator ignores it, and should declare
+  nothing else (no content type, Data Type or Language).
 - `AllowMultiple`: `false`. Inherited: no. Sealed: yes.
 
 ## Constructor
@@ -62,7 +63,9 @@ Under `Shorthand:UmbracoCodeFirst:Webhooks:<alias>` (see [Configuration](../conf
   publish/unpublish/delete); register others with `builder.WebhookEvents()` in your composer. Custom event
   aliases are accepted and not checked.
 - **Content type filter.** Allowed only for events that support filtering, and the types must match the
-  events (Media Types for media events, Document or Element Types for content and element events).
+  events (Media Types for media events, Document or Element Types for content and element events). When a
+  filtered content type failed or was skipped in the same run, or cannot be found, the Webhook fails to
+  synchronize; see [Synchronization](../../how-it-works/synchronization.md#webhooks).
 - **Removing.** Synchronization never deletes Webhooks. Undeclared code-first Webhooks are listed by the
   backoffice cleanup action.
 

@@ -53,8 +53,9 @@ targets Umbraco 19 on .NET 11.
 
 Everything that can be decided from the source is decided at compile time: aliases are derived,
 compositions are resolved to aliases, typed configuration classes are checked, and invalid
-declarations fail the build. The registry is therefore a fixed list of records; nothing is inferred
-from CLR types at runtime.
+declarations fail the build. The registry is therefore a fixed list of records. The one exception is
+typed configuration: Data Type configuration classes and collection configuration classes are referenced
+with `FromType(typeof(...))` and instantiated and serialized when the registry is created at runtime.
 
 ## The data flow, step by step
 

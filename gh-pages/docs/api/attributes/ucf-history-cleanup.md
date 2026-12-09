@@ -43,7 +43,8 @@ public UCFHistoryCleanupAttribute()
 - **Registry.** The values are stored in `CodeFirstHistoryCleanupSettings` (`PreventCleanup`,
   `KeepAllVersionsNewerThanDays`, `KeepLatestVersionPerDayForDays`, the last two nullable) on
   `CodeFirstTypeSettings.HistoryCleanup`.
-- **Validation.** [UCF131](../../analyzers/ucf131.md) reports the attribute on a Media or Member Type,
+- **Validation.** [UCF131](../../analyzers/ucf131.md) reports the attribute on any class that is not a
+  Document or Element Type (such as a Media or Member Type),
   day values together with `PreventCleanup = true` (they would have no effect), and negative day values.
 
 ## Diagnostics

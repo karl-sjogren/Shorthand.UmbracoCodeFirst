@@ -16,7 +16,7 @@ nested `PropertyAliases` class with one constant per property, so you can read v
 public sealed class UCFMediaAttribute : UCFTypeAttribute
 ```
 
-- Targets: classes. The class must be `partial`.
+- Targets: classes. The class must be `partial`; the generator ignores a class that is not.
 - `AllowMultiple`: `false`. Inherited: no. Sealed: yes.
 - Derives from [`UCFType`](ucf-type.md).
 
@@ -47,7 +47,8 @@ public UCFMediaAttribute(string name)
   (compositions first).
 - **Properties.** Properties are ordinary (non-partial) properties, because no model implements them.
 - **Allowed children.** Resolved against Media Types and synchronized on every run. An unknown alias
-  fails the Media Type.
+  fails the Media Type. Media Types have no generated `ModelTypeAlias`, so list them as string aliases
+  (or constants); an expression that is neither is reported as [UCF113](../../analyzers/ucf113.md).
 - **Collections.** A Media Type can carry [`UCFCollection`](ucf-collection.md), for example for folders.
 - **Compositions.** A Media Type can only compose Media Types ([UCF110](../../analyzers/ucf110.md)).
 
@@ -56,8 +57,10 @@ public UCFMediaAttribute(string name)
 - [UCF100](../../analyzers/ucf100.md) Invalid alias
 - [UCF101](../../analyzers/ucf101.md) Duplicate alias
 - [UCF110](../../analyzers/ucf110.md) Incompatible composition type
+- [UCF113](../../analyzers/ucf113.md) Unresolved allowed child alias
 - [UCF116](../../analyzers/ucf116.md) Property alias constants conflict
 - [UCF118](../../analyzers/ucf118.md) Cannot generate property aliases
+- [UCF126](../../analyzers/ucf126.md) Invalid variations value
 
 ## Example
 

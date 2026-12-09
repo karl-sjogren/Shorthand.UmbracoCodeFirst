@@ -23,7 +23,7 @@ const features: Feature[] = [
   },
   {
     title: 'Typed published models',
-    description: 'The source generator turns each declaration into a strongly typed published model and alias constants at compile time. No Models Builder, no runtime reflection.',
+    description: 'The source generator turns each Document and Element Type into a strongly typed published model, and every declaration into alias constants, at compile time. No Models Builder.',
     to: '/docs/how-it-works/source-generator',
   },
   {
@@ -33,12 +33,12 @@ const features: Feature[] = [
   },
   {
     title: 'Analyzers and code fixes',
-    description: 'Invalid aliases, incompatible editors, broken compositions and more are compile errors with a documentation page and, often, a code fix.',
+    description: 'Invalid aliases, incompatible editors, broken compositions and more are reported at compile time as errors or warnings, each with a documentation page and, often, a code fix.',
     to: '/docs/analyzers',
   },
   {
     title: 'Backoffice overview',
-    description: 'Settings › Advanced › Code First shows what was synchronized, what failed and why, and the generated source behind every definition.',
+    description: 'Settings › Advanced › Code First shows what was synchronized, what failed and why, and, in development, the generated source behind every definition.',
     to: '/docs/how-it-works/backoffice',
   },
   {
@@ -73,7 +73,7 @@ function Hero(): ReactNode {
             API reference
           </Link>
         </div>
-        <code className={styles.install}>dotnet add package Shorthand.UmbracoCodeFirst</code>
+        <code className={styles.install}>dotnet add package Shorthand.UmbracoCodeFirst --prerelease</code>
       </div>
     </header>
   );

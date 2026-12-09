@@ -55,8 +55,10 @@ When several instances share a database and start at the same time, each would s
 When coordination fails, the [`SynchronizationReport`](registry-and-metadata.md#synchronization-results)
 marks every item as failed and sets its `Error`.
 
-Whether or not coordination is enabled, synchronization cannot run inside an existing Umbraco scope:
-starting it from code that has an open scope throws an `InvalidOperationException`.
+Whether or not coordination is enabled, synchronization cannot run inside an existing Umbraco scope.
+Calling `ICodeFirstSynchronizer.SynchronizeAsync` from code that has an open scope does not throw: it
+writes nothing and returns a report that marks every item as failed, with the `Error` "Code-first
+synchronization cannot run inside an existing Umbraco scope."
 
 ## TemplateViewsDirectory
 

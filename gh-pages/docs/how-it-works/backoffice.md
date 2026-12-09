@@ -23,8 +23,8 @@ access to the Settings section, and it uses the same status endpoint as the page
 - after a synchronization without skipped or failed definitions, one line with the number of
   definitions and when the run completed;
 - otherwise the failed and skipped counts, the synchronization error if there was one, and a table of
-  the failed and skipped definitions with their kind, name, alias and message (the failed count can be
-  higher than the number of rows, because it also counts failed properties and groups);
+  the failed and skipped definitions with their kind, name, alias and message. Each count is a number
+  of definitions: a property or group that cannot be synchronized fails the type it belongs to;
 - before the first report, a message that no synchronization report is available.
 
 **Open Code First** links to the full page.

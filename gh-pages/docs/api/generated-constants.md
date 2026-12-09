@@ -6,8 +6,10 @@ title: "Generated constants"
 # Generated constants
 
 Code First generates constants so declarations reference each other by symbol instead of by string. Some
-are generated from your declarations by the source generator; others ship with the package and are
-generated from Umbraco's own lists when the package is built.
+are generated from your declarations by the source generator; others ship with the package. Of those,
+`UmbracoIcons`, `UmbracoEditors` and the Tiptap classes are generated from catalogs of Umbraco's own
+lists when the package is built, and `UmbracoWebhookEvents` and `UmbracoCodeEditorLanguages` are
+maintained by hand.
 
 | Constant | Namespace | Generated from |
 | -------- | --------- | -------------- |
@@ -17,14 +19,17 @@ generated from Umbraco's own lists when the package is built.
 | `<Language>.IsoCode` | yours | each [`UCFLanguage`](attributes/ucf-language.md) class |
 | `UmbracoTemplates` | `Shorthand.UmbracoCodeFirst` | [`UCFTemplate`](attributes/ucf-template.md) views in your project |
 | `UmbracoIcons` | `Shorthand.UmbracoCodeFirst` | Umbraco's icon list (package) |
-| `UmbracoWebhookEvents` | `Shorthand.UmbracoCodeFirst.Metadata` | Umbraco's webhook event aliases (package) |
+| `UmbracoWebhookEvents` | `Shorthand.UmbracoCodeFirst.Metadata` | Umbraco's webhook event aliases (package, maintained by hand) |
 | `UmbracoEditors` | `Shorthand.UmbracoCodeFirst.PropertyEditors` | the editor catalog (package); see [Property editors](property-editors.md) |
 | `TiptapToolbar`, `TiptapExtension`, `TiptapStatusbar` | `Shorthand.UmbracoCodeFirst.PropertyEditors` | Umbraco's Tiptap aliases (package); see [Rich text](block-editors.md#rich-text-editor) |
-| `UmbracoCodeEditorLanguages` | `Shorthand.UmbracoCodeFirst.PropertyEditors` | the code editor languages (package) |
+| `UmbracoCodeEditorLanguages` | `Shorthand.UmbracoCodeFirst.PropertyEditors` | the code editor languages (package, maintained by hand) |
 
 ## Data Type Alias
 
-Every `UCFDataType` class gets a `public const string Alias` in a `<Type>.DataType.g.cs` file. Use it in
+Every `UCFDataType` class gets a `public const string Alias` in a `<Type>.DataType.g.cs` file, where
+`<Type>` is the fully qualified class name with every character that is not a letter or digit replaced
+by `_` (such as `global__MySite_Models_TextDataType.DataType.g.cs`; the listings below show short
+names). Use it in
 [`UCFProperty`](attributes/ucf-property.md):
 
 ```csharp title="TextDataType.DataType.g.cs"
@@ -160,7 +165,7 @@ prefix. Use the constants for `Icon` on the type attributes.
 ## UmbracoWebhookEvents
 
 `UmbracoWebhookEvents` mirrors Umbraco's `Constants.WebhookEvents.Aliases`, so webhook declarations do not
-need an Umbraco reference. It has 87 constants of four event types: content, element, media and
+need an Umbraco reference. The list is maintained by hand, and a test checks it against Umbraco's. It has 87 constants of four event types: content, element, media and
 "other" (members, users, Data Types, Languages and the rest), for example `ContentPublish` (`Umbraco.ContentPublish`), `MediaSave` and `ElementPublish`. The
 XML documentation of each constant says whether the event can be limited to content types.
 

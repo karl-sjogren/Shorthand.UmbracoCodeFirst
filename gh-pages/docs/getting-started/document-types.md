@@ -8,6 +8,17 @@ title: "Document Types"
 With the Data Types in place, the site can declare its pages. This step adds the **Blog Post**
 Document Type and introduces the **Blog** and **Start Page** types that hold it.
 
+:::note[Code from later steps]
+The classes on this page are shown as they are in the finished example site, so they use things that
+later steps add: the `ContentTab`, `SettingsTab` and `PublishingGroup` attributes
+([Tabs, groups and validation](layout-and-validation.md)), the `ImagePickerDataType` and
+`ContentBlocksDataType` Data Types ([Element Types and blocks](element-types-and-blocks.md)),
+`SeoComposition` ([Compositions](compositions.md)), the `UmbracoTemplates` constants
+([Templates](templates.md)) and `BlogPostCollection` and `UCFHistoryCleanup`
+([Collections and history cleanup](collections-and-history-cleanup.md)). If you are building along,
+leave those lines out for now; the project does not compile with them until those steps are done.
+:::
+
 ## The Blog Post
 
 A Document Type is a partial class with `UCFDocument`. Each property is a partial, get-only C#
@@ -82,19 +93,20 @@ created at the root of the content tree, the Blog below it, and Blog Posts below
 
 ## Run the site
 
-Restart the site. **Settings > Document Types** has a **Pages** folder with **Blog Post**, **Blog**
-and **Start Page**. Open the Blog Post: its properties are there with their names, descriptions,
-Data Types and mandatory settings.
+Restart the site. **Settings > Document Types** has a **Pages** folder with **Blog Post** and
+**Blog** (and **Start Page**, once you add it on the
+[Element Types and blocks](element-types-and-blocks.md) page). Open the Blog Post: its properties are
+there with their names, descriptions, Data Types and mandatory settings.
 
 ![The Blog Post Document Type in the backoffice, Design view](/img/screenshots/document-type-blog-post.png)
 
-On the **Code First** page, the **Document types** tab lists the three types. Expand a row to see
+On the **Code First** page, the **Document types** tab lists the types. Expand a row to see
 its settings, tabs, groups and properties as the code declares them.
 
 ![An expanded Blog Post row on the Document types tab of the Code First page](/img/screenshots/code-first-document-type-expanded.png)
 
-In **Content**, you can now create a Start Page at the root, a Blog below it and posts below the
-Blog.
+In **Content**, once the Start Page exists, you can create it at the root, a Blog below it and posts
+below the Blog.
 
 ## What synchronization owns
 

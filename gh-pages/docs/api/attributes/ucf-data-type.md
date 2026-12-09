@@ -16,7 +16,8 @@ a `public const string Alias` to the class, which properties use to reference th
 public sealed class UCFDataTypeAttribute : Attribute
 ```
 
-- Targets: classes. The class must be `partial`; it usually has no body.
+- Targets: classes. The class must be `partial` (the generator ignores a class that is not); it usually
+  has no body.
 - `AllowMultiple`: `false`. Inherited: no. Sealed: yes.
 
 ## Constructors
@@ -30,9 +31,9 @@ public UCFDataTypeAttribute(string name, string editorAlias, string editorUiAlia
 | Parameter | Description |
 | --------- | ----------- |
 | `name` | The Data Type name shown in the backoffice. |
-| `editor` | An editor class from [`UmbracoEditors`](../property-editors.md), such as `typeof(UmbracoEditors.TextBox)`. Its public `Alias` and `UiAlias` constants are read; a type without them throws `ArgumentException`. |
+| `editor` | An editor class from [`UmbracoEditors`](../property-editors.md), such as `typeof(UmbracoEditors.TextBox)`. Its public `Alias` and `UiAlias` constants are read. A type without them leaves the editor alias empty, and synchronization fails the Data Type with "references unknown editor". |
 | `configurationType` | A configuration class; sets `ConfigurationType`. |
-| `editorAlias`, `editorUiAlias` | The editor alias and UI alias as strings, for editors that are not in the catalog (for example a package's editor). |
+| `editorAlias`, `editorUiAlias` | The editor alias and UI alias as strings, for editors that are not in the catalog (for example a package's editor). An alias outside the catalog is reported as [UCF108](../../analyzers/ucf108.md), an error: add the editor to a [catalog override](../property-editors.md#overriding-the-catalog-for-the-analyzers) or suppress the diagnostic. |
 
 ## Properties
 
@@ -50,8 +51,8 @@ public UCFDataTypeAttribute(string name, string editorAlias, string editorUiAlia
 
 - **Alias.** Umbraco Data Types have no alias, so the code-first alias is stored in the Data Type's
   configuration under the key `shorthand.umbraco-codefirst`. That entry also marks the Data Type as owned
-  by code first. Data Type aliases share a scope with content type aliases for
-  [UCF101](../../analyzers/ucf101.md).
+  by code first. Data Type aliases are checked for duplicates among Data Types only
+  ([UCF101](../../analyzers/ucf101.md)), so a Data Type may use the same alias as a content type.
 - **Configuration type.** Two forms are supported:
   1. A class deriving from the generated `UmbracoEditors.<Editor>.Configuration` (or any
      `CodeFirstEditorConfigurationDefinition`). It is created at runtime with its parameterless
@@ -81,7 +82,7 @@ public UCFDataTypeAttribute(string name, string editorAlias, string editorUiAlia
 - **Ordering.** Data Types synchronize before content types. Block editors that reference Element Types
   are created first as placeholders and configured after the Element Types exist.
 - **Compatibility.** The analyzers compare each property's CLR type with the editor's documented return
-  type ([UCF109](../../analyzers/ucf109.md)) and check string editor aliases against the catalog
+  type ([UCF109](../../analyzers/ucf109.md)) and check editor aliases against the catalog
   ([UCF108](../../analyzers/ucf108.md)).
 
 ## Diagnostics

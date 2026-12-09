@@ -49,7 +49,7 @@ together, see [How it works](../how-it-works/architecture.md).
 | A history cleanup policy | [`UCFHistoryCleanup`](attributes/ucf-history-cleanup.md) | Document or Element Type class |
 | A Template | [`UCFTemplate`](attributes/ucf-template.md) | Razor view, with `@attribute` |
 | A Language | [`UCFLanguage`](attributes/ucf-language.md) | `partial` class |
-| A Webhook | [`UCFWebhook`](attributes/ucf-webhook.md) | class |
+| A Webhook | [`UCFWebhook`](attributes/ucf-webhook.md) | `partial` class |
 
 [`UCFType`](attributes/ucf-type.md) is the abstract base of the four content type attributes.
 

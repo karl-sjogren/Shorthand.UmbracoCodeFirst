@@ -85,7 +85,9 @@ Editors without a value converter (`Collection` and `UserPicker`) return the raw
   single `string`.
 
 For editors that are not in the catalog, such as editors from packages, use the string constructor
-`UCFDataType(name, editorAlias, editorUiAlias)` with `ConfigurationJson`.
+`UCFDataType(name, editorAlias, editorUiAlias)` with `ConfigurationJson`. The analyzers report such an
+alias as [UCF108](../analyzers/ucf108.md), an error; add the editor to a
+[catalog override](#overriding-the-catalog-for-the-analyzers) or suppress the diagnostic.
 
 ## Typed configuration
 

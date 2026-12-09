@@ -22,8 +22,11 @@ Create an Umbraco site with the Umbraco templates, then add the package:
 dotnet new install Umbraco.Templates::19.*
 dotnet new umbraco --name MySite
 cd MySite
-dotnet add package Shorthand.UmbracoCodeFirst
+dotnet add package Shorthand.UmbracoCodeFirst --prerelease
 ```
+
+While Code First is experimental, packages are published as prereleases (such as `19.0.0-alpha-123`),
+so `dotnet add package` needs `--prerelease` or an explicit `--version`.
 
 `Shorthand.UmbracoCodeFirst` is the only package you need. It brings the attributes and metadata
 (`Shorthand.UmbracoCodeFirst.Core`), the synchronization and backoffice page
@@ -32,24 +35,25 @@ MSBuild targets to your project through `buildTransitive`.
 
 ## Project settings
 
-Add these properties to `MySite.csproj`:
+Set these properties in `MySite.csproj`:
 
 ```xml
 <PropertyGroup>
   <RazorCompileOnBuild>true</RazorCompileOnBuild>
   <RazorCompileOnPublish>true</RazorCompileOnPublish>
-  <!-- Only needed while the Umbraco 19 release candidates are affected, see below. -->
+  <!-- Only needed if the build fails in ApplyCompressionNegotiation, see below. -->
   <CompressionEnabled>false</CompressionEnabled>
 </PropertyGroup>
 ```
 
 - **Razor compilation.** Templates are Razor views that use the generated models, so they must be
-  compiled with the project. Both properties default to `true` in a web project; the package
+  compiled with the project. The .NET SDK defaults both properties to `true`, but Umbraco's project
+  template sets them to `false` so views can be edited at runtime; change them to `true`. The package
   reports warning `UCFB001` when `RazorCompileOnBuild` is `false` and `UCFB002` when
   `RazorCompileOnPublish` is `false`. Turning build-time compilation off also breaks Razor
   IntelliSense for the generated models. See [MSBuild properties](../api/msbuild.md).
-- **`CompressionEnabled`.** With the Umbraco 19 release candidates and .NET SDK 11.0.100, building
-  any Umbraco site can fail in the static web asset `ApplyCompressionNegotiation` task with
+- **`CompressionEnabled`.** With Umbraco 19 and .NET SDK 11.0.100, building any Umbraco site can
+  fail in the static web asset `ApplyCompressionNegotiation` task with
   "Endpoints not found for related asset". This is not caused by Code First. Until it is fixed
   upstream, turn compression of static web assets off. Remove the line once your Umbraco version
   builds without it.

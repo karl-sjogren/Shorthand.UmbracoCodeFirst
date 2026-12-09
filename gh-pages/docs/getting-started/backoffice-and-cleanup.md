@@ -16,8 +16,8 @@ Open **Settings**, then **Code First** under **Advanced**.
 ![The Code First page with the header tiles and the Document types tab](/img/screenshots/code-first-page.png)
 
 **The header** shows the overall result of the last synchronization, when it ran, and tiles with the
-number of generated definitions and how many were created, updated, skipped and failed. Failures are
-highlighted.
+number of generated definitions, the number of each kind (Data Types, Document Types and so on) and how
+many were created, updated, skipped and failed. Failures are highlighted.
 
 **One tab per kind of definition**: Data types, Document types, Element types, Media types, Member
 types, Templates, Languages and Webhooks. A tab is only shown when the site declares something of that
@@ -37,7 +37,8 @@ whether the Language is the default, is mandatory and which Language it falls ba
 | Failed | An error occurred; the message says why. The other definitions are still synchronized. |
 | Pending | The site has not finished its first synchronization since it started. |
 
-**Expand a row** to see what the code declares: settings such as icon, variations, templates,
+**Expand a row** on the Document, Element, Media or Member types tab to see what the code declares:
+settings such as icon, variations, templates,
 allowed children, collection and history cleanup, the compositions, and every property with its
 Data Type, tab or group, mandatory setting and validation. Member Type properties also show the
 sensitive data and member access settings.
