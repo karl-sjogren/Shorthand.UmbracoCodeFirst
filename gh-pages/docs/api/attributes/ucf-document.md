@@ -73,6 +73,7 @@ public UCFDocumentAttribute(string name)
 - [UCF119](../../analyzers/ucf119.md) Default template not allowed
 - [UCF126](../../analyzers/ucf126.md) Invalid variations value
 - [UCF135](../../analyzers/ucf135.md) Unsupported declaration class
+- [UCF138](../../analyzers/ucf138.md) Unsupported published model constructor
 
 ## Example
 

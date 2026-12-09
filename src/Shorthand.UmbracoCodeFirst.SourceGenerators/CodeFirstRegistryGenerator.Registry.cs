@@ -210,6 +210,7 @@ public sealed partial class CodeFirstRegistryGenerator {
 
         var dataTypeName = GetNameArgument(dataTypeAttribute);
         var dataTypeAlias = GetAliasArgument(dataTypeAttribute, dataTypeName);
+        ReportInvalidEditorType(dataTypeAttribute, dataTypeName, context);
         var dataTypeCall = new ConstructorCall(_definitionTypeName)
             .Argument("Kind", _definitionKindTypeName + ".DataType")
             .Argument("Alias", SymbolDisplay.FormatLiteral(dataTypeAlias, true))

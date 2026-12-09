@@ -173,4 +173,51 @@ internal static class CodeFirstDiagnosticDescriptors {
             DiagnosticSeverity.Info,
             isEnabledByDefault: true,
             helpLinkUri: CodeFirstDiagnosticConstants.HelpLinkUri("UCF134"));
+
+    public static readonly DiagnosticDescriptor InvalidConfigurationJson = new(
+            CodeFirstDiagnosticIds.InvalidConfigurationJson,
+        "Invalid Data Type configuration JSON",
+        "{0} {1}; synchronization reads Data Type configuration as a JSON object",
+        "CodeFirst",
+            DiagnosticSeverity.Error,
+            isEnabledByDefault: true,
+            helpLinkUri: CodeFirstDiagnosticConstants.HelpLinkUri("UCF141"));
+
+    public static readonly DiagnosticDescriptor UnknownDataTypeAlias = new(
+            CodeFirstDiagnosticIds.UnknownDataTypeAlias,
+        "Unknown Data Type alias",
+        "Property '{0}' uses Data Type alias '{1}', but no UCFDataType in this project has that alias; use a code-first Data Type's generated Alias constant, or DataTypeKey for a Data Type created in the backoffice",
+        "CodeFirst",
+            DiagnosticSeverity.Warning,
+            isEnabledByDefault: true,
+            helpLinkUri: CodeFirstDiagnosticConstants.HelpLinkUri("UCF142"),
+            customTags: ["CompilationEnd"]);
+
+    public static readonly DiagnosticDescriptor InvalidBlockElementType = new(
+            CodeFirstDiagnosticIds.InvalidBlockElementType,
+        "Invalid block element type",
+        "'{0}' {1}; blocks, block settings and area permissions can only reference code-first Element Types declared in this project",
+        "CodeFirst",
+            DiagnosticSeverity.Error,
+            isEnabledByDefault: true,
+            helpLinkUri: CodeFirstDiagnosticConstants.HelpLinkUri("UCF143"));
+
+    public static readonly DiagnosticDescriptor UnknownBlockElementAlias = new(
+            CodeFirstDiagnosticIds.UnknownBlockElementAlias,
+        "Unknown block element alias",
+        "No UCFElementType in this project has the alias '{0}'; blocks, block settings and area permissions can only reference code-first Element Types declared in this project",
+        "CodeFirst",
+            DiagnosticSeverity.Error,
+            isEnabledByDefault: true,
+            helpLinkUri: CodeFirstDiagnosticConstants.HelpLinkUri("UCF144"),
+            customTags: ["CompilationEnd"]);
+
+    public static readonly DiagnosticDescriptor InvalidAliasSelector = new(
+            CodeFirstDiagnosticIds.InvalidAliasSelector,
+        "Invalid property alias selector",
+        "The alias selector '{0}' {1}; Alias accepts only a direct property of the lambda parameter that is marked with UCFProperty or generated from a composition, and throws otherwise",
+        "CodeFirst",
+            DiagnosticSeverity.Error,
+            isEnabledByDefault: true,
+            helpLinkUri: CodeFirstDiagnosticConstants.HelpLinkUri("UCF145"));
 }

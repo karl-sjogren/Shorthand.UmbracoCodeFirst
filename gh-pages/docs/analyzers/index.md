@@ -118,6 +118,14 @@ open the documentation for the rule.
 | [UCF135](ucf135.md) | Unsupported declaration class | Error | Source generator | Yes |
 | [UCF136](ucf136.md) | Unsupported derived attribute | Error | Source generator | No |
 | [UCF137](ucf137.md) | Repeated tab, group or validation attribute | Error | Source generator | No |
+| [UCF138](ucf138.md) | Unsupported published model constructor | Error | Source generator | No |
+| [UCF139](ucf139.md) | Data Type configuration type cannot be created | Error | Source generator | No |
+| [UCF140](ucf140.md) | Invalid property editor type | Error | Source generator | No |
+| [UCF141](ucf141.md) | Invalid Data Type configuration JSON | Error | Analyzer | No |
+| [UCF142](ucf142.md) | Unknown Data Type alias | Warning | Analyzer | No |
+| [UCF143](ucf143.md) | Invalid block element type | Error | Analyzer | No |
+| [UCF144](ucf144.md) | Unknown block element alias | Error | Analyzer | No |
+| [UCF145](ucf145.md) | Invalid property alias selector | Error | Analyzer | No |
 
 Code fixes for source generator diagnostics are provided by the analyzer package, so they appear in the
 IDE like any other code fix.

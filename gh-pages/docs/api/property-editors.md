@@ -97,8 +97,8 @@ the constructor, and pass the derived class as the configuration type:
 ```csharp snippet="Reference/Models/TextDataTypes.cs#typed-configuration" title="Models/TextDataTypes.cs"
 ```
 
-At startup the class is created with its parameterless constructor (`CodeFirstEditorConfiguration.FromType`)
-and serialized to JSON with camelCase names. Properties left `null` are not written, so Umbraco keeps its
+At startup the class is created with its public parameterless constructor (`CodeFirstEditorConfiguration.FromType`;
+an abstract class or one without that constructor is [UCF139](../analyzers/ucf139.md)) and serialized to JSON with camelCase names. Properties left `null` are not written, so Umbraco keeps its
 default or the value set in the backoffice. The analyzers know the catalog too and suggest the right editor
 alias for a typo ([UCF108](../analyzers/ucf108.md)).
 
