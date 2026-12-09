@@ -211,4 +211,13 @@ internal static class CodeFirstDiagnosticDescriptors {
             isEnabledByDefault: true,
             helpLinkUri: CodeFirstDiagnosticConstants.HelpLinkUri("UCF142"),
             customTags: ["CompilationEnd"]);
+
+    public static readonly DiagnosticDescriptor InvalidAliasSelector = new(
+            CodeFirstDiagnosticIds.InvalidAliasSelector,
+        "Invalid property alias selector",
+        "The alias selector '{0}' {1}; Alias accepts only a direct property of the lambda parameter that is marked with UCFProperty or generated from a composition, and throws otherwise",
+        "CodeFirst",
+            DiagnosticSeverity.Error,
+            isEnabledByDefault: true,
+            helpLinkUri: CodeFirstDiagnosticConstants.HelpLinkUri("UCF143"));
 }

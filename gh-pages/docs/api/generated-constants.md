@@ -61,7 +61,8 @@ constants are only generated for public, top-level, non-generic classes; any oth
 ([UCF117](../analyzers/ucf117.md)); use them in your code instead.
 
 `CodeFirstHelper<T>.Alias(x => x.Property)` returns the same value at runtime from a lambda. It only accepts
-a direct property marked with `UCFProperty` and throws otherwise:
+a direct property marked with `UCFProperty`, or one generated on the model from a composition, and throws
+otherwise; [UCF143](../analyzers/ucf143.md) reports other selectors at compile time:
 
 ```csharp snippet="Reference/Services/SynchronizationExamples.cs#helper" title="Services/SynchronizationExamples.cs"
 ```

@@ -123,6 +123,7 @@ open the documentation for the rule.
 | [UCF140](ucf140.md) | Unknown Data Type alias | Warning | Analyzer | No |
 | [UCF141](ucf141.md) | Invalid block element type | Error | Analyzer | No |
 | [UCF142](ucf142.md) | Unknown block element alias | Error | Analyzer | No |
+| [UCF143](ucf143.md) | Invalid property alias selector | Error | Analyzer | No |
 
 Code fixes for source generator diagnostics are provided by the analyzer package, so they appear in the
 IDE like any other code fix.

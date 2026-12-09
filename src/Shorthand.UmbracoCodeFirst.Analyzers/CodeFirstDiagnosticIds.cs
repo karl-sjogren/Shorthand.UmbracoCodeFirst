@@ -23,6 +23,7 @@ internal static class CodeFirstDiagnosticIds {
     public const string UnknownDataTypeAlias = "UCF140";
     public const string InvalidBlockElementType = "UCF141";
     public const string UnknownBlockElementAlias = "UCF142";
+    public const string InvalidAliasSelector = "UCF143";
 
     // Reported by the source generator; listed here so code fixes can target them.
     public const string InvalidUntypedConfiguration = "UCF111";

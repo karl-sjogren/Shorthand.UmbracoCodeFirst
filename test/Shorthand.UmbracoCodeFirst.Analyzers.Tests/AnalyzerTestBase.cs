@@ -119,6 +119,7 @@ public abstract class AnalyzerTestBase {
         new InvalidConfigurationJsonAnalyzer(),
         new UnknownDataTypeAliasAnalyzer(),
         new InvalidBlockElementReferenceAnalyzer(),
+        new InvalidAliasSelectorAnalyzer(),
     ];
 
     protected static string Source(string source) {
