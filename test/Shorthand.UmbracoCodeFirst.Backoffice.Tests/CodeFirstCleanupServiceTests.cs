@@ -10,6 +10,8 @@ using Umbraco.Cms.Core.Strings;
 namespace Shorthand.UmbracoCodeFirst.Backoffice.Tests;
 
 public class CodeFirstCleanupServiceTests {
+    private static readonly Guid _imageAssetKey = new("5b0f9a52-2c55-4d8e-9a7e-3f0a5f8a1c11");
+
     [Fact]
     public async Task PreviewAsync_OwnedWebhookNoLongerDeclared_ListsItAndCleanupDeletesIt_Async() {
         // Arrange
@@ -292,6 +294,7 @@ public class CodeFirstCleanupServiceTests {
         var persistedContentType = AsContentType(contentType);
         A.CallTo(() => contentTypeService.GetAll()).Returns([persistedContentType]);
         A.CallTo(() => contentTypeService.Get("heroBlock")).Returns(persistedContentType);
+        SucceedUpdates(contentTypeService);
         var service = CreateService(
             dataTypeService,
             contentTypeService,
@@ -333,6 +336,7 @@ public class CodeFirstCleanupServiceTests {
         var persistedContentType = AsContentType(contentType);
         A.CallTo(() => contentTypeService.GetAll()).Returns([persistedContentType]);
         A.CallTo(() => contentTypeService.Get("productPage")).Returns(persistedContentType);
+        SucceedUpdates(contentTypeService);
         var service = CreateService(
             dataTypeService,
             contentTypeService,
@@ -375,6 +379,7 @@ public class CodeFirstCleanupServiceTests {
         var persistedContentType = AsContentType(contentType);
         A.CallTo(() => contentTypeService.GetAll()).Returns([persistedContentType]);
         A.CallTo(() => contentTypeService.Get("compositeElement")).Returns(persistedContentType);
+        SucceedUpdates(contentTypeService);
         var service = CreateService(
             dataTypeService,
             contentTypeService,
@@ -500,6 +505,82 @@ public class CodeFirstCleanupServiceTests {
             .ShouldBe(["obsolete", "obsoleteGroup", "obsoleteProperty"]);
         result.Failed.Select(failure => failure.Message)
             .ShouldAllBe(message => message == "update failed");
+    }
+
+    [Fact]
+    public async Task ApplyAsync_WhenUpdateReturnsFailedAttempt_ReportsEachItemAsFailed_Async() {
+        // Arrange
+        var dataTypeService = A.Fake<IDataTypeService>();
+        var contentTypeService = A.Fake<IContentTypeService>();
+        A.CallTo(() => dataTypeService.GetAllAsync())
+            .Returns(Task.FromResult<IEnumerable<IDataType>>([]));
+        var contentType = CreateContentType(
+            "productPage",
+            "Product Page",
+            "shorthand.umbraco-codefirst:productPage");
+        AddProperty(contentType, "obsolete", "Obsolete", "obsoleteGroup");
+        var persistedContentType = AsContentType(contentType);
+        A.CallTo(() => contentTypeService.GetAll()).Returns([persistedContentType]);
+        A.CallTo(() => contentTypeService.Get("productPage")).Returns(persistedContentType);
+        A.CallTo(() => contentTypeService.UpdateAsync(persistedContentType, A<Guid>._))
+            .Returns(Task.FromResult(Attempt.Fail(ContentTypeOperationStatus.CancelledByNotification)));
+        var service = CreateService(
+            dataTypeService,
+            contentTypeService,
+            [new(CodeFirstDefinitionKind.DocumentType, "productPage", "Product Page", null, [])]);
+
+        // Act
+        var result = await service.ApplyAsync();
+
+        // Assert
+        result.RemovedCount.ShouldBe(0);
+        result.Removed.ShouldBeEmpty();
+        result.Failed.Select(failure => failure.Item.Alias).ShouldBe(["obsolete", "obsoleteGroup"]);
+        result.Failed.Select(failure => failure.Message).ShouldBe([
+            "Could not remove the property 'obsolete' from 'productPage': CancelledByNotification.",
+            "Could not remove the group 'obsoleteGroup' from 'productPage': CancelledByNotification.",
+        ]);
+    }
+
+    [Fact]
+    public async Task ApplyAsync_WhenMediaTypeUpdateReturnsFailedAttempt_ReportsTheItemAsFailed_Async() {
+        // Arrange
+        var dataTypeService = A.Fake<IDataTypeService>();
+        var contentTypeService = A.Fake<IContentTypeService>();
+        var mediaTypeService = A.Fake<IMediaTypeService>();
+        A.CallTo(() => dataTypeService.GetAllAsync())
+            .Returns(Task.FromResult<IEnumerable<IDataType>>([]));
+        A.CallTo(() => contentTypeService.GetAll()).Returns([]);
+        var mediaType = new MediaType(CreateShortStringHelper(), -1) {
+            Alias = "imageAsset",
+            Name = "Image Asset",
+            Key = _imageAssetKey,
+        };
+        mediaType.AddPropertyType(
+            new PropertyType(CreateShortStringHelper(), A.Fake<IDataType>(), "obsolete") { Name = "Obsolete" },
+            "content",
+            "Content");
+        A.CallTo(() => mediaTypeService.GetAll()).Returns([mediaType]);
+        A.CallTo(() => mediaTypeService.Get("imageAsset")).Returns(mediaType);
+        A.CallTo(() => mediaTypeService.UpdateAsync(mediaType, A<Guid>._))
+            .Returns(Task.FromResult(Attempt.Fail(ContentTypeOperationStatus.CancelledByNotification)));
+        var service = CreateService(
+            dataTypeService,
+            contentTypeService,
+            [new(CodeFirstDefinitionKind.MediaType, "imageAsset", "Image Asset", null, [])],
+            CreateOwnershipKeyValueService("imageAsset", [], _imageAssetKey),
+            mediaTypeService);
+
+        // Act
+        var preview = await service.PreviewAsync();
+        var result = await service.ApplyAsync();
+
+        // Assert
+        preview.Items.Select(item => item.Key).ShouldContain("Property:MediaType:imageAsset:obsolete");
+        result.Removed.ShouldBeEmpty();
+        result.Failed.Select(failure => failure.Message)
+            .ShouldContain("Could not remove the property 'obsolete' from 'imageAsset': CancelledByNotification.");
+        A.CallTo(() => contentTypeService.UpdateAsync(A<IContentType>._, A<Guid>._)).MustNotHaveHappened();
     }
 
     [Fact]
@@ -680,6 +761,7 @@ public class CodeFirstCleanupServiceTests {
         var persistedContentType = AsContentType(contentType);
         A.CallTo(() => contentTypeService.GetAll()).Returns([persistedContentType]);
         A.CallTo(() => contentTypeService.Get("heroBlock")).Returns(persistedContentType);
+        SucceedUpdates(contentTypeService);
         var service = CreateService(
             dataTypeService,
             contentTypeService,
@@ -796,6 +878,7 @@ public class CodeFirstCleanupServiceTests {
         var persistedContentType = AsContentType(contentType);
         A.CallTo(() => contentTypeService.GetAll()).Returns([persistedContentType]);
         A.CallTo(() => contentTypeService.Get("productPage")).Returns(persistedContentType);
+        SucceedUpdates(contentTypeService);
         var service = CreateService(
             dataTypeService,
             contentTypeService,
@@ -843,6 +926,11 @@ public class CodeFirstCleanupServiceTests {
         A.CallTo(() => contentTypeService.UpdateAsync(A<IContentType>._, A<Guid>._)).MustNotHaveHappened();
     }
 
+    // Attempt is a struct, so an unconfigured fake UpdateAsync returns a failed attempt.
+    private static void SucceedUpdates(IContentTypeService contentTypeService) =>
+        A.CallTo(() => contentTypeService.UpdateAsync(A<IContentType>._, A<Guid>._))
+            .Returns(Task.FromResult(Attempt.Succeed(ContentTypeOperationStatus.Success)));
+
     private static IContentTypeComposition CreateComposition(string alias, string name) {
         var composition = A.Fake<IContentTypeComposition>();
         A.CallTo(() => composition.Alias).Returns(alias);
@@ -850,12 +938,12 @@ public class CodeFirstCleanupServiceTests {
         return composition;
     }
 
-    private static IKeyValueService CreateOwnershipKeyValueService(string alias, IReadOnlyList<string> compositionAliases) {
+    private static IKeyValueService CreateOwnershipKeyValueService(string alias, IReadOnlyList<string> compositionAliases, Guid key = default) {
         var keyValueService = A.Fake<IKeyValueService>();
         A.CallTo(() => keyValueService.GetValue(A<string>._)).Returns(null);
         A.CallTo(() => keyValueService.GetValue($"shorthand.umbraco-codefirst:content-type:{alias}"))
             .Returns(System.Text.Json.JsonSerializer.Serialize(
-                new CodeFirstDocumentTypeOwnership(Guid.Empty, alias, compositionAliases)));
+                new CodeFirstDocumentTypeOwnership(key, alias, compositionAliases)));
         return keyValueService;
     }
 
