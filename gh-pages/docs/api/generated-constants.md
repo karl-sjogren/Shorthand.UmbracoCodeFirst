@@ -112,7 +112,7 @@ public partial class ArticlePage : PublishedContentModel {
   `IPublishedElement` constructor and `PublishedItemType.Element`).
 - The constructor belongs to the generator. A constructor of your own must chain to it with
   `: this(content, publishedValueFallback)` and must not compete with it; anything else is
-  [UCF136](../analyzers/ucf136.md).
+  [UCF138](../analyzers/ucf138.md).
 - Each `partial` property gets an implementation that reads the value with `Value<T>`. The XML summary is the
   property name, or `Name: description` with [`UCFDescription`](attributes/ucf-description.md).
 - Properties whose `Variations` include culture or segment also get a `Get<Property>(culture, segment,

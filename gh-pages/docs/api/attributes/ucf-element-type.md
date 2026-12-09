@@ -60,7 +60,7 @@ public UCFElementTypeAttribute(string name)
 - [UCF110](../../analyzers/ucf110.md) Incompatible composition type
 - [UCF126](../../analyzers/ucf126.md) Invalid variations value
 - [UCF135](../../analyzers/ucf135.md) Unsupported declaration class
-- [UCF136](../../analyzers/ucf136.md) Unsupported published model constructor
+- [UCF138](../../analyzers/ucf138.md) Unsupported published model constructor
 
 ## Example
 

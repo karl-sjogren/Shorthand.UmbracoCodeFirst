@@ -56,7 +56,7 @@ public UCFDataTypeAttribute(string name, string editorAlias, string editorUiAlia
 - **Configuration type.** Two forms are supported:
   1. A class deriving from the generated `UmbracoEditors.<Editor>.Configuration` (or any
      `CodeFirstEditorConfigurationDefinition`). It is created at runtime with its public parameterless
-     constructor ([UCF137](../../analyzers/ucf137.md) when it has none) and serialized to camelCase JSON, leaving out `null` properties. This is the typed and
+     constructor ([UCF139](../../analyzers/ucf139.md) when it has none) and serialized to camelCase JSON, leaving out `null` properties. This is the typed and
      recommended form; see [Property editors and configuration](../property-editors.md).
   2. Any class with public `const` fields (string, bool or numeric); it does not have to be static.
      The constants are serialized to camelCase JSON at compile time, or a single `const string Json`
@@ -96,7 +96,7 @@ public UCFDataTypeAttribute(string name, string editorAlias, string editorUiAlia
 - [UCF132](../../analyzers/ucf132.md) Invalid color picker color
 - [UCF134](../../analyzers/ucf134.md) Data Type name is used by a built-in Umbraco Data Type
 - [UCF135](../../analyzers/ucf135.md) Unsupported declaration class
-- [UCF137](../../analyzers/ucf137.md) Data Type configuration type cannot be created
+- [UCF139](../../analyzers/ucf139.md) Data Type configuration type cannot be created
 
 ## Examples
 

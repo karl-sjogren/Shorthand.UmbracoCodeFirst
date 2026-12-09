@@ -11,7 +11,7 @@ public class DataTypeConfigurationCreationTests {
     [InlineData("public class Settings(int maxChars) : UmbracoEditors.TextBox.Configuration { public int Max => maxChars; }", "typeof(Settings)", "Settings", "has no public parameterless constructor")]
     [InlineData("public class Settings : UmbracoEditors.TextBox.Configuration { internal Settings() { } }", "typeof(Settings)", "Settings", "has no public parameterless constructor")]
     [InlineData("public class Settings : UmbracoEditors.TextBox.Configuration { public Settings(int maxChars = 80) { } }", "typeof(Settings)", "Settings", "has no public parameterless constructor")]
-    public void Generator_UncreatableTypedConfiguration_ReportsUCF137(string configuration, string typeOf, string displayName, string reason) {
+    public void Generator_UncreatableTypedConfiguration_ReportsUCF139(string configuration, string typeOf, string displayName, string reason) {
         // Arrange
         var source = $$"""
             using Shorthand.UmbracoCodeFirst.Attributes;
@@ -26,7 +26,7 @@ public class DataTypeConfigurationCreationTests {
 
         // Assert
         var diagnostic = diagnostics.ShouldHaveSingleItem();
-        diagnostic.Id.ShouldBe("UCF137");
+        diagnostic.Id.ShouldBe("UCF139");
         diagnostic.Severity.ShouldBe(DiagnosticSeverity.Error);
         diagnostic.GetMessage().ShouldBe(
             $"Configuration type '{displayName}' for Data Type 'Heading' {reason}; "

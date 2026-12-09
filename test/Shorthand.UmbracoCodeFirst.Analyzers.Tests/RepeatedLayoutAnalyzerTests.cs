@@ -204,4 +204,23 @@ public class RepeatedLayoutAnalyzerTests : AnalyzerTestBase {
             source,
             expectedSource);
     }
+
+    [Fact]
+    public async Task RepeatedDerivedTabWithOwnParameter_DoesNotReportDiagnosticAsync() {
+        // Arrange
+        var source = Source("""
+                using Shorthand.UmbracoCodeFirst.Attributes;
+                public sealed class DetailsTabAttribute(int sortOrder) : UCFTabAttribute("Details", sortOrder);
+                [UCFDocument("Product", Alias = "product")]
+                public partial class Product {
+                    [DetailsTab(1)]
+                    public string Name { get; } = null!;
+                    [DetailsTab(1)]
+                    public string Sku { get; } = null!;
+                }
+                """);
+
+        // Act & Assert
+        await VerifyCS.VerifyAnalyzerAsync(source);
+    }
 }

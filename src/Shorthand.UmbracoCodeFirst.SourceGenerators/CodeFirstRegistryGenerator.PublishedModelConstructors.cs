@@ -15,16 +15,16 @@ public sealed partial class CodeFirstRegistryGenerator {
     private const string _publishedValueFallbackMetadataName = "Umbraco.Cms.Core.Models.PublishedContent.IPublishedValueFallback";
 
     private static readonly DiagnosticDescriptor _unsupportedPublishedModelConstructor = new(
-        "UCF136",
+        "UCF138",
         "Unsupported published model constructor",
         "'{0}' {1}; the source generator declares the published model constructor '{2}', so any other constructor must chain to it with ': this(content, publishedValueFallback)'",
         "CodeFirst",
             DiagnosticSeverity.Error,
             isEnabledByDefault: true,
-            helpLinkUri: CodeFirstDiagnosticConstants.HelpLinkUri("UCF136"));
+            helpLinkUri: CodeFirstDiagnosticConstants.HelpLinkUri("UCF138"));
 
     /// <summary>
-    /// Reports UCF136 for constructors on Document and Element Types that break the generated published model.
+    /// Reports UCF138 for constructors on Document and Element Types that break the generated published model.
     /// The generator owns the <c>(IPublishedContent or IPublishedElement, IPublishedValueFallback)</c> constructor,
     /// which assigns the fallback every generated property reads, and Umbraco's published model factory throws at
     /// startup when a model has more than one public constructor of that shape.

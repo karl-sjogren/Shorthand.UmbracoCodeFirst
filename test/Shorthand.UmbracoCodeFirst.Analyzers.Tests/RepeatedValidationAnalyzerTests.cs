@@ -23,4 +23,25 @@ public class RepeatedValidationAnalyzerTests : AnalyzerTestBase {
         await VerifyCS.VerifyAnalyzerAsync(
             source);
     }
+
+    [Fact]
+    public async Task RepeatedDerivedValidationWithOwnParameter_DoesNotReportDiagnosticAsync() {
+        // Arrange
+        var source = Source("""
+                using Shorthand.UmbracoCodeFirst.Attributes;
+                public sealed class UppercaseAttribute(string message) : UCFValidationAttribute("^[A-Z]+$", message);
+                [UCFDocument("Product", Alias = "product")]
+                public partial class Product {
+                    [UCFProperty("Name", "text", Alias = "name")]
+                    [Uppercase("Uppercase only")]
+                    public string Name { get; } = null!;
+                    [UCFProperty("SKU", "text", Alias = "sku")]
+                    [Uppercase("Uppercase only")]
+                    public string Sku { get; } = null!;
+                }
+                """);
+
+        // Act & Assert
+        await VerifyCS.VerifyAnalyzerAsync(source);
+    }
 }

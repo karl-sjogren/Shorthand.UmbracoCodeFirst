@@ -28,13 +28,13 @@ public sealed partial class CodeFirstRegistryGenerator {
             helpLinkUri: CodeFirstDiagnosticConstants.HelpLinkUri("UCF112"));
 
     private static readonly DiagnosticDescriptor _uncreatableConfigurationType = new(
-        "UCF137",
+        "UCF139",
         "Data Type configuration type cannot be created",
         "Configuration type '{0}' for Data Type '{1}' {2}; it must be a concrete, closed class with a public parameterless constructor",
         "CodeFirst",
             DiagnosticSeverity.Error,
             isEnabledByDefault: true,
-            helpLinkUri: CodeFirstDiagnosticConstants.HelpLinkUri("UCF137"));
+            helpLinkUri: CodeFirstDiagnosticConstants.HelpLinkUri("UCF139"));
 
     private static Compilation EmitDataTypeAliases(
             SourceProductionContext context,
