@@ -141,7 +141,8 @@ without it.
 
 `UmbracoEditors.ElementPicker.Configuration` has `MinNumber`, `MaxNumber` and `Filter`. `Filter` takes Element
 Type aliases, such as `Hero.ModelTypeAlias`, or Element Type keys. At synchronization time each alias is
-resolved to the key of an owned Element Type (keys are used as they are) and the result is written as
+resolved to the key of an owned Element Type (keys are used as they are; a constant alias that matches no
+code-first Element Type is [UCF144](../analyzers/ucf144.md)) and the result is written as
 `allowedContentTypes`, and
 `MinNumber`/`MaxNumber` as `validationLimit`. Setting both a filter and a raw `allowedContentTypes`, or both
 limits and a raw `validationLimit`, fails the Data Type.

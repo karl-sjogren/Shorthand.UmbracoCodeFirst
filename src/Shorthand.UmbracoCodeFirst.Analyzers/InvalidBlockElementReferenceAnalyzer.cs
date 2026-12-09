@@ -10,7 +10,8 @@ namespace Shorthand.UmbracoCodeFirst.Analyzers;
 /// Reports block and block settings references (<c>new CodeFirstBlockType(...)</c> and
 /// <c>new CodeFirstElementReference(...)</c>) that synchronization cannot resolve. A reference must identify a
 /// code-first Element Type in this project's registry: a type reference must be a <c>UCFElementType</c> class declared
-/// in this compilation (UCF143), and an alias must be the alias of one (UCF144).
+/// in this compilation (UCF143), and an alias must be the alias of one (UCF144). The aliases in an element picker's
+/// <c>Filter</c> must identify one too; entries that are keys (GUIDs) are not checked.
 /// </summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class InvalidBlockElementReferenceAnalyzer : DiagnosticAnalyzer {
@@ -63,6 +64,17 @@ public sealed class InvalidBlockElementReferenceAnalyzer : DiagnosticAnalyzer {
                     aliasReferences.Add((alias, value.Syntax.GetLocation()));
                 }
             }, OperationKind.ObjectCreation);
+            compilationContext.RegisterOperationAction(operationContext => {
+                var assignment = (ISimpleAssignmentOperation)operationContext.Operation;
+                if(assignment.Target is not IPropertyReferenceOperation { Property: { Name: "Filter" } property }
+                    || !IsElementPickerConfiguration(property.ContainingType)) {
+                    return;
+                }
+
+                foreach(var (alias, location) in GetFilterAliases(assignment.Value)) {
+                    aliasReferences.Add((alias, location));
+                }
+            }, OperationKind.SimpleAssignment);
             compilationContext.RegisterCompilationEndAction(endContext => {
                 foreach(var (alias, location) in aliasReferences) {
                     if(!elementAliases.ContainsKey(alias)) {
@@ -74,6 +86,31 @@ public sealed class InvalidBlockElementReferenceAnalyzer : DiagnosticAnalyzer {
                 }
             });
         });
+    }
+
+    private static bool IsElementPickerConfiguration(INamedTypeSymbol? type) =>
+        type is { Name: "Configuration", ContainingType.Name: "ElementPicker" }
+        && type.ContainingNamespace?.ToDisplayString() == "Shorthand.UmbracoCodeFirst.PropertyEditors";
+
+    /// <summary>
+    /// Returns the constant aliases of an element picker filter: the elements of a collection, or the comma-separated
+    /// entries of a string, trimmed, without empty entries and keys (GUIDs), the way synchronization reads it.
+    /// </summary>
+    private static IEnumerable<(string Alias, Location Location)> GetFilterAliases(IOperation value) {
+        var values = ConfigurationConstructorReader.GetElements(value)
+            ?? [ConfigurationConstructorReader.SkipConversions(value)];
+        foreach(var item in values) {
+            if(item.ConstantValue is not { HasValue: true, Value: string text }) {
+                continue;
+            }
+
+            foreach(var entry in text.Split(',')) {
+                var alias = entry.Trim();
+                if(alias.Length > 0 && !Guid.TryParse(alias, out _)) {
+                    yield return (alias, item.Syntax.GetLocation());
+                }
+            }
+        }
     }
 
     private static bool IsElementTypeAttribute(AttributeData attribute) =>

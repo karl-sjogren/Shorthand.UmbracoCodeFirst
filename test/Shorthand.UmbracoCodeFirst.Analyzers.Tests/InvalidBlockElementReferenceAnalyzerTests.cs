@@ -91,4 +91,62 @@ public class InvalidBlockElementReferenceAnalyzerTests : AnalyzerTestBase {
         // Act & Assert
         await VerifyCS.VerifyAnalyzerAsync(source);
     }
+
+    private const string _pickerStubs = """
+        namespace Shorthand.UmbracoCodeFirst.PropertyEditors
+        {
+            public static class UmbracoEditors
+            {
+                public static class ElementPicker
+                {
+                    public class Configuration
+                    {
+                        public global::System.Collections.Generic.ICollection<string>? Filter { get; set; }
+                    }
+                }
+            }
+        }
+        """;
+
+    [Fact]
+    public async Task ElementPickerFilter_UnknownAliases_ReportsDiagnosticAsync() {
+        // Arrange
+        var source = SourceWithAppended("""
+                using Shorthand.UmbracoCodeFirst.Attributes;
+                using Shorthand.UmbracoCodeFirst.PropertyEditors;
+                [UCFElementType("Hero")]
+                public partial class Hero;
+                public sealed class HeroPicker : UmbracoEditors.ElementPicker.Configuration {
+                    public HeroPicker() {
+                        Filter = ["hero", {|#0:"heroo"|}, "9f2c7d0e-58b1-4f43-9a4e-2f6d1c0b7a11", " ", {|#1:" Hero "|}];
+                    }
+                }
+                public static class Pickers {
+                    public static readonly UmbracoEditors.ElementPicker.Configuration Inline = new() { Filter = new[] { {|#2:"banner"|} } };
+                }
+                """, _pickerStubs);
+
+        // Act & Assert
+        await VerifyCS.VerifyAnalyzerAsync(
+            source,
+            VerifyCS.Diagnostic(CodeFirstDiagnosticDescriptors.UnknownBlockElementAlias).WithLocation(0).WithArguments("heroo"),
+            VerifyCS.Diagnostic(CodeFirstDiagnosticDescriptors.UnknownBlockElementAlias).WithLocation(1).WithArguments("Hero"),
+            VerifyCS.Diagnostic(CodeFirstDiagnosticDescriptors.UnknownBlockElementAlias).WithLocation(2).WithArguments("banner"));
+    }
+
+    [Fact]
+    public async Task FilterOnOtherConfiguration_DoesNotReportDiagnosticAsync() {
+        // Arrange
+        var source = SourceWithAppended("""
+                public sealed class OtherConfiguration {
+                    public System.Collections.Generic.ICollection<string>? Filter { get; set; }
+                    public OtherConfiguration() {
+                        Filter = ["anything"];
+                    }
+                }
+                """, _pickerStubs);
+
+        // Act & Assert
+        await VerifyCS.VerifyAnalyzerAsync(source);
+    }
 }
