@@ -229,4 +229,13 @@ internal static class CodeFirstDiagnosticDescriptors {
             DiagnosticSeverity.Error,
             isEnabledByDefault: true,
             helpLinkUri: CodeFirstDiagnosticConstants.HelpLinkUri("UCF150"));
+
+    public static readonly DiagnosticDescriptor InvalidBlockConfiguration = new(
+            CodeFirstDiagnosticIds.InvalidBlockConfiguration,
+        "Invalid block editor configuration",
+        "Block editor configuration '{0}' {1}; the Data Type fails when the application starts",
+        "CodeFirst",
+            DiagnosticSeverity.Error,
+            isEnabledByDefault: true,
+            helpLinkUri: CodeFirstDiagnosticConstants.HelpLinkUri("UCF151"));
 }

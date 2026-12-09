@@ -39,6 +39,8 @@ setting and its raw JSON counterpart (for example `BlockTypes` and `Blocks`) fai
 includes the keyed `MinItems` and `MaxItems` of the Block List and Block Grid: they are written to
 `validationLimit`, so combining either of them with the typed `ValidationRange` fails with "Data type
 '...' specifies both typed and raw 'validationLimit' configuration". Use one or the other.
+[UCF151](../analyzers/ucf151.md) reports these combinations at compile time, together with duplicate group
+and area aliases and `GroupAlias` values that match no declared group.
 
 ### CodeFirstBlockType
 
@@ -131,7 +133,8 @@ version the package targets. Modify the defaults in the constructor, or replace 
 :::note
 The base class always sets `ToolbarRows`, so a raw `Toolbar` JSON value conflicts with it and fails the
 Data Type ("specifies both typed and raw 'toolbar' configuration"). To use raw `Toolbar` JSON, set
-`ToolbarRows = null` in the constructor first.
+`ToolbarRows = null` in the constructor first; [UCF151](../analyzers/ucf151.md) reports a `Toolbar` set
+without it.
 :::
 
 ## Element picker

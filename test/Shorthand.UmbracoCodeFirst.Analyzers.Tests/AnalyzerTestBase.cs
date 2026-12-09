@@ -121,6 +121,7 @@ public abstract class AnalyzerTestBase {
         new InvalidBlockElementReferenceAnalyzer(),
         new InvalidAliasSelectorAnalyzer(),
         new InvalidCollectionConfigurationValueAnalyzer(),
+        new InvalidBlockConfigurationAnalyzer(),
     ];
 
     protected static string Source(string source) {
