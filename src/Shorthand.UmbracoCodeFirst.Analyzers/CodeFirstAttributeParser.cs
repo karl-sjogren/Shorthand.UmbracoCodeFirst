@@ -76,6 +76,35 @@ internal static class CodeFirstAttributeParser {
         return true;
     }
 
+    /// <summary>
+    /// Reads a <c>UCFGroup</c> or <c>UCFTab</c> attribute, or an attribute derived from one of them, with the values the
+    /// source generator writes to the registry. Used where a derived attribute must count like the inline one, such as
+    /// conflicting group and tab declarations.
+    /// </summary>
+    public static bool TryGetLayout(
+            AttributeData attribute,
+            ISymbol symbol,
+            Compilation compilation,
+            out AliasOccurrence occurrence) {
+        occurrence = null!;
+        if(CodeFirstLayoutAttributes.GetLayoutKind(attribute) is not { } layoutKind
+            || CodeFirstLayoutAttributes.Resolve(attribute, compilation, CodeFirstAnalyzerHelpers.ToAlias) is not { } layout) {
+            return false;
+        }
+
+        occurrence = new AliasOccurrence(
+            layout.Alias,
+            symbol,
+            AliasScope.ContainingType,
+            attribute.ApplicationSyntaxReference?.GetSyntax().GetLocation()
+                ?? symbol.Locations.FirstOrDefault(),
+            CodeFirstAnalyzerHelpers.IsValidAlias(layout.Alias),
+            layoutKind,
+            layout.Name,
+            layout.SortOrder);
+        return true;
+    }
+
     public static bool TryGetValidation(
             AttributeData attribute,
             ISymbol symbol,

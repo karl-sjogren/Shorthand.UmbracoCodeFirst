@@ -67,6 +67,91 @@ public class DuplicateAliasAnalyzerTests : AnalyzerTestBase {
     }
 
     [Fact]
+    public async Task DerivedGroupWithDifferentSortOrderThanInlineGroup_ReportsDiagnosticAsync() {
+        // Arrange
+        var source = Source("""
+                using Shorthand.UmbracoCodeFirst.Attributes;
+                public sealed class DetailsGroupAttribute() : UCFGroupAttribute("Details", 2);
+                [UCFDocument("Page")]
+                public partial class Page {
+                    [DetailsGroup]
+                    public string First { get; } = null!;
+                    [[|UCFGroup("Details")|]]
+                    public string Second { get; } = null!;
+                }
+                """);
+
+        // Act & Assert
+        await VerifyCS.VerifyAnalyzerAsync(source);
+    }
+
+    [Fact]
+    public async Task TwoDerivedGroupsWithSameAliasAndDifferentNames_ReportsDiagnosticAsync() {
+        // Arrange
+        var source = Source("""
+                using Shorthand.UmbracoCodeFirst.Attributes;
+                public sealed class DetailsGroupAttribute : UCFGroupAttribute {
+                    public DetailsGroupAttribute() : base("Details") => Alias = "info";
+                }
+                public sealed class InfoGroupAttribute() : UCFGroupAttribute("Info");
+                [UCFDocument("Page")]
+                public partial class Page {
+                    [DetailsGroup]
+                    public string First { get; } = null!;
+                    [[|InfoGroup|]]
+                    public string Second { get; } = null!;
+                }
+                """);
+
+        // Act & Assert
+        await VerifyCS.VerifyAnalyzerAsync(source);
+    }
+
+    [Fact]
+    public async Task GroupWithoutTabSharingAliasWithTab_ReportsDiagnosticAsync() {
+        // Arrange
+        var source = Source("""
+                using Shorthand.UmbracoCodeFirst.Attributes;
+                public sealed class ContentTabAttribute() : UCFTabAttribute("Content");
+                [UCFDocument("Page")]
+                public partial class Page {
+                    [ContentTab]
+                    public string First { get; } = null!;
+                    [[|UCFGroup("Content")|]]
+                    public string Second { get; } = null!;
+                }
+                """);
+
+        // Act & Assert
+        await VerifyCS.VerifyAnalyzerAsync(source);
+    }
+
+    [Fact]
+    public async Task DerivedGroupMatchingInlineGroup_DoesNotReportDiagnosticAsync() {
+        // Arrange
+        var source = Source("""
+                using Shorthand.UmbracoCodeFirst.Attributes;
+                public sealed class DetailsGroupAttribute : UCFGroupAttribute {
+                    public DetailsGroupAttribute() : base("Details") {
+                        SortOrder = 2;
+                    }
+                }
+                [UCFDocument("Page")]
+                public partial class Page {
+                    [DetailsGroup]
+                    public string First { get; } = null!;
+                    [UCFGroup("Details", 2)]
+                    public string Second { get; } = null!;
+                    [DetailsGroup]
+                    public string Third { get; } = null!;
+                }
+                """);
+
+        // Act & Assert
+        await VerifyCS.VerifyAnalyzerAsync(source);
+    }
+
+    [Fact]
     public async Task DocumentAndDataTypeWithSameAlias_DoesNotReportDiagnosticAsync() {
         // Arrange
         var source = Source("""

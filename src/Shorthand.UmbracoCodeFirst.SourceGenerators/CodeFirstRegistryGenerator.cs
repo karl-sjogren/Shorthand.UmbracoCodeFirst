@@ -251,118 +251,15 @@ public sealed partial class CodeFirstRegistryGenerator : IIncrementalGenerator {
             constructorArguments.Count > 1 ? constructorArguments[1] as string : null);
     }
 
-    private static GroupMetadata? GetLayoutMetadata(AttributeData? attribute, Compilation compilation) {
-        if (attribute is null) {
-            return null;
-        }
+    private static GroupMetadata? GetLayoutMetadata(AttributeData? attribute, Compilation compilation) =>
+        attribute is not null && CodeFirstLayoutAttributes.Resolve(attribute, compilation, ToAlias) is { } layout
+            ? new GroupMetadata(layout.Alias, layout.Name, layout.SortOrder)
+            : null;
 
-        IReadOnlyList<object?> constructorArguments = attribute.ConstructorArguments
-            .Select(static argument => argument.Value)
-            .ToArray();
-        IReadOnlyDictionary<string, object?> assignments = _noAssignments;
-        if (constructorArguments.Count == 0) {
-            (constructorArguments, assignments) = GetBaseConstructorValues(attribute, compilation);
-        }
-
-        if (constructorArguments.Count == 0) {
-            return null;
-        }
-
-        // Constructors are (name) and (name, sortOrder). A value set in a derived attribute's constructor
-        // body overrides the base arguments, and a named argument where the attribute is applied
-        // overrides both, matching the order C# runs them in.
-        var name = constructorArguments[0]?.ToString() ?? string.Empty;
-        var alias = GetNamedStringArgument(attribute, "Alias") is { Length: > 0 } namedAlias
-            ? namedAlias
-            : assignments.TryGetValue("Alias", out var assignedAlias) && assignedAlias is string { Length: > 0 } bodyAlias
-                ? bodyAlias
-                : ToAlias(name);
-        var sortOrder = attribute.NamedArguments.Any(static argument => argument.Key == "SortOrder")
-            ? GetNamedIntArgument(attribute, "SortOrder")
-            : assignments.TryGetValue("SortOrder", out var assignedSortOrder) && assignedSortOrder is int bodySortOrder
-                ? bodySortOrder
-                : constructorArguments.Count > 1 && constructorArguments[1] is int constructorSortOrder
-                    ? constructorSortOrder
-                    : 0;
-        return new GroupMetadata(alias, name, sortOrder);
-    }
-
-    private static readonly IReadOnlyDictionary<string, object?> _noAssignments =
-        new Dictionary<string, object?>(StringComparer.Ordinal);
-
-    // Reads what a derived attribute passes to its base constructor, plus constant property
-    // assignments in its constructor body, e.g. `public PricingGroupAttribute() : base("Pricing", 1) => Alias = "pricing";`.
     private static (IReadOnlyList<object?> Arguments, IReadOnlyDictionary<string, object?> Assignments) GetBaseConstructorValues(
             AttributeData attribute,
-            Compilation compilation) {
-        if (attribute.AttributeClass is null) {
-            return (Array.Empty<object?>(), _noAssignments);
-        }
-
-        foreach (var syntaxReference in attribute.AttributeClass.DeclaringSyntaxReferences) {
-            if (syntaxReference.GetSyntax() is not ClassDeclarationSyntax classDeclaration) {
-                continue;
-            }
-
-            var semanticModel = compilation.GetSemanticModel(classDeclaration.SyntaxTree);
-            var primaryConstructorArguments = classDeclaration.BaseList?
-                .Types
-                .SelectMany(static baseType => baseType.ChildNodes().OfType<ArgumentListSyntax>())
-                .FirstOrDefault();
-            if (primaryConstructorArguments is not null) {
-                return (GetConstantArguments(primaryConstructorArguments, semanticModel), _noAssignments);
-            }
-
-            var constructor = classDeclaration.Members
-                .OfType<ConstructorDeclarationSyntax>()
-                .FirstOrDefault(candidate => candidate.Initializer?.Kind() == SyntaxKind.BaseConstructorInitializer);
-            if (constructor?.Initializer is not ConstructorInitializerSyntax initializer) {
-                continue;
-            }
-
-            return (
-                GetConstantArguments(initializer.ArgumentList, semanticModel),
-                GetConstantAssignments(constructor, semanticModel));
-        }
-
-        return (Array.Empty<object?>(), _noAssignments);
-    }
-
-    private static IReadOnlyList<object?> GetConstantArguments(ArgumentListSyntax arguments, SemanticModel semanticModel) =>
-        arguments.Arguments
-            .Select(argument => semanticModel.GetConstantValue(argument.Expression))
-            .Where(static value => value.HasValue)
-            .Select(static value => value.Value)
-            .ToArray();
-
-    private static IReadOnlyDictionary<string, object?> GetConstantAssignments(
-            ConstructorDeclarationSyntax constructor,
-            SemanticModel semanticModel) {
-        var expressions = constructor.ExpressionBody is { } expressionBody
-            ? new[] { expressionBody.Expression }
-            : constructor.Body?.Statements
-                .OfType<ExpressionStatementSyntax>()
-                .Select(static statement => statement.Expression)
-                .ToArray() ?? Array.Empty<ExpressionSyntax>();
-        var assignments = new Dictionary<string, object?>(StringComparer.Ordinal);
-        foreach (var expression in expressions) {
-            if (expression is not AssignmentExpressionSyntax { RawKind: (int)SyntaxKind.SimpleAssignmentExpression } assignment) {
-                continue;
-            }
-
-            var target = assignment.Left switch {
-                IdentifierNameSyntax identifier => identifier.Identifier.ValueText,
-                MemberAccessExpressionSyntax { Expression: ThisExpressionSyntax } member => member.Name.Identifier.ValueText,
-                _ => null,
-            };
-            var value = semanticModel.GetConstantValue(assignment.Right);
-            if (target is not null && value.HasValue) {
-                assignments[target] = value.Value;
-            }
-        }
-
-        return assignments;
-    }
+            Compilation compilation) =>
+        CodeFirstLayoutAttributes.GetBaseConstructorValues(attribute, compilation);
 
     private static bool IsDerivedAttribute(AttributeData attribute, string metadataName) {
         var attributeClass = attribute.AttributeClass;

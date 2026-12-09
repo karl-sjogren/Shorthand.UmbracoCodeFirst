@@ -16,7 +16,7 @@ public sealed class DuplicateAliasAnalyzer : DiagnosticAnalyzer {
             var aliases = new ConcurrentBag<AliasOccurrence>();
             var compositions = new ConcurrentBag<CompositionOccurrence>();
             compilationContext.RegisterSymbolAction(
-                symbolContext => Collect(symbolContext.Symbol, aliases, compositions),
+                symbolContext => Collect(symbolContext.Symbol, symbolContext.Compilation, aliases, compositions),
                 SymbolKind.NamedType,
                 SymbolKind.Property);
             compilationContext.RegisterCompilationEndAction(endContext =>
@@ -26,11 +26,12 @@ public sealed class DuplicateAliasAnalyzer : DiagnosticAnalyzer {
 
     private static void Collect(
             ISymbol symbol,
+            Compilation compilation,
             ConcurrentBag<AliasOccurrence> aliases,
             ConcurrentBag<CompositionOccurrence> compositions) {
         foreach(var attribute in symbol.GetAttributes()) {
             if(CodeFirstAttributeParser.TryGetAlias(attribute, symbol, out var alias)
-                || CodeFirstAttributeParser.TryGetLayout(attribute, symbol, out alias)) {
+                || CodeFirstAttributeParser.TryGetLayout(attribute, symbol, compilation, out alias)) {
                 aliases.Add(alias);
             }
 

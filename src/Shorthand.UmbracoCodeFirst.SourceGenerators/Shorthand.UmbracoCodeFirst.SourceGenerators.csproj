@@ -16,6 +16,7 @@
 
   <ItemGroup>
     <Compile Include="..\Shared\CodeFirstDiagnosticConstants.cs" Link="CodeFirstDiagnosticConstants.cs" />
+    <Compile Include="..\Shared\CodeFirstLayoutAttributes.cs" Link="CodeFirstLayoutAttributes.cs" />
   </ItemGroup>
 
   <ItemGroup>
