@@ -56,8 +56,9 @@ The result types (`SynchronizationReport`, `SynchronizationItem`, `Synchronizati
 ```
 
 :::warning
-`ICodeFirstSynchronizer.SynchronizeAsync` cannot run inside an Umbraco scope, and with cluster coordination
-it waits for other instances. Call it from a background job or deployment step, not inside a request that
+`ICodeFirstSynchronizer.SynchronizeAsync` cannot run inside an Umbraco scope: called from one, it writes
+nothing and returns a report with every item failed. With cluster coordination it also waits for other
+instances. Call it from a background job or deployment step, not inside a request that
 already opened a scope.
 :::
 
