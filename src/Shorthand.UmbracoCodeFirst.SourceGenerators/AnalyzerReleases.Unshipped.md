@@ -8,6 +8,8 @@ UCF127 | CodeFirst | Error | Property varies in a way its type does not
 UCF128 | CodeFirst | Error | Invalid language declaration
 UCF133 | CodeFirst | Error | Invalid webhook declaration
 UCF135 | CodeFirst | Error | Unsupported declaration class
+UCF136 | CodeFirst | Error | Unsupported published model constructor
+UCF137 | CodeFirst | Error | Data Type configuration type cannot be created
 
 ### Removed Rules
 

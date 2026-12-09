@@ -159,7 +159,7 @@ public class DeclarationShapeGeneratorTests {
     // Languages are registered by ISO code; every other kind by the alias of "Bad thing".
     private static string RegistryMarker(string kind) => kind == "Language" ? "\"sv-SE\"" : "\"badThing\"";
 
-    private static (GeneratorRunResult Result, Compilation Output) Generate(string source) {
+    internal static (GeneratorRunResult Result, Compilation Output) Generate(string source) {
         var compilation = CSharpCompilation.Create(
             "DeclarationShapeTests",
             [

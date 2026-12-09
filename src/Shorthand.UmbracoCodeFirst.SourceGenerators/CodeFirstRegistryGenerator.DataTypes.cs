@@ -27,6 +27,15 @@ public sealed partial class CodeFirstRegistryGenerator {
             isEnabledByDefault: true,
             helpLinkUri: CodeFirstDiagnosticConstants.HelpLinkUri("UCF112"));
 
+    private static readonly DiagnosticDescriptor _uncreatableConfigurationType = new(
+        "UCF137",
+        "Data Type configuration type cannot be created",
+        "Configuration type '{0}' for Data Type '{1}' {2}; it must be a concrete, closed class with a public parameterless constructor",
+        "CodeFirst",
+            DiagnosticSeverity.Error,
+            isEnabledByDefault: true,
+            helpLinkUri: CodeFirstDiagnosticConstants.HelpLinkUri("UCF137"));
+
     private static Compilation EmitDataTypeAliases(
             SourceProductionContext context,
             ImmutableArray<INamedTypeSymbol> definitions,
@@ -200,6 +209,16 @@ public sealed partial class CodeFirstRegistryGenerator {
         }
 
         if(IsConfigurationDefinition(configurationType)) {
+            if(GetUncreatableConfigurationReason(configurationType) is { } reason) {
+                context.ReportDiagnostic(Diagnostic.Create(
+                    _uncreatableConfigurationType,
+                    attribute.ApplicationSyntaxReference?.GetSyntax(context.CancellationToken).GetLocation(),
+                    configurationType.ToDisplayString(),
+                    GetNameArgument(attribute),
+                    reason));
+                return "null";
+            }
+
             var runtimeEditorIdField = configurationType.GetMembers("EditorId")
                 .OfType<IFieldSymbol>()
                 .FirstOrDefault(field => field.IsStatic && field.HasConstantValue);
@@ -238,8 +257,28 @@ public sealed partial class CodeFirstRegistryGenerator {
         return $"new global::Shorthand.UmbracoCodeFirst.Metadata.CodeFirstEditorConfiguration({SymbolDisplay.FormatLiteral(editorId, true)}, {SymbolDisplay.FormatLiteral(json, true)}, {schemaVersion})";
     }
 
+    /// <summary>
+    /// Returns why <c>CodeFirstEditorConfiguration.FromType</c> could not create the configuration type at runtime,
+    /// or <see langword="null"/> when it can.
+    /// </summary>
+    private static string? GetUncreatableConfigurationReason(INamedTypeSymbol configurationType) {
+        if(configurationType.IsAbstract) {
+            return "is abstract";
+        }
+
+        if(configurationType.IsUnboundGenericType) {
+            return "is an open generic type";
+        }
+
+        return configurationType.InstanceConstructors.Any(static constructor =>
+            constructor.Parameters.Length == 0 && constructor.DeclaredAccessibility == Accessibility.Public)
+            ? null
+            : "has no public parameterless constructor";
+    }
+
     private static bool IsConfigurationDefinition(INamedTypeSymbol type) {
-        for(var current = type.BaseType; current is not null; current = current.BaseType) {
+        // An unbound generic such as typeof(Settings<>) has no base type of its own.
+        for(var current = type.OriginalDefinition.BaseType; current is not null; current = current.BaseType) {
             if(string.Equals(
                 current.ToDisplayString(),
                 _configurationDefinitionMetadataName,
