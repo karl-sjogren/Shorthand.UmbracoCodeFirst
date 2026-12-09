@@ -31,6 +31,11 @@ document in the repository.
   that only happen to work. Any other shape gets [UCF135](../analyzers/ucf135.md).
 - **Compositions across projects in generated code.** A composition from a referenced assembly is
   synchronized, but its interface and properties are not added to the composing model.
+- **Derived tab, group and validation attributes from another project.** The generator reads a derived
+  attribute such as `SeoTabAttribute : UCFTabAttribute` from its source, and a referenced project or
+  package only provides compiled metadata. Declare derived attributes in the project that uses them, or
+  apply `UCFTab`, `UCFGroup` or `UCFValidation` directly; a derived attribute from another assembly gets
+  [UCF136](../analyzers/ucf136.md).
 - **Several registries.** One registry is used per application; registries in different projects are
   not merged. See [Registry discovery](architecture.md#registry-discovery).
 - **More than one Umbraco major per package version.** Version 19.x of the packages targets Umbraco 19

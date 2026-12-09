@@ -18,7 +18,9 @@ public class UCFValidationAttribute(
 ```
 
 - Targets: properties marked with [`UCFProperty`](ucf-property.md).
-- `AllowMultiple`: `false`, so a property has at most one rule. Inherited: yes.
+- `AllowMultiple`: `false`, so a property has at most one rule. That counts derived attributes too:
+  `UCFValidation` together with an attribute derived from it, or two derived ones, is reported as
+  [UCF137](../../analyzers/ucf137.md). Inherited: yes.
 - Not sealed.
 
 ## Constructor
@@ -45,13 +47,19 @@ public UCFValidationAttribute(string expression, string? message = null)
   so a property without `UCFValidation` has its validation cleared.
 - Umbraco evaluates the expression in the backoffice (JavaScript) and on save (.NET), so use syntax both
   engines understand.
-- For a derived attribute the generator reads the arguments passed to the base constructor.
+- For a derived attribute the generator follows the constructor chain down to `UCFValidationAttribute`, as
+  for [`UCFTab`](ucf-tab.md#behaviour). A derived attribute may pass on its own parameters, such as
+  `SlugAttribute(string message) : UCFValidationAttribute("^[a-z-]+$", message)`. It must be declared in
+  the same project, with constant or parameter arguments, or it is reported as
+  [UCF136](../../analyzers/ucf136.md).
 - The same expression and message written out on several properties of one class is reported as
   [UCF103](../../analyzers/ucf103.md) (information only), suggesting a shared derived attribute.
 
 ## Diagnostics
 
 - [UCF103](../../analyzers/ucf103.md) Repeated validation
+- [UCF136](../../analyzers/ucf136.md) Unsupported derived attribute
+- [UCF137](../../analyzers/ucf137.md) Repeated tab, group or validation attribute
 
 ## Example
 

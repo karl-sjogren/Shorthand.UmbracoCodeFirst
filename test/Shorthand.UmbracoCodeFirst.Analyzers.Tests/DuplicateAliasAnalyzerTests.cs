@@ -66,6 +66,41 @@ public class DuplicateAliasAnalyzerTests : AnalyzerTestBase {
         await VerifyCS.VerifyAnalyzerAsync(source);
     }
 
+    [Theory]
+    [InlineData("""
+        public partial class First {
+            [UCFDocument("Page")]
+            public partial class Page;
+        }
+        public partial class Second {
+            [[|UCFElementType("Page")|]]
+            public partial class Page;
+        }
+        """)]
+    [InlineData("""
+        [UCFDocument("Page")]
+        public partial class Page;
+        public partial class Container {
+            [[|UCFMedia("Page")|]]
+            public partial class Page;
+        }
+        """)]
+    [InlineData("""
+        [UCFDataType("Text", "Umbraco.TextBox", "Umb.PropertyEditorUi.TextBox")]
+        public partial class Text;
+        public partial class Container {
+            [[|UCFDataType("Text", "Umbraco.TextBox", "Umb.PropertyEditorUi.TextBox")|]]
+            public partial class Text;
+        }
+        """)]
+    public async Task DuplicateDefinitionAliasInDifferentContainingTypes_ReportsDiagnosticAsync(string declarations) {
+        // Arrange
+        var source = Source("using Shorthand.UmbracoCodeFirst.Attributes;\n" + declarations);
+
+        // Act & Assert
+        await VerifyCS.VerifyAnalyzerAsync(source);
+    }
+
     [Fact]
     public async Task DerivedGroupWithDifferentSortOrderThanInlineGroup_ReportsDiagnosticAsync() {
         // Arrange
@@ -372,5 +407,45 @@ public class DuplicateAliasAnalyzerTests : AnalyzerTestBase {
         // Act & Assert
         await VerifyCS.VerifyAnalyzerAsync(
             source);
+    }
+
+    [Fact]
+    public async Task DerivedTabWithOwnParameterAndConflictingSortOrders_ReportsDiagnosticAsync() {
+        // Arrange
+        var source = Source("""
+                using Shorthand.UmbracoCodeFirst.Attributes;
+                public sealed class SeoTabAttribute(int sortOrder) : UCFTabAttribute("SEO", sortOrder);
+                [UCFDocument("Page")]
+                public partial class Page {
+                    [SeoTab(1)]
+                    public string First { get; } = null!;
+                    [[|SeoTab(2)|]]
+                    public string Second { get; } = null!;
+                }
+                """);
+
+        // Act & Assert
+        await VerifyCS.VerifyAnalyzerAsync(source);
+    }
+
+    [Fact]
+    public async Task GroupInDerivedTabWithOwnParameter_ScopesConflictsToThatTabAsync() {
+        // Arrange
+        var source = Source("""
+                using Shorthand.UmbracoCodeFirst.Attributes;
+                public sealed class NamedTabAttribute(string name) : UCFTabAttribute(name);
+                [UCFDocument("Page")]
+                public partial class Page {
+                    [NamedTab("First")]
+                    [UCFGroup("Details", Alias = "details")]
+                    public string First { get; } = null!;
+                    [NamedTab("Second")]
+                    [UCFGroup("Other details", Alias = "details")]
+                    public string Second { get; } = null!;
+                }
+                """);
+
+        // Act & Assert
+        await VerifyCS.VerifyAnalyzerAsync(source);
     }
 }

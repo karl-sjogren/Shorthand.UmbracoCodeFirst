@@ -321,18 +321,18 @@ internal sealed class CodeFirstCleanupService(
             parent.RemovePropertyGroup(item.Alias);
         }
 
-        if(item.ParentKind == nameof(CodeFirstDefinitionKind.MediaType)) {
-            await mediaTypeService.UpdateAsync(
-                (IMediaType)parent,
-                UmbracoConstants.Security.SuperUserKey);
-        } else if(item.ParentKind == nameof(CodeFirstDefinitionKind.MemberType)) {
-            await memberTypeService.UpdateAsync(
-                (IMemberType)parent,
-                UmbracoConstants.Security.SuperUserKey);
-        } else {
-            await contentTypeService.UpdateAsync(
-                (IContentType)parent,
-                UmbracoConstants.Security.SuperUserKey);
+        var updateResult = item.ParentKind switch {
+            nameof(CodeFirstDefinitionKind.MediaType) =>
+                await mediaTypeService.UpdateAsync((IMediaType)parent, UmbracoConstants.Security.SuperUserKey),
+            nameof(CodeFirstDefinitionKind.MemberType) =>
+                await memberTypeService.UpdateAsync((IMemberType)parent, UmbracoConstants.Security.SuperUserKey),
+            _ => await contentTypeService.UpdateAsync((IContentType)parent, UmbracoConstants.Security.SuperUserKey),
+        };
+
+        // Umbraco can refuse the update without throwing; the item is then still there, so it is a failure.
+        if(!updateResult.Success) {
+            throw new InvalidOperationException(
+                $"Could not remove the {item.Kind.ToLowerInvariant()} '{item.Alias}' from '{item.ParentAlias}': {updateResult.Result}.");
         }
 
         return null;

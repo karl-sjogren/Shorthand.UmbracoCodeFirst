@@ -222,45 +222,6 @@ public sealed partial class CodeFirstRegistryGenerator : IIncrementalGenerator {
                 _mediaTypeAttributeMetadataName,
                 _memberTypeAttributeMetadataName));
 
-    private static AttributeData? FindLayoutAttribute(ISymbol symbol, string metadataName) =>
-        symbol.GetAttributes().FirstOrDefault(attribute => IsDerivedAttribute(attribute, metadataName));
-
-    private static AttributeData? FindValidationAttribute(ISymbol symbol) =>
-        symbol.GetAttributes().FirstOrDefault(attribute => IsDerivedAttribute(attribute, _validationAttributeMetadataName));
-
-    private static ValidationMetadata? GetValidationMetadata(
-            AttributeData? attribute,
-            Compilation compilation) {
-        if (attribute is null) {
-            return null;
-        }
-
-        IReadOnlyList<object?> constructorArguments = attribute.ConstructorArguments
-            .Select(static argument => argument.Value)
-            .ToArray();
-        if (constructorArguments.Count == 0) {
-            constructorArguments = GetBaseConstructorValues(attribute, compilation).Arguments;
-        }
-
-        if (constructorArguments.Count == 0 || constructorArguments[0] is not string expression) {
-            return null;
-        }
-
-        return new ValidationMetadata(
-            expression,
-            constructorArguments.Count > 1 ? constructorArguments[1] as string : null);
-    }
-
-    private static GroupMetadata? GetLayoutMetadata(AttributeData? attribute, Compilation compilation) =>
-        attribute is not null && CodeFirstLayoutAttributes.Resolve(attribute, compilation, ToAlias) is { } layout
-            ? new GroupMetadata(layout.Alias, layout.Name, layout.SortOrder)
-            : null;
-
-    private static (IReadOnlyList<object?> Arguments, IReadOnlyDictionary<string, object?> Assignments) GetBaseConstructorValues(
-            AttributeData attribute,
-            Compilation compilation) =>
-        CodeFirstLayoutAttributes.GetBaseConstructorValues(attribute, compilation);
-
     private static bool IsDerivedAttribute(AttributeData attribute, string metadataName) {
         var attributeClass = attribute.AttributeClass;
         while (attributeClass is not null) {

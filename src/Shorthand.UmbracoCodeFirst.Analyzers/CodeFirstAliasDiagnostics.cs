@@ -9,10 +9,12 @@ internal static class CodeFirstAliasDiagnostics {
             IEnumerable<AliasOccurrence> occurrences,
             IEnumerable<CompositionOccurrence> compositions) {
         var allOccurrences = occurrences.ToArray();
+
+        // Definition aliases are compared across the whole project, like the synchronizer does: content types
+        // share one scope and Data Types have their own, wherever the class is declared.
         foreach(var group in allOccurrences
                     .Where(static occurrence => occurrence.Symbol is not IPropertySymbol)
-                    .GroupBy(static occurrence =>
-                        $"{occurrence.Scope}:{CodeFirstAnalyzerHelpers.GetScopeName(occurrence)}:{occurrence.Alias}")) {
+                    .GroupBy(static occurrence => $"{occurrence.Scope}:{occurrence.Alias}")) {
             var entries = group
                 .OrderBy(static occurrence => occurrence.Location?.SourceSpan.Start ?? int.MaxValue)
                 .ToArray();

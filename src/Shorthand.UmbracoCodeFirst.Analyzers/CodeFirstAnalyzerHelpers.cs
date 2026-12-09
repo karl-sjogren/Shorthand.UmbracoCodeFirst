@@ -60,21 +60,34 @@ internal static class CodeFirstAnalyzerHelpers {
     public static string GetScopeName(AliasOccurrence occurrence) =>
         occurrence.Symbol.ContainingType?.ToDisplayString() ?? string.Empty;
 
-    // A group is identified by its tab and alias, the way synchronization combines them (EffectiveGroupAlias); a tab and
-    // a group without a tab share one namespace, so a group and a tab with the same alias collide.
+    /// <summary>
+    /// Returns which of <paramref name="baseNames"/> the attribute class is or derives from, or <see langword="null"/>.
+    /// </summary>
+    public static string? FindBaseAttributeName(INamedTypeSymbol? attributeClass, params string[] baseNames) {
+        for(var current = attributeClass; current is not null; current = current.BaseType) {
+            if(Array.IndexOf(baseNames, current.Name) >= 0) {
+                return current.Name;
+            }
+        }
+
+        return null;
+    }
+
+    // A group is identified by the tab it is in, so the same group alias in two tabs is two groups.
     public static string GetLayoutIdentity(AliasOccurrence occurrence, Compilation compilation) {
         if(occurrence.LayoutKind != "group") {
             return occurrence.Alias;
         }
 
         foreach(var attribute in occurrence.Symbol.GetAttributes()) {
-            if(CodeFirstLayoutAttributes.GetLayoutKind(attribute) != "tab") {
+            if(FindBaseAttributeName(attribute.AttributeClass, "UCFTabAttribute") is null) {
                 continue;
             }
 
-            return CodeFirstLayoutAttributes.Resolve(attribute, compilation, ToAlias) is { } tab
+            // A derived tab that cannot be read (UCF136) still separates its groups from the others.
+            return CodeFirstAttributeParser.TryGetLayout(attribute, occurrence.Symbol, compilation, out var tab)
                 ? $"{tab.Alias}/{occurrence.Alias}"
-                : $"{attribute.AttributeClass?.ToDisplayString()}/{occurrence.Alias}";
+                : $"{attribute.AttributeClass!.ToDisplayString()}/{occurrence.Alias}";
         }
 
         return occurrence.Alias;
