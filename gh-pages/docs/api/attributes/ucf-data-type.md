@@ -31,7 +31,7 @@ public UCFDataTypeAttribute(string name, string editorAlias, string editorUiAlia
 | Parameter | Description |
 | --------- | ----------- |
 | `name` | The Data Type name shown in the backoffice. |
-| `editor` | An editor class from [`UmbracoEditors`](../property-editors.md), such as `typeof(UmbracoEditors.TextBox)`. Its public `Alias` and `UiAlias` constants are read. A type without them leaves the editor alias empty, and synchronization fails the Data Type with "references unknown editor". |
+| `editor` | An editor class from [`UmbracoEditors`](../property-editors.md), such as `typeof(UmbracoEditors.TextBox)`. Its public `Alias` and `UiAlias` constants are read. A type without them is [UCF138](../../analyzers/ucf138.md). |
 | `configurationType` | A configuration class; sets `ConfigurationType`. |
 | `editorAlias`, `editorUiAlias` | The editor alias and UI alias as strings, for editors that are not in the catalog (for example a package's editor). An alias outside the catalog is reported as [UCF108](../../analyzers/ucf108.md), an error: add the editor to a [catalog override](../property-editors.md#overriding-the-catalog-for-the-analyzers) or suppress the diagnostic. |
 
@@ -97,6 +97,7 @@ public UCFDataTypeAttribute(string name, string editorAlias, string editorUiAlia
 - [UCF134](../../analyzers/ucf134.md) Data Type name is used by a built-in Umbraco Data Type
 - [UCF135](../../analyzers/ucf135.md) Unsupported declaration class
 - [UCF137](../../analyzers/ucf137.md) Data Type configuration type cannot be created
+- [UCF138](../../analyzers/ucf138.md) Invalid property editor type
 
 ## Examples
 

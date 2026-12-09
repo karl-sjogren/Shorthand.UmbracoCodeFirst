@@ -118,6 +118,7 @@ open the documentation for the rule.
 | [UCF135](ucf135.md) | Unsupported declaration class | Error | Source generator | Yes |
 | [UCF136](ucf136.md) | Unsupported published model constructor | Error | Source generator | No |
 | [UCF137](ucf137.md) | Data Type configuration type cannot be created | Error | Source generator | No |
+| [UCF138](ucf138.md) | Invalid property editor type | Error | Source generator | No |
 
 Code fixes for source generator diagnostics are provided by the analyzer package, so they appear in the
 IDE like any other code fix.

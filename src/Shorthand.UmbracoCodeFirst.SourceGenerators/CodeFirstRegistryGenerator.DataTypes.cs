@@ -36,6 +36,15 @@ public sealed partial class CodeFirstRegistryGenerator {
             isEnabledByDefault: true,
             helpLinkUri: CodeFirstDiagnosticConstants.HelpLinkUri("UCF137"));
 
+    private static readonly DiagnosticDescriptor _invalidEditorType = new(
+        "UCF138",
+        "Invalid property editor type",
+        "'{0}' is not a property editor type: Data Type '{1}' needs it to declare a non-empty public constant string {2}; pass an editor type such as UmbracoEditors.TextBox, or the editor and UI aliases as strings",
+        "CodeFirst",
+            DiagnosticSeverity.Error,
+            isEnabledByDefault: true,
+            helpLinkUri: CodeFirstDiagnosticConstants.HelpLinkUri("UCF138"));
+
     private static Compilation EmitDataTypeAliases(
             SourceProductionContext context,
             ImmutableArray<INamedTypeSymbol> definitions,
@@ -158,6 +167,40 @@ public sealed partial class CodeFirstRegistryGenerator {
             .OfType<IFieldSymbol>()
             .FirstOrDefault(static field => field.IsStatic && field.HasConstantValue)
             ?.ConstantValue as string ?? string.Empty;
+    }
+
+    /// <summary>
+    /// Reports UCF138 when <c>UCFDataType(name, typeof(X))</c> names a type without the public <c>Alias</c> and
+    /// <c>UiAlias</c> string constants of a property editor type, which would synchronize a Data Type with an empty
+    /// editor alias. An unresolved type is left to the compiler.
+    /// </summary>
+    private static void ReportInvalidEditorType(
+            AttributeData attribute,
+            string dataTypeName,
+            SourceProductionContext context) {
+        if(!IsTypeArgument(attribute, 1)
+            || attribute.ConstructorArguments[1].Value is not INamedTypeSymbol editorType
+            || editorType.TypeKind == TypeKind.Error) {
+            return;
+        }
+
+        var missing = new[] { "Alias", "UiAlias" }
+            .Where(name => !editorType.GetMembers(name).OfType<IFieldSymbol>().Any(static field =>
+                field.IsConst
+                && field.DeclaredAccessibility == Accessibility.Public
+                && field.ConstantValue is string { Length: > 0 }))
+            .Select(static name => $"'{name}'")
+            .ToArray();
+        if(missing.Length == 0) {
+            return;
+        }
+
+        context.ReportDiagnostic(Diagnostic.Create(
+            _invalidEditorType,
+            attribute.ApplicationSyntaxReference?.GetSyntax(context.CancellationToken).GetLocation(),
+            editorType.ToDisplayString(),
+            dataTypeName,
+            string.Join(" and ", missing)));
     }
 
     private static string GetConfigurationJsonLiteral(

@@ -60,7 +60,7 @@ public class DataTypeConfigurationCreationTests {
         registry.ShouldContain("CodeFirstEditorConfiguration.FromType(typeof(global::Settings");
     }
 
-    private static (IReadOnlyList<Diagnostic> Diagnostics, string Registry) Generate(string source) {
+    internal static (IReadOnlyList<Diagnostic> Diagnostics, string Registry) Generate(string source) {
         var compilation = CSharpCompilation.Create(
             "DataTypeConfigurationCreationTests",
             [CSharpSyntaxTree.ParseText(source, cancellationToken: TestContext.Current.CancellationToken)],
