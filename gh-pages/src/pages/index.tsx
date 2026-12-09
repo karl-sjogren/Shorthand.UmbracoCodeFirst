@@ -73,7 +73,7 @@ function Hero(): ReactNode {
             API reference
           </Link>
         </div>
-        <code className={styles.install}>dotnet add package Shorthand.UmbracoCodeFirst</code>
+        <code className={styles.install}>dotnet add package Shorthand.UmbracoCodeFirst --prerelease</code>
       </div>
     </header>
   );
