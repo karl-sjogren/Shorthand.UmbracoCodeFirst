@@ -69,6 +69,8 @@ public UCFLanguageAttribute(string isoCode)
 - two classes with the same ISO code, or more than one `IsDefault`;
 - a `FallbackLanguage` that is not a `partial` `UCFLanguage` class in the project, or a fallback cycle.
 
+[UCF135](../../analyzers/ucf135.md) Unsupported declaration class reports a language class that is not public, is nested or is generic.
+
 ## Example
 
 ```csharp snippet="Reference/Models/Languages.cs#languages" title="Models/Languages.cs"

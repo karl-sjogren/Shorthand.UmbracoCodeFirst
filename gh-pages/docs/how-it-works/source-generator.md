@@ -14,6 +14,11 @@ The generator looks at every `partial` class that carries a definition attribute
 `.cshtml` files below the views directory. A class that is not `partial` is ignored, which is why the
 classes and their properties must be `partial`: the generator completes them.
 
+The classes must also be `public`, declared directly in a namespace (not nested in another type) and not
+generic, because that is the shape Umbraco's own Models Builder generates. Any other declaration class gets
+[UCF135](../analyzers/ucf135.md), and the generator leaves it out: nothing is generated or synchronized
+for it.
+
 The examples on this page use these declarations:
 
 ```csharp snippet="Reference/HowItWorks/RecipeDataTypes.cs#recipe-data-types" title="RecipeDataTypes.cs"
@@ -246,7 +251,6 @@ set of definitions. All are errors.
 | [UCF114](../analyzers/ucf114.md) | A collection configuration is invalid. |
 | [UCF116](../analyzers/ucf116.md) | The class already has a member named `PropertyAliases`. |
 | [UCF117](../analyzers/ucf117.md) | A `UCF*` attribute uses a `PropertyAliases` constant from the same compilation. |
-| [UCF118](../analyzers/ucf118.md) | `PropertyAliases` cannot be added to a Media or Member Type: a containing type is not partial, or the type is file-local. |
 | [UCF120](../analyzers/ucf120.md) | A template declaration or view path is invalid. |
 | [UCF121](../analyzers/ucf121.md) | Several views have the same template alias (case-insensitive). |
 | [UCF122](../analyzers/ucf122.md) | Several template aliases produce the same `UmbracoTemplates` constant or class. |
@@ -257,6 +261,7 @@ set of definitions. All are errors.
 | [UCF127](../analyzers/ucf127.md) | A property varies in a way its type does not. |
 | [UCF128](../analyzers/ucf128.md) | A Language declaration is invalid. |
 | [UCF133](../analyzers/ucf133.md) | A Webhook declaration is invalid. |
+| [UCF135](../analyzers/ucf135.md) | A declaration class is not public, is file-local, is nested in another type or is generic. |
 
 A generator error can come with follow-up compiler errors, for example a partial property without an
 implementation when its model could not be generated. Fix the `UCF` error first.

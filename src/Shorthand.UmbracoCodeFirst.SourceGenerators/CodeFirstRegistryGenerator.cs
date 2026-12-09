@@ -72,11 +72,11 @@ public sealed partial class CodeFirstRegistryGenerator : IIncrementalGenerator {
         context.RegisterSourceOutput(
             definitions.Collect().Combine(context.CompilationProvider).Combine(templates),
             static (productionContext, input) => {
-                var distinctDefinitions = input.Left.Left
+                var distinctDefinitions = FilterSupportedDeclarations(productionContext, input.Left.Left
                     .Distinct(SymbolEqualityComparer.Default)
                     .Cast<INamedTypeSymbol>()
                     .OrderBy(static symbol => symbol.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat), StringComparer.Ordinal)
-                    .ToImmutableArray();
+                    .ToImmutableArray());
 
                 var (directory, viewsDirectory, enabled, configuration, options) = input.Right.Right;
                 var templateDefinitions = ReadTemplates(productionContext, input.Right.Left, directory, viewsDirectory, enabled, options);

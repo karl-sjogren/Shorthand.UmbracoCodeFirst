@@ -95,6 +95,7 @@ public UCFDataTypeAttribute(string name, string editorAlias, string editorUiAlia
 - [UCF112](../../analyzers/ucf112.md) Unsupported data type configuration setting
 - [UCF132](../../analyzers/ucf132.md) Invalid color picker color
 - [UCF134](../../analyzers/ucf134.md) Data Type name is used by a built-in Umbraco Data Type
+- [UCF135](../../analyzers/ucf135.md) Unsupported declaration class
 
 ## Examples
 

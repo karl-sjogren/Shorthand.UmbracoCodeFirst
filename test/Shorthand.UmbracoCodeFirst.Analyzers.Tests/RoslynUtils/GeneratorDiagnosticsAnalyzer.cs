@@ -23,8 +23,8 @@ public sealed class GeneratorDiagnosticsAnalyzer : DiagnosticAnalyzer {
         CodeFirstDiagnosticIds.InvalidUntypedConfiguration,
         CodeFirstDiagnosticIds.InvalidCollection,
         CodeFirstDiagnosticIds.GeneratedAliasInAttribute,
-        CodeFirstDiagnosticIds.PropertyAliasesContainerNotPartial,
         CodeFirstDiagnosticIds.PropertyVariesMoreThanType,
+        CodeFirstDiagnosticIds.UnsupportedDeclarationClass,
     }.ToImmutableDictionary(
         static id => id,
         static id => new DiagnosticDescriptor(id, id, "{0}", "CodeFirst", DiagnosticSeverity.Error, isEnabledByDefault: true));

@@ -55,24 +55,27 @@ public class GeneratorDiagnosticCodeFixTests {
             source, fixedSource, PropertyVariesMoreThanTypeCodeFixProvider.RemovePropertyVariationsKey);
     }
 
-    [Fact]
-    public async Task PropertyAliasesContainerNotPartial_MakePartial_UpdatesContainersAsync() {
+    [Theory]
+    [InlineData("internal sealed partial class", "public sealed partial class")]
+    [InlineData("file partial class", "public partial class")]
+    [InlineData("partial class", "public partial class")]
+    public async Task UnsupportedDeclarationClass_MakePublic_ReplacesAccessibilityAsync(string modifiers, string fixedModifiers) {
         // Arrange
-        var source = """
+        var source = $$"""
             using Shorthand.UmbracoCodeFirst.Attributes;
-            public class Container {
+            namespace Models {
                 [UCFMedia("Image")]
-                public partial class {|UCF118:Image|} {
+                {{modifiers}} {|UCF135:Image|} {
                     [UCFProperty("Caption", "textstring")]
                     public string? Caption { get; set; }
                 }
             }
             """;
-        var fixedSource = """
+        var fixedSource = $$"""
             using Shorthand.UmbracoCodeFirst.Attributes;
-            public partial class Container {
+            namespace Models {
                 [UCFMedia("Image")]
-                public partial class Image {
+                {{fixedModifiers}} Image {
                     [UCFProperty("Caption", "textstring")]
                     public string? Caption { get; set; }
                 }
@@ -80,39 +83,48 @@ public class GeneratorDiagnosticCodeFixTests {
             """;
 
         // Act & Assert
-        await GeneratorCodeFixVerifier<PropertyAliasesContainerNotPartialCodeFixProvider>.VerifyCodeFixAsync(source, fixedSource);
+        await GeneratorCodeFixVerifier<UnsupportedDeclarationClassCodeFixProvider>.VerifyCodeFixAsync(source, fixedSource);
     }
 
     [Fact]
-    public async Task PropertyAliasesContainerNotPartial_NoModifiers_AddsPartialAtIndentationAsync() {
+    public async Task UnsupportedDeclarationClass_InternalPartialParts_MakesEveryStatedPartPublicAsync() {
         // Arrange
         var source = """
             using Shorthand.UmbracoCodeFirst.Attributes;
-            namespace Models {
-                class Container {
-                    [UCFMember("Profile")]
-                    public partial class {|UCF118:Profile|} {
-                        [UCFProperty("Name", "textstring")]
-                        public string? Name { get; set; }
-                    }
-                }
+            [UCFDataType("Title", "Umbraco.TextBox", "Umb.PropertyEditorUi.TextBox")]
+            internal partial class {|UCF135:TitleDataType|};
+            internal partial class TitleDataType {
+                public int Other => 1;
             }
+            partial class TitleDataType;
             """;
         var fixedSource = """
             using Shorthand.UmbracoCodeFirst.Attributes;
-            namespace Models {
-                partial class Container {
-                    [UCFMember("Profile")]
-                    public partial class Profile {
-                        [UCFProperty("Name", "textstring")]
-                        public string? Name { get; set; }
-                    }
-                }
+            [UCFDataType("Title", "Umbraco.TextBox", "Umb.PropertyEditorUi.TextBox")]
+            public partial class TitleDataType;
+            public partial class TitleDataType {
+                public int Other => 1;
+            }
+            partial class TitleDataType;
+            """;
+
+        // Act & Assert
+        await GeneratorCodeFixVerifier<UnsupportedDeclarationClassCodeFixProvider>.VerifyCodeFixAsync(source, fixedSource);
+    }
+
+    [Fact]
+    public async Task UnsupportedDeclarationClass_Nested_OffersNoFixAsync() {
+        // Arrange
+        var source = """
+            using Shorthand.UmbracoCodeFirst.Attributes;
+            public partial class Container {
+                [UCFMedia("Image")]
+                public partial class {|UCF135:Image|};
             }
             """;
 
         // Act & Assert
-        await GeneratorCodeFixVerifier<PropertyAliasesContainerNotPartialCodeFixProvider>.VerifyCodeFixAsync(source, fixedSource);
+        await GeneratorCodeFixVerifier<UnsupportedDeclarationClassCodeFixProvider>.VerifyCodeFixAsync(source, source);
     }
 
     [Fact]

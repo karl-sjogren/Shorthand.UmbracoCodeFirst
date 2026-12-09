@@ -79,6 +79,8 @@ Under `Shorthand:UmbracoCodeFirst:Webhooks:<alias>` (see [Configuration](../conf
 - a `ContentTypes` entry that is not a `partial` `UCFDocument`, `UCFElementType` or `UCFMedia` class in
   the project, a filter on events that do not support one, or types of the wrong kind for the events.
 
+[UCF135](../../analyzers/ucf135.md) Unsupported declaration class reports a webhook class that is not public, is nested or is generic.
+
 ## Example
 
 ```csharp snippet="Reference/Models/ArticlePublishedWebhook.cs#webhook" title="Models/ArticlePublishedWebhook.cs"

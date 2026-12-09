@@ -56,7 +56,7 @@ public sealed partial class CodeFirstRegistryGenerator {
             }
 
             builder.Append("public partial class ");
-            builder.Append(definition.Name);
+            builder.Append(EscapeIdentifier(definition.Name));
             builder.AppendLine(" {");
             builder.Indent++;
             AppendGeneratedCodeAttribute(builder, fullyQualified: true);

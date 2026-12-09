@@ -98,7 +98,7 @@ open the documentation for the rule.
 | [UCF115](ucf115.md) | Invalid collection configuration type | Error | Analyzer | Yes |
 | [UCF116](ucf116.md) | Property alias constants conflict | Error | Source generator | No |
 | [UCF117](ucf117.md) | Unresolved generated property alias | Error | Source generator | Yes |
-| [UCF118](ucf118.md) | Cannot generate property aliases | Error | Source generator | Yes |
+| [UCF118](ucf118.md) | Cannot generate property aliases (no longer reported, see UCF135) | Error | Source generator | No |
 | [UCF119](ucf119.md) | Default template must be allowed | Error | Analyzer | Yes |
 | [UCF120](ucf120.md) | Invalid template declaration | Error | Source generator | No |
 | [UCF121](ucf121.md) | Duplicate template alias | Error | Source generator | No |
@@ -115,6 +115,7 @@ open the documentation for the rule.
 | [UCF132](ucf132.md) | Invalid color picker color | Warning | Analyzer | Yes |
 | [UCF133](ucf133.md) | Invalid webhook declaration | Error | Source generator | No |
 | [UCF134](ucf134.md) | Data Type name is used by a built-in Umbraco Data Type | Info | Analyzer | No |
+| [UCF135](ucf135.md) | Unsupported declaration class | Error | Source generator | Yes |
 
 Code fixes for source generator diagnostics are provided by the analyzer package, so they appear in the
 IDE like any other code fix.

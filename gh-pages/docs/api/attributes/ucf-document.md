@@ -72,6 +72,7 @@ public UCFDocumentAttribute(string name)
 - [UCF113](../../analyzers/ucf113.md) Unresolved allowed child alias
 - [UCF119](../../analyzers/ucf119.md) Default template not allowed
 - [UCF126](../../analyzers/ucf126.md) Invalid variations value
+- [UCF135](../../analyzers/ucf135.md) Unsupported declaration class
 
 ## Example
 

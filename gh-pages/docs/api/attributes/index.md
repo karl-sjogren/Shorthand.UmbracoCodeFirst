@@ -65,7 +65,10 @@ ISO culture code, not a display name, and it has no `Alias`: a Language is ident
 generated members (`Alias`, `ModelTypeAlias`, `PropertyAliases`, `IsoCode`), so they must be
 `partial`, and so must a Webhook class. The generator ignores a class that is not `partial`: nothing
 is generated or synchronized for it and no diagnostic is reported. It only fails to compile indirectly,
-for example when it declares `partial` properties or other code uses one of its generated members. A Media or Member Type with properties that is
-nested in a non-partial class, or is file-local, gets [UCF118](../../analyzers/ucf118.md). On
-Document and Element Types the properties are `partial` too: the generator implements them as published model properties and reports
+for example when it declares `partial` properties or other code uses one of its generated members.
+
+**Declarations must be public, top-level and non-generic.** A declaration class that is not `public`
+(including one with no access modifier), is `file`-local, is nested in another type or is generic gets
+[UCF135](../../analyzers/ucf135.md), and nothing is generated or synchronized for it. That is the shape
+Umbraco's own Models Builder generates. On Document and Element Types the properties are `partial` too: the generator implements them as published model properties and reports
 [UCF001](../../analyzers/ucf001.md) for a property type it cannot generate.

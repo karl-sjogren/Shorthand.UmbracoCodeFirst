@@ -59,6 +59,7 @@ public UCFElementTypeAttribute(string name)
 - [UCF101](../../analyzers/ucf101.md) Duplicate alias
 - [UCF110](../../analyzers/ucf110.md) Incompatible composition type
 - [UCF126](../../analyzers/ucf126.md) Invalid variations value
+- [UCF135](../../analyzers/ucf135.md) Unsupported declaration class
 
 ## Example
 
