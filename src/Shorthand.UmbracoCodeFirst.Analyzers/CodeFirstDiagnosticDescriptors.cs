@@ -192,4 +192,23 @@ internal static class CodeFirstDiagnosticDescriptors {
             isEnabledByDefault: true,
             helpLinkUri: CodeFirstDiagnosticConstants.HelpLinkUri("UCF140"),
             customTags: ["CompilationEnd"]);
+
+    public static readonly DiagnosticDescriptor InvalidBlockElementType = new(
+            CodeFirstDiagnosticIds.InvalidBlockElementType,
+        "Invalid block element type",
+        "'{0}' {1}; blocks, block settings and area permissions can only reference code-first Element Types declared in this project",
+        "CodeFirst",
+            DiagnosticSeverity.Error,
+            isEnabledByDefault: true,
+            helpLinkUri: CodeFirstDiagnosticConstants.HelpLinkUri("UCF141"));
+
+    public static readonly DiagnosticDescriptor UnknownBlockElementAlias = new(
+            CodeFirstDiagnosticIds.UnknownBlockElementAlias,
+        "Unknown block element alias",
+        "No UCFElementType in this project has the alias '{0}'; blocks, block settings and area permissions can only reference code-first Element Types declared in this project",
+        "CodeFirst",
+            DiagnosticSeverity.Error,
+            isEnabledByDefault: true,
+            helpLinkUri: CodeFirstDiagnosticConstants.HelpLinkUri("UCF142"),
+            customTags: ["CompilationEnd"]);
 }

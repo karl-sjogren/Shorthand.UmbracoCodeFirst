@@ -9,3 +9,5 @@ UCF132 | CodeFirst | Warning | Invalid color picker color
 UCF134 | CodeFirst | Info | Data Type name is used by a built-in Umbraco Data Type
 UCF139 | CodeFirst | Error | Invalid Data Type configuration JSON
 UCF140 | CodeFirst | Warning | Unknown Data Type alias
+UCF141 | CodeFirst | Error | Invalid block element type
+UCF142 | CodeFirst | Error | Unknown block element alias

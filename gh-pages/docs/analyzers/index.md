@@ -121,6 +121,8 @@ open the documentation for the rule.
 | [UCF138](ucf138.md) | Invalid property editor type | Error | Source generator | No |
 | [UCF139](ucf139.md) | Invalid Data Type configuration JSON | Error | Analyzer | No |
 | [UCF140](ucf140.md) | Unknown Data Type alias | Warning | Analyzer | No |
+| [UCF141](ucf141.md) | Invalid block element type | Error | Analyzer | No |
+| [UCF142](ucf142.md) | Unknown block element alias | Error | Analyzer | No |
 
 Code fixes for source generator diagnostics are provided by the analyzer package, so they appear in the
 IDE like any other code fix.
