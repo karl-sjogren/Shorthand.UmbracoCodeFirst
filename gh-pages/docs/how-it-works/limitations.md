@@ -72,6 +72,9 @@ document in the repository.
   that needs manual [recovery](synchronization.md#recovery).
 - **A failed definition can block others.** A Document Type that uses a Data Type which failed, a block
   Data Type whose Element Type failed, or a Webhook whose content type failed, fails too.
+- **Blocks reference code-first Element Types only.** Every Element Type a block Data Type references by
+  alias or model type must be one that Code First owns; an Element Type created in the backoffice cannot
+  be referenced that way. See [Block editors](../api/block-editors.md#codefirstblocktype).
 - **Debug builds embed source.** The source catalog for the backoffice viewer contains the original
   declaring files and is compiled into Debug assemblies. See
   [The source catalog](source-generator.md#the-source-catalog).

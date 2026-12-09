@@ -44,8 +44,9 @@ name: the name is split into words at spaces, punctuation and case changes, the 
 capitalized. `"Product Page"` becomes `productPage`, `"SEO Title"` becomes `seoTitle`. The explicit
 `Alias` always wins. See [Aliases and naming](../../how-it-works/aliases-and-naming.md).
 
-**Arguments must be constants.** The source generator reads attribute arguments from syntax at
-compile time, so they must be compile-time constants: string literals, `const` fields such as the
+**Arguments must be constants.** The source generator reads attribute arguments at compile time
+(from the compiler's view of the attribute, falling back to the syntax for constants it generates
+itself), so they must be compile-time constants: string literals, `const` fields such as the
 generated `TextDataType.Alias` or `UmbracoIcons.Home`, `typeof(...)` and arrays of those. An argument
 it cannot resolve is reported (for example [UCF113](../../analyzers/ucf113.md) for allowed children).
 

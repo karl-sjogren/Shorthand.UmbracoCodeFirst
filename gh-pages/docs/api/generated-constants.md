@@ -26,7 +26,10 @@ maintained by hand.
 
 ## Data Type Alias
 
-Every `UCFDataType` class gets a `public const string Alias` in a `<Type>.DataType.g.cs` file. Use it in
+Every `UCFDataType` class gets a `public const string Alias` in a `<Type>.DataType.g.cs` file, where
+`<Type>` is the fully qualified class name with every character that is not a letter or digit replaced
+by `_` (such as `global__MySite_Models_TextDataType.DataType.g.cs`; the listings below show short
+names). Use it in
 [`UCFProperty`](attributes/ucf-property.md):
 
 ```csharp title="TextDataType.DataType.g.cs"

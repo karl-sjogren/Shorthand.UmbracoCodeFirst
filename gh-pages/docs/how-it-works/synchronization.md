@@ -69,9 +69,10 @@ order:
    alias.
 5. **Webhooks**, by alias.
 
-Block editor Data Types that reference Element Types are the exception to "Data Types before content
-types", because a block list or grid refers to Element Types and an Element Type can have a property
-that uses the block Data Type. They are applied in two steps (a block Data Type without any Element
+Data Types that reference Element Types are the exception to "Data Types before content types": Block
+List, Block Grid and Single Block Data Types, Rich Text Data Types with blocks, and Element Pickers that
+filter by Element Type alias. They refer to Element Types, and an Element Type can have a property that
+uses such a Data Type. They are applied in two steps (a block Data Type without any Element
 Type references is applied directly in the Data Type step):
 
 1. In the Data Type step, a new block Data Type is created with an empty configuration, so Element
@@ -191,7 +192,8 @@ For a type Code First owns, these are applied on every run:
 - **Compositions:** declared compositions are added. A composition that is no longer declared is kept,
   because removing it deletes the content stored in its properties; the
   [cleanup action](ownership-and-cleanup.md#explicit-cleanup) removes it.
-- **Tabs and groups:** created when missing; name, sort order and type (tab or group) updated.
+- **Tabs and groups:** created when missing; name, sort order and type (tab or group) updated. Changing
+  the type fails the content type while the tab or group still holds manual properties or nested groups.
 - **Properties:** created when missing. For existing properties: name, description, sort order, mandatory and
   mandatory message, validation expression and message, label on top, `Variations` (when declared), the
   tab or group it is in, and its Data Type.

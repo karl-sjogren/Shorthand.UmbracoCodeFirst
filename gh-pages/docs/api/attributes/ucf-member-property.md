@@ -55,8 +55,9 @@ The same as [`UCFProperty`](ucf-property.md#constructors).
 
 ## Diagnostics
 
-- [UCF129](../../analyzers/ucf129.md) Member property outside member type: the attribute is used outside a
-  `UCFMember` class, or together with `UCFProperty` on the same property.
+- [UCF129](../../analyzers/ucf129.md) Member property outside member type: the attribute is used in a
+  Document, Element or Media Type, or together with `UCFProperty` on the same property. In a class
+  without any content type attribute, [UCF105](../../analyzers/ucf105.md) is reported instead.
 - All diagnostics listed for [`UCFProperty`](ucf-property.md#diagnostics).
 
 ## Example

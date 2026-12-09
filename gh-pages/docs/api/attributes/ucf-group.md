@@ -46,8 +46,10 @@ public UCFGroupAttribute(string name, int sortOrder)
 - **Derived attributes.** Read the same way as for [`UCFTab`](ucf-tab.md#behaviour): base constructor
   arguments plus constant `Alias`/`SortOrder` assignments in the constructor body, with named arguments at
   the use site taking precedence.
-- **Existing groups.** A matching group is reused and renamed; groups created before code first are
-  matched by alias with a lowercase first letter or by a case-insensitive name.
+- **Existing groups.** A group with a matching alias is reused and renamed. For groups created before
+  code first, an existing group in the same tab is also reused when its alias is the name with a
+  lowercase first letter, or when both its name and its alias equal the declared name, ignoring case.
+  Turning a group into a tab or back fails if it still holds manual properties or nested groups.
 - **Cleanup.** Groups are never deleted by synchronization. The backoffice cleanup action lists an
   undeclared group on a code-first type when it has no nested groups and holds only undeclared properties.
 

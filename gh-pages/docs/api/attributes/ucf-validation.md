@@ -46,8 +46,8 @@ public UCFValidationAttribute(string expression, string? message = null)
 - Umbraco evaluates the expression in the backoffice (JavaScript) and on save (.NET), so use syntax both
   engines understand.
 - For a derived attribute the generator reads the arguments passed to the base constructor.
-- The same expression written out on several properties is reported as [UCF103](../../analyzers/ucf103.md)
-  (information only), suggesting a shared derived attribute.
+- The same expression and message written out on several properties of one class is reported as
+  [UCF103](../../analyzers/ucf103.md) (information only), suggesting a shared derived attribute.
 
 ## Diagnostics
 

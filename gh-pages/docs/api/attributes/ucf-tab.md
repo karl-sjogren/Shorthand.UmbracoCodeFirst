@@ -51,8 +51,10 @@ public UCFTabAttribute(string name, int sortOrder)
   assignments in the constructor body. A named argument at the use site wins over both.
 - **Groups in tabs.** With `UCFGroup` on the same property the group is created inside the tab and its
   alias becomes `tabAlias/groupAlias`. A tab alias may not equal a group alias on the same type.
-- **Existing layouts.** A tab or group that already exists in Umbraco with a matching alias (or, for
-  layouts created before code first, a case-insensitive name match) is reused and renamed. Turning a group
+- **Existing layouts.** A tab or group that already exists in Umbraco with a matching alias is reused
+  and renamed. For layouts created before code first, an existing tab (or, for a group, a group in
+  the same tab) is also reused when its alias is the name with a lowercase first letter, or when
+  both its name and its alias equal the declared name, ignoring case. Turning a group
   into a tab or back fails if it still holds manual properties or nested groups.
 - **Cleanup.** Tabs are never deleted by synchronization. The backoffice cleanup action lists an
   undeclared tab on a code-first type when it has no nested groups and holds only undeclared properties.
