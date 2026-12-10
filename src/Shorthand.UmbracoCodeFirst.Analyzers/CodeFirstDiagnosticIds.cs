@@ -26,6 +26,7 @@ internal static class CodeFirstDiagnosticIds {
     public const string InvalidAliasSelector = "UCF145";
     public const string InvalidCollectionConfigurationValue = "UCF150";
     public const string InvalidBlockConfiguration = "UCF151";
+    public const string InvalidValidationExpression = "UCF152";
 
     // Reported by the source generator; listed here so code fixes can target them.
     public const string InvalidUntypedConfiguration = "UCF111";

@@ -238,4 +238,13 @@ internal static class CodeFirstDiagnosticDescriptors {
             DiagnosticSeverity.Error,
             isEnabledByDefault: true,
             helpLinkUri: CodeFirstDiagnosticConstants.HelpLinkUri("UCF151"));
+
+    public static readonly DiagnosticDescriptor InvalidValidationExpression = new(
+            CodeFirstDiagnosticIds.InvalidValidationExpression,
+        "Invalid validation expression",
+        "The validation expression '{0}' on '{1}' is not a valid regular expression ({2}); saving content with this property fails",
+        "CodeFirst",
+            DiagnosticSeverity.Error,
+            isEnabledByDefault: true,
+            helpLinkUri: CodeFirstDiagnosticConstants.HelpLinkUri("UCF152"));
 }

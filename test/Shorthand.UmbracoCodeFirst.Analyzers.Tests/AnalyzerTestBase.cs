@@ -122,6 +122,7 @@ public abstract class AnalyzerTestBase {
         new InvalidAliasSelectorAnalyzer(),
         new InvalidCollectionConfigurationValueAnalyzer(),
         new InvalidBlockConfigurationAnalyzer(),
+        new InvalidValidationExpressionAnalyzer(),
     ];
 
     protected static string Source(string source) {
