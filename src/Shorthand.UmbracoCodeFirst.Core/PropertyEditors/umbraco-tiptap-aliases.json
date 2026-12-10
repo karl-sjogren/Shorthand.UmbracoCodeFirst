@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "umbracoVersion": "19.0.0-rc5",
-  "sourceUrl": "https://github.com/umbraco/Umbraco-CMS/tree/release-19.0.0-rc5/src/Umbraco.Web.UI.Client/src/packages/tiptap/extensions",
+  "umbracoVersion": "19.0.0",
+  "sourceUrl": "https://github.com/umbraco/Umbraco-CMS/tree/release-19.0.0/src/Umbraco.Web.UI.Client/src/packages/tiptap/extensions",
   "groups": [
     {
       "name": "TiptapToolbar",

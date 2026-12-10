@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "umbracoVersion": "19.0.0-rc5",
-  "sourceUrl": "https://github.com/umbraco/Umbraco-CMS/blob/release-19.0.0-rc5/src/Umbraco.Web.UI.Client/src/packages/core/icon-registry/icon-dictionary.json",
+  "umbracoVersion": "19.0.0",
+  "sourceUrl": "https://github.com/umbraco/Umbraco-CMS/blob/release-19.0.0/src/Umbraco.Web.UI.Client/src/packages/core/icon-registry/icon-dictionary.json",
   "icons": [
     "icon-activity",
     "icon-add",

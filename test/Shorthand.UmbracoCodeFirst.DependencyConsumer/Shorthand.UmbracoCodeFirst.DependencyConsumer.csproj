@@ -7,7 +7,7 @@
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <!-- Explicitly selecting these packages is the purpose of this consumer. -->
     <NoWarn>$(NoWarn);NU1510</NoWarn>
-    <!-- Umbraco 19 RC + .NET SDK 11.0.100 static asset compression failure; see PackageConsumer.Tests. -->
+    <!-- Umbraco 19 + .NET SDK 11.0.100 static asset compression failure; see PackageConsumer.Tests. -->
     <CompressionEnabled>false</CompressionEnabled>
   </PropertyGroup>
 

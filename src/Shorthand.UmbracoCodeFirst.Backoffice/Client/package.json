@@ -12,7 +12,7 @@
   "devDependencies": {
     "@codecov/vite-plugin": "^2.0.1",
     "@types/node": "^26.6.6",
-    "@umbraco-cms/backoffice": "^19.0.0-rc5",
+    "@umbraco-cms/backoffice": "^19.0.0",
     "@vitest/coverage-v8": "^5.1.0",
     "cross-env": "^10.1.0",
     "typescript": "^7.0.2",
