@@ -771,6 +771,40 @@ describe("definition tabs", () => {
     expect(output).not.toContain("data-tab=templates");
   });
 
+  it("render_Report_ShowsColorCodedSynchronizationResultsOnly", () => {
+    // Arrange
+    const view = createView({
+      ...emptyStatus,
+      definitionCount: 49, dataTypeCount: 20, createdCount: 2, updatedCount: 1, unchangedCount: 46,
+      skippedCount: 0, failedCount: 0,
+      dataTypes: [item("textString", "DataType")],
+    });
+
+    // Act
+    const output = view.render();
+
+    // Assert
+    expect(output).toContain("summary-metric summary-metric-created data-metric=created");
+    expect(output).toContain("summary-metric summary-metric-updated data-metric=updated");
+    expect(output).toContain("summary-metric summary-metric-unchanged data-metric=unchanged");
+    expect(output).toContain("summary-metric summary-metric-skipped summary-metric-empty data-metric=skipped");
+    expect(output).toContain("summary-metric summary-metric-failed summary-metric-empty data-metric=failed");
+    expect(output).toContain("<strong>46</strong>");
+    expect(output).not.toContain("codeFirst_generatedDefinitions");
+    expect(output).not.toContain("<strong>49</strong>");
+  });
+
+  it("render_NoReport_OmitsSynchronizationResults", () => {
+    // Arrange
+    const view = createView({ ...emptyStatus, hasReport: false, dataTypes: [item("textString", "DataType")] });
+
+    // Act
+    const output = view.render();
+
+    // Assert
+    expect(output).not.toContain("data-metric=");
+  });
+
   it("render_NoFailures_ShowsOnlyFirstTabTable", () => {
     // Arrange
     const view = createView({

@@ -127,52 +127,7 @@ export default class ShorthandCodeFirstViewElement extends UmbLitElement {
             ></uui-button>
           </div>
         </div>
-        <div class="summary">
-          ${this.renderSummaryMetric(
-            this.status.definitionCount,
-            "codeFirst_generatedDefinitions",
-          )}
-          ${this.renderSummaryMetric(
-            this.status.dataTypeCount,
-            "codeFirst_dataTypes",
-          )}
-          ${this.renderSummaryMetric(
-            this.status.documentTypeCount,
-            "codeFirst_documentTypes",
-          )}
-          ${this.renderSummaryMetric(
-            this.status.elementTypeCount,
-            "codeFirst_elementTypes",
-          )}
-          ${this.renderSummaryMetric(
-            this.status.mediaTypeCount,
-            "codeFirst_mediaTypes",
-          )}
-          ${this.renderSummaryMetric(
-            this.status.memberTypeCount,
-            "codeFirst_memberTypes",
-          )}
-          ${this.renderSummaryMetric(
-            this.status.templateCount,
-            "codeFirst_templates",
-          )}
-          ${this.renderSummaryMetric(
-            this.status.languageCount ?? 0,
-            "codeFirst_languages",
-          )}
-          ${this.renderSummaryMetric(
-            this.status.webhookCount ?? 0,
-            "codeFirst_webhooks",
-          )}
-          ${this.renderSummaryMetric(this.status.createdCount, "codeFirst_created")}
-          ${this.renderSummaryMetric(this.status.updatedCount, "codeFirst_updated")}
-          ${this.renderSummaryMetric(this.status.skippedCount, "codeFirst_skipped")}
-          ${this.renderSummaryMetric(
-            this.status.failedCount,
-            "codeFirst_failed",
-            this.status.failedCount > 0,
-          )}
-        </div>
+        ${this.status.hasReport ? this.renderSynchronizationSummary(this.status) : ""}
       </uui-box>
       ${this.cleanup ? this.renderCleanup() : ""}
       ${this.renderDefinitionTabs()}
@@ -403,13 +358,26 @@ export default class ShorthandCodeFirstViewElement extends UmbLitElement {
     `;
   }
 
-  private renderSummaryMetric(
-    value: number,
-    labelKey: string,
-    isFailure = false,
-  ) {
+  private renderSynchronizationSummary(status: StatusResponse) {
     return html`
-      <div class=${isFailure ? "summary-metric summary-metric-failure" : "summary-metric"}>
+      <div class="summary" aria-label=${this.localize.term("codeFirst_synchronizationResults")}>
+        ${this.renderSummaryMetric(status.createdCount, "codeFirst_created", "created")}
+        ${this.renderSummaryMetric(status.updatedCount, "codeFirst_updated", "updated")}
+        ${this.renderSummaryMetric(status.unchangedCount, "codeFirst_unchanged", "unchanged")}
+        ${this.renderSummaryMetric(status.skippedCount, "codeFirst_skipped", "skipped")}
+        ${this.renderSummaryMetric(status.failedCount, "codeFirst_failed", "failed")}
+      </div>
+    `;
+  }
+
+  private renderSummaryMetric(value: number, labelKey: string, kind: string) {
+    const classes = ["summary-metric", `summary-metric-${kind}`];
+    if (value === 0) {
+      classes.push("summary-metric-empty");
+    }
+
+    return html`
+      <div class=${classes.join(" ")} data-metric=${kind}>
         <strong>${value}</strong>
         <span>${this.localize.term(labelKey)}</span>
       </div>
@@ -984,6 +952,8 @@ export default class ShorthandCodeFirstViewElement extends UmbLitElement {
       padding: var(--uui-size-layout-1);
       --code-first-danger-text: color-mix(in srgb, var(--uui-color-danger) 55%, var(--uui-color-text));
       --code-first-positive-text: color-mix(in srgb, var(--uui-color-positive) 55%, var(--uui-color-text));
+      --code-first-warning-text: color-mix(in srgb, var(--uui-color-warning) 55%, var(--uui-color-text));
+      --code-first-default-text: color-mix(in srgb, var(--uui-color-default) 55%, var(--uui-color-text));
     }
 
     uui-box {
@@ -1114,7 +1084,6 @@ export default class ShorthandCodeFirstViewElement extends UmbLitElement {
     }
 
     .sync-status-error,
-    .summary-metric-failure,
     .status-error,
     .header-copy p.status-error {
       color: var(--code-first-danger-text);
@@ -1133,21 +1102,47 @@ export default class ShorthandCodeFirstViewElement extends UmbLitElement {
 
     .summary {
       display: grid;
-      grid-template-columns: repeat(6, minmax(5rem, 1fr));
-      gap: 0;
+      grid-template-columns: repeat(5, minmax(5rem, 1fr));
+      gap: var(--uui-size-3);
       margin-top: var(--uui-size-layout-1);
-      padding-top: var(--uui-size-1);
     }
 
     .summary-metric {
+      --code-first-metric-color: var(--uui-color-text-alt);
       display: flex;
       flex-direction: column;
       justify-content: center;
-      padding: var(--uui-size-3);
+      padding: var(--uui-size-3) var(--uui-size-4);
+      border: 1px solid var(--uui-color-border);
+      border-left: 4px solid var(--code-first-metric-color);
+      border-radius: var(--uui-border-radius);
+      color: var(--code-first-metric-color);
     }
 
-    .summary-metric + .summary-metric {
-      border-left: 1px solid var(--uui-color-border);
+    .summary-metric-created {
+      --code-first-metric-color: var(--code-first-positive-text);
+    }
+
+    .summary-metric-updated {
+      --code-first-metric-color: var(--code-first-default-text);
+    }
+
+    .summary-metric-unchanged {
+      --code-first-metric-color: var(--uui-color-border-emphasis);
+      color: var(--uui-color-text-alt);
+    }
+
+    .summary-metric-skipped {
+      --code-first-metric-color: var(--code-first-warning-text);
+    }
+
+    .summary-metric-failed {
+      --code-first-metric-color: var(--code-first-danger-text);
+    }
+
+    .summary-metric-empty {
+      --code-first-metric-color: var(--uui-color-border-emphasis);
+      color: var(--uui-color-text-alt);
     }
 
     .summary-metric strong {
@@ -1157,12 +1152,12 @@ export default class ShorthandCodeFirstViewElement extends UmbLitElement {
 
     .summary-metric span {
       margin-top: var(--uui-size-1);
-      color: var(--uui-color-text-alt);
       font-size: 0.75rem;
     }
 
-    .summary-metric-failure span {
-      color: inherit;
+    .summary-metric-empty strong,
+    .summary-metric-unchanged strong {
+      color: var(--uui-color-text);
     }
 
     @media (max-width: 900px) {
@@ -1171,13 +1166,7 @@ export default class ShorthandCodeFirstViewElement extends UmbLitElement {
       }
 
       .summary-metric {
-        padding: var(--uui-size-2);
-      }
-    }
-
-    @media (max-width: 600px) {
-      .summary {
-        grid-template-columns: repeat(3, minmax(4rem, 1fr));
+        padding: var(--uui-size-2) var(--uui-size-3);
       }
     }
 
