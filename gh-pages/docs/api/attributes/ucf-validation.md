@@ -46,7 +46,8 @@ public UCFValidationAttribute(string expression, string? message = null)
 - Synchronization writes the expression and message to the property's validation settings on every run,
   so a property without `UCFValidation` has its validation cleared.
 - Umbraco evaluates the expression in the backoffice (JavaScript) and on save (.NET), so use syntax both
-  engines understand.
+  engines understand. An expression .NET cannot parse makes saving content fail with an exception, so it is
+  reported as [UCF152](../../analyzers/ucf152.md).
 - For a derived attribute the generator follows the constructor chain down to `UCFValidationAttribute`, as
   for [`UCFTab`](ucf-tab.md#behaviour). A derived attribute may pass on its own parameters, such as
   `SlugAttribute(string message) : UCFValidationAttribute("^[a-z-]+$", message)`. It must be declared in
@@ -60,6 +61,7 @@ public UCFValidationAttribute(string expression, string? message = null)
 - [UCF103](../../analyzers/ucf103.md) Repeated validation
 - [UCF136](../../analyzers/ucf136.md) Unsupported derived attribute
 - [UCF137](../../analyzers/ucf137.md) Repeated tab, group or validation attribute
+- [UCF152](../../analyzers/ucf152.md) Invalid validation expression
 
 ## Example
 

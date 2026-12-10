@@ -267,6 +267,10 @@ set of definitions. All are errors.
 | [UCF138](../analyzers/ucf138.md) | A Document or Element Type declares a constructor that conflicts with the generated published model constructor. |
 | [UCF139](../analyzers/ucf139.md) | A typed Data Type configuration class is abstract, an open generic type or has no public parameterless constructor. |
 | [UCF140](../analyzers/ucf140.md) | A Data Type editor type has no `Alias` or `UiAlias` constant. |
+| [UCF146](../analyzers/ucf146.md) | An allowed child alias matches no code-first Document or Media Type of the right kind (warning). |
+| [UCF147](../analyzers/ucf147.md) | An allowed or default template alias matches no code-first Template (warning). |
+| [UCF148](../analyzers/ucf148.md) | A Template's `Layout` resolves to a view that is not a code-first Template (warning). |
+| [UCF149](../analyzers/ucf149.md) | Template layouts form a cycle. |
 
 A generator error can come with follow-up compiler errors, for example a partial property without an
 implementation when its model could not be generated. Fix the `UCF` error first.

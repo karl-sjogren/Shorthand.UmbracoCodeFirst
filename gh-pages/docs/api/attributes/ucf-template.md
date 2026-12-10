@@ -59,7 +59,9 @@ public UCFTemplateAttribute(string name)
   The result, relative to the views directory, gives the alias the same way as for a view:
   `"~/Views/Shared/SectionLayout.cshtml"` and, from a root view, `"Shared/SectionLayout.cshtml"` both
   give `Shared_SectionLayout`, and `"../Layout.cshtml"` from `Views/Shared` gives `Layout`. A path
-  outside the views directory gives no master Template. Umbraco cannot read paths, so Code First
+  outside the views directory gives no master Template. A master Template that is not a code-first
+  Template is [UCF148](../../analyzers/ucf148.md), and layouts that lead back to the Template are
+  [UCF149](../../analyzers/ucf149.md). Umbraco cannot read paths, so Code First
   resolves them for it when the Template is saved; after an edit of the content in the backoffice, a
   relative path is resolved from the views directory instead of the view's folder.
 - **Turning it off.** Set the MSBuild property `UmbracoCodeFirstGenerateTemplates` to `false` in projects
@@ -71,6 +73,9 @@ public UCFTemplateAttribute(string name)
 - [UCF121](../../analyzers/ucf121.md) Duplicate template alias
 - [UCF122](../../analyzers/ucf122.md) Duplicate template constant
 - [UCF124](../../analyzers/ucf124.md) Multiple code-first registries
+- [UCF147](../../analyzers/ucf147.md) Unknown template alias
+- [UCF148](../../analyzers/ucf148.md) Template layout is not a code-first template
+- [UCF149](../../analyzers/ucf149.md) Template layout cycle
 
 ## Example
 

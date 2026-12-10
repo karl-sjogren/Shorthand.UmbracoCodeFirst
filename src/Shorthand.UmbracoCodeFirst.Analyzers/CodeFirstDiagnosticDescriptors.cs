@@ -196,7 +196,7 @@ internal static class CodeFirstDiagnosticDescriptors {
     public static readonly DiagnosticDescriptor InvalidBlockElementType = new(
             CodeFirstDiagnosticIds.InvalidBlockElementType,
         "Invalid block element type",
-        "'{0}' {1}; blocks, block settings and area permissions can only reference code-first Element Types declared in this project",
+        "'{0}' {1}; blocks, block settings, area permissions and element picker filters can only reference code-first Element Types declared in this project",
         "CodeFirst",
             DiagnosticSeverity.Error,
             isEnabledByDefault: true,
@@ -205,7 +205,7 @@ internal static class CodeFirstDiagnosticDescriptors {
     public static readonly DiagnosticDescriptor UnknownBlockElementAlias = new(
             CodeFirstDiagnosticIds.UnknownBlockElementAlias,
         "Unknown block element alias",
-        "No UCFElementType in this project has the alias '{0}'; blocks, block settings and area permissions can only reference code-first Element Types declared in this project",
+        "No UCFElementType in this project has the alias '{0}'; blocks, block settings, area permissions and element picker filters can only reference code-first Element Types declared in this project",
         "CodeFirst",
             DiagnosticSeverity.Error,
             isEnabledByDefault: true,
@@ -220,4 +220,31 @@ internal static class CodeFirstDiagnosticDescriptors {
             DiagnosticSeverity.Error,
             isEnabledByDefault: true,
             helpLinkUri: CodeFirstDiagnosticConstants.HelpLinkUri("UCF145"));
+
+    public static readonly DiagnosticDescriptor InvalidCollectionConfigurationValue = new(
+            CodeFirstDiagnosticIds.InvalidCollectionConfigurationValue,
+        "Invalid collection configuration value",
+        "Collection configuration '{0}' {1}; the collection fails when the application starts",
+        "CodeFirst",
+            DiagnosticSeverity.Error,
+            isEnabledByDefault: true,
+            helpLinkUri: CodeFirstDiagnosticConstants.HelpLinkUri("UCF150"));
+
+    public static readonly DiagnosticDescriptor InvalidBlockConfiguration = new(
+            CodeFirstDiagnosticIds.InvalidBlockConfiguration,
+        "Invalid block editor configuration",
+        "Block editor configuration '{0}' {1}; the Data Type fails when the application starts",
+        "CodeFirst",
+            DiagnosticSeverity.Error,
+            isEnabledByDefault: true,
+            helpLinkUri: CodeFirstDiagnosticConstants.HelpLinkUri("UCF151"));
+
+    public static readonly DiagnosticDescriptor InvalidValidationExpression = new(
+            CodeFirstDiagnosticIds.InvalidValidationExpression,
+        "Invalid validation expression",
+        "The validation expression '{0}' on '{1}' is not a valid regular expression ({2}); saving content with this property fails",
+        "CodeFirst",
+            DiagnosticSeverity.Error,
+            isEnabledByDefault: true,
+            helpLinkUri: CodeFirstDiagnosticConstants.HelpLinkUri("UCF152"));
 }

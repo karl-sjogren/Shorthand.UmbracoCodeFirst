@@ -69,6 +69,8 @@ other alias is a property alias. `IsSystem` tells them apart.
   `ListViewAlias` when set, at least one column (even when ordering by `name`), columns with non-blank,
   unique aliases (compared case-insensitively) and non-empty headers, and a non-blank `OrderBy` that is
   `name` or a column alias (compared case-sensitively). When `Error` is set, the type fails to synchronize with that message.
+  [UCF150](../../analyzers/ucf150.md) reports these problems at compile time for values set in the
+  configuration constructor.
 - **Synchronization.** Code first creates and owns a collection Data Type (`Umbraco.ListView` with
   `Umb.PropertyEditorUi.Collection`) named `Code First <Kind> <alias> collection`, with the alias
   `collection:<Kind>:<alias>` (see `CodeFirstCollectionSettings.GetDataTypeAlias`), and assigns it to the
@@ -81,6 +83,7 @@ other alias is a property alias. `IsSystem` tells them apart.
 
 - [UCF114](../../analyzers/ucf114.md) Invalid collection configuration
 - [UCF115](../../analyzers/ucf115.md) Invalid collection configuration type
+- [UCF150](../../analyzers/ucf150.md) Invalid collection configuration value
 
 ## Example
 

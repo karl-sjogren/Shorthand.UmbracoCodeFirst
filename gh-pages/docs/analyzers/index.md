@@ -126,6 +126,13 @@ open the documentation for the rule.
 | [UCF143](ucf143.md) | Invalid block element type | Error | Analyzer | No |
 | [UCF144](ucf144.md) | Unknown block element alias | Error | Analyzer | No |
 | [UCF145](ucf145.md) | Invalid property alias selector | Error | Analyzer | No |
+| [UCF146](ucf146.md) | Unknown allowed child alias | Warning | Source generator | No |
+| [UCF147](ucf147.md) | Unknown template alias | Warning | Source generator | No |
+| [UCF148](ucf148.md) | Template layout is not a code-first template | Warning | Source generator | No |
+| [UCF149](ucf149.md) | Template layout cycle | Error | Source generator | No |
+| [UCF150](ucf150.md) | Invalid collection configuration value | Error | Analyzer | No |
+| [UCF151](ucf151.md) | Invalid block editor configuration | Error | Analyzer | No |
+| [UCF152](ucf152.md) | Invalid validation expression | Error | Analyzer | No |
 
 Code fixes for source generator diagnostics are provided by the analyzer package, so they appear in the
 IDE like any other code fix.

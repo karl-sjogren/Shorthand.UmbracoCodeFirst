@@ -120,6 +120,9 @@ public abstract class AnalyzerTestBase {
         new UnknownDataTypeAliasAnalyzer(),
         new InvalidBlockElementReferenceAnalyzer(),
         new InvalidAliasSelectorAnalyzer(),
+        new InvalidCollectionConfigurationValueAnalyzer(),
+        new InvalidBlockConfigurationAnalyzer(),
+        new InvalidValidationExpressionAnalyzer(),
     ];
 
     protected static string Source(string source) {

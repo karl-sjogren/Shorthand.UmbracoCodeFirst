@@ -12,3 +12,6 @@ UCF142 | CodeFirst | Warning | Unknown Data Type alias
 UCF143 | CodeFirst | Error | Invalid block element type
 UCF144 | CodeFirst | Error | Unknown block element alias
 UCF145 | CodeFirst | Error | Invalid property alias selector
+UCF150 | CodeFirst | Error | Invalid collection configuration value
+UCF151 | CodeFirst | Error | Invalid block editor configuration
+UCF152 | CodeFirst | Error | Invalid validation expression

@@ -47,7 +47,8 @@ public UCFMediaAttribute(string name)
   (compositions first).
 - **Properties.** Properties are ordinary (non-partial) properties, because no model implements them.
 - **Allowed children.** Resolved against Media Types and synchronized on every run. An unknown alias
-  fails the Media Type. Media Types have no generated `ModelTypeAlias`, so list them as string aliases
+  fails the Media Type; a constant that matches no code-first Media Type is
+  [UCF146](../../analyzers/ucf146.md). Media Types have no generated `ModelTypeAlias`, so list them as string aliases
   (or constants); an expression that is neither is reported as [UCF113](../../analyzers/ucf113.md).
 - **Collections.** A Media Type can carry [`UCFCollection`](ucf-collection.md), for example for folders.
 - **Compositions.** A Media Type can only compose Media Types ([UCF110](../../analyzers/ucf110.md)).
@@ -61,6 +62,7 @@ public UCFMediaAttribute(string name)
 - [UCF116](../../analyzers/ucf116.md) Property alias constants conflict
 - [UCF126](../../analyzers/ucf126.md) Invalid variations value
 - [UCF135](../../analyzers/ucf135.md) Unsupported declaration class
+- [UCF146](../../analyzers/ucf146.md) Unknown allowed child alias
 
 ## Example
 

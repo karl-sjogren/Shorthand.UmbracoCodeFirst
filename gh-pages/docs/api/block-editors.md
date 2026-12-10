@@ -39,6 +39,8 @@ setting and its raw JSON counterpart (for example `BlockTypes` and `Blocks`) fai
 includes the keyed `MinItems` and `MaxItems` of the Block List and Block Grid: they are written to
 `validationLimit`, so combining either of them with the typed `ValidationRange` fails with "Data type
 '...' specifies both typed and raw 'validationLimit' configuration". Use one or the other.
+[UCF151](../analyzers/ucf151.md) reports these combinations at compile time, together with duplicate group
+and area aliases and `GroupAlias` values that match no declared group.
 
 ### CodeFirstBlockType
 
@@ -131,14 +133,16 @@ version the package targets. Modify the defaults in the constructor, or replace 
 :::note
 The base class always sets `ToolbarRows`, so a raw `Toolbar` JSON value conflicts with it and fails the
 Data Type ("specifies both typed and raw 'toolbar' configuration"). To use raw `Toolbar` JSON, set
-`ToolbarRows = null` in the constructor first.
+`ToolbarRows = null` in the constructor first; [UCF151](../analyzers/ucf151.md) reports a `Toolbar` set
+without it.
 :::
 
 ## Element picker
 
 `UmbracoEditors.ElementPicker.Configuration` has `MinNumber`, `MaxNumber` and `Filter`. `Filter` takes Element
 Type aliases, such as `Hero.ModelTypeAlias`, or Element Type keys. At synchronization time each alias is
-resolved to the key of an owned Element Type (keys are used as they are) and the result is written as
+resolved to the key of an owned Element Type (keys are used as they are; a constant alias that matches no
+code-first Element Type is [UCF144](../analyzers/ucf144.md)) and the result is written as
 `allowedContentTypes`, and
 `MinNumber`/`MaxNumber` as `validationLimit`. Setting both a filter and a raw `allowedContentTypes`, or both
 limits and a raw `validationLimit`, fails the Data Type.

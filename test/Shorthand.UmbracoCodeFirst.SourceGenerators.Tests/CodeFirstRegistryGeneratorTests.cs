@@ -1597,7 +1597,8 @@ public class CodeFirstRegistryGeneratorTests {
         var registry = result.GeneratedSources.Single(source => source.HintName == "CodeFirstRegistry.g.cs").SourceText.ToString();
 
         // Assert
-        result.Diagnostics.ShouldBeEmpty();
+        // "literal" and "constantChild" are not declared here, so they get UCF146.
+        result.Diagnostics.Where(static diagnostic => diagnostic.Id != "UCF146").ShouldBeEmpty();
         registry.ShouldContain(expected);
     }
 
@@ -1621,7 +1622,7 @@ public class CodeFirstRegistryGeneratorTests {
                 public partial class Article;
                 [Shorthand.UmbracoCodeFirst.Attributes.UCFDocument(
                     "Landing",
-                    AllowedChildAliases = new string[] { "valid", {{expression}} })]
+                    AllowedChildAliases = new string[] { "article", {{expression}} })]
                 public partial class Landing;
             }
             """;

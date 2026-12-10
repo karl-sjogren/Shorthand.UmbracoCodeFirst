@@ -99,6 +99,7 @@ public UCFDataTypeAttribute(string name, string editorAlias, string editorUiAlia
 - [UCF139](../../analyzers/ucf139.md) Data Type configuration type cannot be created
 - [UCF140](../../analyzers/ucf140.md) Invalid property editor type
 - [UCF141](../../analyzers/ucf141.md) Invalid Data Type configuration JSON
+- [UCF151](../../analyzers/ucf151.md) Invalid block editor configuration
 
 ## Examples
 
