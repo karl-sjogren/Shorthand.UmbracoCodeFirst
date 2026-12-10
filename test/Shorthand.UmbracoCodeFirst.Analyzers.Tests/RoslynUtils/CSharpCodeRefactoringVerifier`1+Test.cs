@@ -10,7 +10,8 @@ public static partial class CSharpCodeRefactoringVerifier<TCodeRefactoring>
     where TCodeRefactoring : CodeRefactoringProvider, new() {
     public class Test : CSharpCodeRefactoringTest<TCodeRefactoring, DefaultVerifier> {
         public Test() {
-            ReferenceAssemblies = ReferenceAssemblies.Net.Net80;
+            ReferenceAssemblies = new ReferenceAssemblies("net");
+            SolutionTransforms.Add(static (solution, _) => CSharpVerifierHelper.AddRuntimeReferences(solution));
             CompilerDiagnostics = CompilerDiagnostics.None;
             SolutionTransforms.Add((solution, projectId) => {
                 var compilationOptions = solution.GetProject(projectId)!.CompilationOptions!;

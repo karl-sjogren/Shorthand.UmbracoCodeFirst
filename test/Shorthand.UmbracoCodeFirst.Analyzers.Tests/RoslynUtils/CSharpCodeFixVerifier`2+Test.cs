@@ -12,7 +12,8 @@ public static partial class CSharpCodeFixVerifier<TAnalyzer, TCodeFix>
     where TCodeFix : CodeFixProvider, new() {
     public class Test : CSharpCodeFixTest<TAnalyzer, TCodeFix, DefaultVerifier> {
         public Test() {
-            ReferenceAssemblies = ReferenceAssemblies.Net.Net80;
+            ReferenceAssemblies = new ReferenceAssemblies("net");
+            SolutionTransforms.Add(static (solution, _) => CSharpVerifierHelper.AddRuntimeReferences(solution));
             CodeFixTestBehaviors = CodeFixTestBehaviors.SkipLocalDiagnosticCheck;
             CompilerDiagnostics = CompilerDiagnostics.None;
             SolutionTransforms.Add((solution, projectId) => {

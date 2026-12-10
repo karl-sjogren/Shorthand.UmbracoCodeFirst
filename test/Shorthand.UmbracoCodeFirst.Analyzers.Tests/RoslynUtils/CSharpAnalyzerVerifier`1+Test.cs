@@ -10,7 +10,8 @@ public static partial class CSharpAnalyzerVerifier<TAnalyzer>
     where TAnalyzer : DiagnosticAnalyzer, new() {
     public class Test : CSharpAnalyzerTest<TAnalyzer, DefaultVerifier> {
         public Test() {
-            ReferenceAssemblies = ReferenceAssemblies.Net.Net80;
+            ReferenceAssemblies = new ReferenceAssemblies("net");
+            SolutionTransforms.Add(static (solution, _) => CSharpVerifierHelper.AddRuntimeReferences(solution));
             CompilerDiagnostics = CompilerDiagnostics.None;
             SolutionTransforms.Add((solution, projectId) => {
                 var compilationOptions = solution.GetProject(projectId)!.CompilationOptions!;

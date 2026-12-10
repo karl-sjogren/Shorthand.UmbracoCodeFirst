@@ -16,6 +16,39 @@ internal static class CSharpVerifierHelper {
     /// </summary>
     internal static ImmutableDictionary<string, ReportDiagnostic> NullableWarnings { get; } = GetNullableWarningsFromCompiler();
 
+    /// <summary>
+    /// The running runtime's framework assemblies, used as the test compilation's references. The tests declare
+    /// their own attribute stubs, so only the shared framework is referenced, not the test's other dependencies.
+    /// </summary>
+    /// <remarks>
+    /// <c>ReferenceAssemblies.Net.Net80</c> downloads its reference pack into <c>%TEMP%\test-packages</c>, a path
+    /// the testing library does not let us change. Temp cleanup (such as Storage Sense) deletes the extracted files
+    /// there by age but leaves the <c>.nupkg</c> behind, and the next run fails with "The package is missing the
+    /// required nuspec file" until the library has re-extracted it.
+    /// </remarks>
+    internal static ImmutableArray<MetadataReference> RuntimeReferences { get; } = GetRuntimeReferences();
+
+    /// <summary>
+    /// Adds <see cref="RuntimeReferences"/> to every project in the test solution, including additional projects
+    /// that <c>TestState.AdditionalReferences</c> would not reach.
+    /// </summary>
+    internal static Solution AddRuntimeReferences(Solution solution) {
+        foreach(var projectId in solution.ProjectIds) {
+            solution = solution.AddMetadataReferences(projectId, RuntimeReferences);
+        }
+
+        return solution;
+    }
+
+    private static ImmutableArray<MetadataReference> GetRuntimeReferences() {
+        var frameworkDirectory = Path.GetDirectoryName(typeof(object).Assembly.Location)!;
+        return ((string)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES")!)
+            .Split(Path.PathSeparator)
+            .Where(path => string.Equals(Path.GetDirectoryName(path), frameworkDirectory, StringComparison.OrdinalIgnoreCase))
+            .Select(static path => (MetadataReference)MetadataReference.CreateFromFile(path))
+            .ToImmutableArray();
+    }
+
     private static ImmutableDictionary<string, ReportDiagnostic> GetNullableWarningsFromCompiler() {
         string[] args = { "/warnaserror:nullable" };
         var commandLineArguments = CSharpCommandLineParser.Default.Parse(args, baseDirectory: Environment.CurrentDirectory, sdkDirectory: Environment.CurrentDirectory);
