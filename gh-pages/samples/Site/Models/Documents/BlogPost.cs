@@ -45,6 +45,13 @@ public partial class BlogPost {
     public partial BlockListModel? Body { get; }
     // </snippet:blog-post-content>
 
+    // <snippet:blog-post-tagline>
+    [UCFProperty("Tagline", TaglineDataType.Alias, SortOrder = 4, Variations = "Culture")]
+    [UCFDescription("Shown under the title. Stuck? Ask for a suggestion.")]
+    [ContentTab]
+    public partial string? Tagline { get; }
+    // </snippet:blog-post-tagline>
+
     // <snippet:blog-post-settings>
     [UCFProperty("Publish date", DateDataType.Alias, Mandatory = true)]
     [SettingsTab]

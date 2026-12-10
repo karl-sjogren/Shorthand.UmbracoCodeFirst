@@ -45,3 +45,24 @@ public static class NotesConfiguration {
 [UCFFolderPath("Text/Titles")]
 public partial class PageTitleDataType;
 // </snippet:explicit-alias>
+
+// <snippet:custom-schema-editor>
+public static class ProductCodeEditor {
+    // The alias of a DataEditor registered on the server, so not in the built-in editor catalog.
+    public const string Alias = "My.ProductCode";
+    public const string UiAlias = "My.PropertyEditorUi.ProductCode";
+}
+
+#pragma warning disable UCF108 // A custom schema; checked against the DataEditor's alias
+[UCFDataType("Product Code", typeof(ProductCodeEditor))]
+public partial class ProductCodeDataType;
+#pragma warning restore UCF108
+// </snippet:custom-schema-editor>
+
+// <snippet:custom-editor-strings>
+[UCFDataType(
+    "Icon Picker",
+    "Umbraco.Plain.String",
+    "My.PropertyEditorUi.IconPicker")]
+public partial class IconPickerDataType;
+// </snippet:custom-editor-strings>

@@ -31,7 +31,7 @@ public UCFDataTypeAttribute(string name, string editorAlias, string editorUiAlia
 | Parameter | Description |
 | --------- | ----------- |
 | `name` | The Data Type name shown in the backoffice. |
-| `editor` | An editor class from [`UmbracoEditors`](../property-editors.md), such as `typeof(UmbracoEditors.TextBox)`. Its public `Alias` and `UiAlias` constants are read. A type without them is [UCF140](../../analyzers/ucf140.md). |
+| `editor` | An editor class from [`UmbracoEditors`](../property-editors.md), such as `typeof(UmbracoEditors.TextBox)`. Its public `Alias` and `UiAlias` constants are read, so your own class for a [custom editor](../../getting-started/custom-property-editors.md) works too. A type without them is [UCF140](../../analyzers/ucf140.md). |
 | `configurationType` | A configuration class; sets `ConfigurationType`. |
 | `editorAlias`, `editorUiAlias` | The editor alias and UI alias as strings, for editors that are not in the catalog (for example a package's editor). An alias outside the catalog is reported as [UCF108](../../analyzers/ucf108.md), an error: add the editor to a [catalog override](../property-editors.md#overriding-the-catalog-for-the-analyzers) or suppress the diagnostic. |
 

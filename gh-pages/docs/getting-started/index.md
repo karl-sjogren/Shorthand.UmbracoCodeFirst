@@ -45,19 +45,20 @@ Document Types and everything else are created or updated, but nothing is delete
 
 1. [Installation](installation.md): create the project, add the package and configure it.
 2. [Data Types](data-types.md): editors and their configuration.
-3. [Document Types](document-types.md): pages and their properties.
-4. [Tabs, groups and validation](layout-and-validation.md): arrange properties and check input.
-5. [Element Types and blocks](element-types-and-blocks.md): Block List, Block Grid, single blocks,
+3. [Custom property editors](custom-property-editors.md): Data Types for an editor you wrote.
+4. [Document Types](document-types.md): pages and their properties.
+5. [Tabs, groups and validation](layout-and-validation.md): arrange properties and check input.
+6. [Element Types and blocks](element-types-and-blocks.md): Block List, Block Grid, single blocks,
    rich text, media and element pickers.
-6. [Compositions](compositions.md): share properties between types.
-7. [Templates](templates.md): Razor views, master templates and nested views.
-8. [Using the published models](published-models.md): render content in views and controllers.
-9. [Media Types and Member Types](media-and-member-types.md).
-10. [Collections and history cleanup](collections-and-history-cleanup.md).
-11. [Languages and variations](languages-and-variations.md): culture-variant content.
-12. [Webhooks](webhooks.md): per-environment URLs and headers.
-13. [The backoffice page and cleanup](backoffice-and-cleanup.md).
-14. [Going to production](production.md).
+7. [Compositions](compositions.md): share properties between types.
+8. [Templates](templates.md): Razor views, master templates and nested views.
+9. [Using the published models](published-models.md): render content in views and controllers.
+10. [Media Types and Member Types](media-and-member-types.md).
+11. [Collections and history cleanup](collections-and-history-cleanup.md).
+12. [Languages and variations](languages-and-variations.md): culture-variant content.
+13. [Webhooks](webhooks.md): per-environment URLs and headers.
+14. [The backoffice page and cleanup](backoffice-and-cleanup.md).
+15. [Going to production](production.md).
 
 The complete example site is in the repository under `gh-pages/samples/Site`. Every declaration and
 view of the example site shown in this guide is taken from it, and it is compiled with the source

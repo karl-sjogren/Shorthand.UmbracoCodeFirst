@@ -84,6 +84,12 @@ Editors without a value converter (`Collection` and `UserPicker`) return the raw
 - `Dropdown` always returns a list in Umbraco 19, whatever its `Multiple` setting. Use `DropdownSingle` for a
   single `string`.
 
+The editor type does not have to come from `UmbracoEditors`: any class with public `Alias` and `UiAlias`
+constants works. A custom UI that reuses one of Umbraco's schemas, such as `Umbraco.Plain.String`, is
+checked against the catalog like a built-in editor, because the analyzers look at the schema alias only.
+[Custom property editors](../getting-started/custom-property-editors.md) walks through one, with a typed
+configuration class derived from `CodeFirstEditorConfigurationDefinition`.
+
 For editors that are not in the catalog, such as editors from packages, use the string constructor
 `UCFDataType(name, editorAlias, editorUiAlias)` with `ConfigurationJson`. The analyzers report such an
 alias as [UCF108](../analyzers/ucf108.md), an error; add the editor to a

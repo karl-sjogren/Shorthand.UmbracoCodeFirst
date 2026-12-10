@@ -95,6 +95,9 @@ editors, since the catalog does not know what they return. See
 [Property editors and configuration](../api/property-editors.md) for the catalog and every
 configuration class.
 
+An editor you write yourself is often only a new UI on one of Umbraco's schemas, which the catalog does
+know. The [next step](custom-property-editors.md) declares a Data Type for one.
+
 ## Run the site
 
 Build and start the site. Synchronization creates the Data Types, and **Settings > Data Types** now
@@ -139,4 +142,4 @@ is **Updated**. Data Types you create in the backoffice are never touched.
 The [`UCFDataType`](../api/attributes/ucf-data-type.md) and
 [`UCFFolderPath`](../api/attributes/ucf-folder-path.md) reference pages list every option.
 
-Next: [Document Types](document-types.md).
+Next: [Custom property editors](custom-property-editors.md).

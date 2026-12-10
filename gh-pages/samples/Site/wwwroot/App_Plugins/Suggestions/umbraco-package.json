@@ -1,0 +1,36 @@
+{
+  "$schema": "../../../umbraco-package-schema.json",
+  "name": "My.Suggestions",
+  "version": "1.0.0",
+  "extensions": [
+    {
+      "type": "propertyEditorUi",
+      "alias": "My.PropertyEditorUi.Suggestions",
+      "name": "My Suggestions Property Editor UI",
+      "element": "/App_Plugins/Suggestions/suggestions.js",
+      "elementName": "my-suggestions-property-editor-ui",
+      "meta": {
+        "label": "Suggestions",
+        "icon": "icon-list",
+        "group": "common",
+        "propertyEditorSchemaAlias": "Umbraco.Plain.String",
+        "settings": {
+          "properties": [
+            {
+              "alias": "placeholder",
+              "label": "Placeholder",
+              "description": "Text shown in the empty input.",
+              "propertyEditorUiAlias": "Umb.PropertyEditorUi.TextBox"
+            },
+            {
+              "alias": "maxChars",
+              "label": "Maximum characters",
+              "description": "The longest value the input accepts.",
+              "propertyEditorUiAlias": "Umb.PropertyEditorUi.Integer"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
