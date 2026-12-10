@@ -27,5 +27,5 @@ public partial class Page {
 #endif
 
     [UCFProperty("Built-in image", DataTypeKey = "ad9f0cf2-bda2-45d5-9ea1-a63cfc873fd3")]
-    public partial System.Collections.Generic.IEnumerable<Umbraco.Cms.Core.Models.MediaWithCrops>? BuiltInImage { get; }
+    public partial Umbraco.Cms.Core.Models.MediaWithCrops? BuiltInImage { get; }
 }

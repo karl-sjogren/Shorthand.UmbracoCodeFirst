@@ -8,7 +8,7 @@ namespace Shorthand.UmbracoCodeFirst.Umbraco.BlogEntities.Elements;
 [UCFFolderPath("Elements")]
 public partial class ImageBlock {
     [UCFProperty("Image", DataTypeKey = UmbracoConstants.DataTypes.Guids.MediaPicker3SingleImage)]
-    public partial IEnumerable<MediaWithCrops>? Image { get; }
+    public partial MediaWithCrops? Image { get; }
 
     [UCFProperty("Alt text",
         CodeFirstTextDataType.Alias)]

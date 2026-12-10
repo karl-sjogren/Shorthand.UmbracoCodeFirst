@@ -234,8 +234,11 @@ deliberately loose:
   value cannot be read at compile time, for example because it comes from a variable or an `if`, both
   shapes are accepted.
 - `MediaPicker` (`Umbraco.MediaPicker3`) always expects an enumerable such as `IEnumerable<MediaWithCrops>`:
-  Umbraco 19 returns a list whatever the configuration. Umbraco's built-in media picker Data Types
-  referenced by `DataTypeKey` are checked too.
+  Umbraco 19 returns a list whatever the configuration.
+- Umbraco's built-in media picker Data Types referenced by `DataTypeKey` are checked against the editor
+  they use in Umbraco 19. "Media Picker" (`Guids.MediaPicker3`) and "Image Media Picker"
+  (`Guids.MediaPicker3SingleImage`) use the single Media Picker and expect `MediaWithCrops`; "Multiple
+  Media Picker" and "Multiple Image Media Picker" use `MediaPicker` and expect `IEnumerable<MediaWithCrops>`.
 
 ```csharp snippet="Reference/Models/PickerDataTypes.cs#picker-usage" title="Models/PickerDataTypes.cs"
 ```
