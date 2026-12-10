@@ -22,6 +22,7 @@
     <PackageReference Include="Umbraco.Cms.Web.Common" />
     <!-- Preserve the security-patched minimum without promoting unrelated transitive pins. -->
     <PackageReference Include="System.Security.Cryptography.Pkcs" />
+    <PackageReference Include="Microsoft.Bcl.Cryptography" />
 
     <!--
       Microsoft.AspNetCore.OpenApi is available transitively from the Umbraco packages above, but we

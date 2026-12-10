@@ -8,6 +8,8 @@ It is kind of a mess right now.
 This is so far more of a proof of concept and development might stall at any time so
 don't use this in any serious production scenarios just yet.
 
+For more information, visit the [project documentation](https://karl-sjogren.github.io/Shorthand.UmbracoCodeFirst/).
+
 ## Packages
 
 | Package | Description |
