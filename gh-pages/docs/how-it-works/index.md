@@ -33,24 +33,31 @@ reviewed and versioned with the rest of your code:
 
 ## The big picture
 
-```text
- Your code                     partial classes with UCF attributes, Razor views with @attribute [UCFTemplate]
-     │
-     ▼
- Compile time                  source generator + analyzers
-     ├─ GeneratedCodeFirstDefinitionRegistry   every definition as data
-     ├─ published models                       typed models for Document and Element Types
-     ├─ constants                              Data Type Alias, PropertyAliases, UmbracoTemplates, IsoCode
-     └─ diagnostics                            UCF001, UCF100–UCF152 (errors, warnings and info)
-     │
-     ▼
- Startup                       CodeFirstSynchronizer (when Umbraco reaches RuntimeLevel.Run)
-     │   Languages → Templates → Data Types → Document/Element/Media/Member Types → Webhooks
-     ▼
- Umbraco                       definitions created or updated; ownership recorded in Umbraco's database
-     │
-     ▼
- Backoffice                    Settings > Advanced > Code First: status, errors, explicit cleanup
+```mermaid
+flowchart TD
+    code["<b>Your code</b><br/>partial classes with UCF attributes<br/>Razor views with @attribute [UCFTemplate]"]
+
+    subgraph compile["Compile time: source generator + analyzers"]
+        direction LR
+        registry["<b>GeneratedCodeFirstDefinitionRegistry</b><br/>every definition as data"]
+        models["<b>Published models</b><br/>typed models for Document and Element Types"]
+        constants["<b>Constants</b><br/>Data Type Alias, PropertyAliases,<br/>UmbracoTemplates, IsoCode"]
+        diagnostics["<b>Diagnostics</b><br/>UCF001, UCF100–UCF152<br/>(errors, warnings and info)"]
+        registry ~~~ models ~~~ constants ~~~ diagnostics
+    end
+
+    subgraph startup["Startup: CodeFirstSynchronizer (when Umbraco reaches RuntimeLevel.Run)"]
+        direction LR
+        languages[Languages] --> templates[Templates] --> datatypes[Data Types] --> contenttypes["Document, Element,<br/>Media and Member Types"] --> webhooks[Webhooks]
+    end
+
+    umbraco["<b>Umbraco</b><br/>definitions created or updated<br/>ownership recorded in Umbraco's database"]
+    backoffice["<b>Backoffice</b><br/>Settings > Advanced > Code First<br/>status, errors, explicit cleanup"]
+
+    code --> compile
+    compile --> startup
+    startup --> umbraco
+    umbraco --> backoffice
 ```
 
 ## Pages in this section

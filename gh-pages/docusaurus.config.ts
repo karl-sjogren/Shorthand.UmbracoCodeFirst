@@ -26,6 +26,7 @@ const config: Config = {
   onBrokenLinks: 'throw',
   onBrokenAnchors: 'throw',
   markdown: {
+    mermaid: true,
     hooks: {
       onBrokenMarkdownLinks: 'throw',
     },
@@ -64,6 +65,7 @@ const config: Config = {
   ],
 
   themes: [
+    '@docusaurus/theme-mermaid',
     [
       '@easyops-cn/docusaurus-search-local',
       {
@@ -135,6 +137,16 @@ const config: Config = {
         },
       ],
       copyright: `Copyright © ${new Date().getFullYear()} Karl-Johan Sjögren. Built with Docusaurus.`,
+    },
+    mermaid: {
+      options: {
+        flowchart: {
+          // Wider labels so the description lines in diagram nodes do not wrap after every word or two.
+          wrappingWidth: 320,
+          // Room between a subgraph's border and its title, and between the title and the nodes.
+          subGraphTitleMargin: { top: 12, bottom: 8 },
+        },
+      },
     },
     prism: {
       theme: prismThemes.github,

@@ -29,26 +29,38 @@ targets Umbraco 19 on .NET 11.
 
 ## Compile time and runtime
 
-```text
- COMPILE TIME
- ┌──────────────────────────────┐      ┌───────────────────────────────────────────────┐
- │ Recipe.cs                    │      │ Source generator                              │
- │ [UCFDocument("Recipe")]      │ ───▶ │  CodeFirstRegistry.g.cs   (the registry)      │
- │ partial class Recipe { ... } │      │  *.PublishedModel.g.cs    (typed models)      │
- │                              │      │  *.DataType.g.cs, UmbracoTemplates.g.cs, ...  │
- │ Views/recipe.cshtml          │      │  diagnostics UCF001 and some UCF1xx rules     │
- │ @attribute [UCFTemplate(..)] │ ───▶ ├───────────────────────────────────────────────┤
- └──────────────────────────────┘      │ Analyzers: the other UCF1xx rules, code fixes │
-                                       └───────────────────────────────────────────────┘
- RUNTIME
- ┌──────────────────────────┐   ┌─────────────────────────┐   ┌──────────────────────────┐
- │ Registry discovery       │──▶│ CodeFirstSynchronizer   │──▶│ Definition stores        │
- │ (first generated         │   │ orders definitions,     │   │ IDataTypeService,        │
- │  registry in the domain) │   │ collects results        │   │ IContentTypeService, ... │
- └──────────────────────────┘   └───────────┬─────────────┘   └──────────────────────────┘
-                                            │ SynchronizationReport (in memory)
-                                            ▼
-                               Management API ──▶ Settings > Advanced > Code First
+```mermaid
+flowchart TD
+    subgraph compile["Compile time"]
+        direction LR
+        subgraph sources["Your code"]
+            direction TB
+            recipe["<b>Recipe.cs</b><br/>[UCFDocument(#quot;Recipe#quot;)]<br/>partial class Recipe { ... }"]
+            view["<b>Views/recipe.cshtml</b><br/>@attribute [UCFTemplate(...)]"]
+            recipe ~~~ view
+        end
+        subgraph roslyn["Roslyn"]
+            direction TB
+            generator["<b>Source generator</b><br/>CodeFirstRegistry.g.cs (the registry)<br/>*.PublishedModel.g.cs (typed models)<br/>*.DataType.g.cs, UmbracoTemplates.g.cs<br/>and other constants<br/>diagnostics UCF001 and some UCF1xx rules"]
+            analyzers["<b>Analyzers</b><br/>the other UCF1xx rules, code fixes"]
+            generator ~~~ analyzers
+        end
+        sources --> roslyn
+    end
+
+    subgraph runtime["Runtime"]
+        direction LR
+        discovery["<b>Registry discovery</b><br/>first generated registry<br/>in the domain"]
+        synchronizer["<b>CodeFirstSynchronizer</b><br/>orders definitions,<br/>collects results"]
+        stores["<b>Definition stores</b><br/>IDataTypeService,<br/>IContentTypeService, ..."]
+        report["<b>SynchronizationReport</b><br/>in memory"]
+        api["<b>Management API</b>"]
+        backoffice["<b>Backoffice</b><br/>Settings > Advanced > Code First"]
+        discovery --> synchronizer --> stores
+        synchronizer --> report --> api --> backoffice
+    end
+
+    compile --> runtime
 ```
 
 Everything that can be decided from the source is decided at compile time: aliases are derived,
