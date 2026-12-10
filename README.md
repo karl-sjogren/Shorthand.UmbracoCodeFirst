@@ -5,6 +5,8 @@
 Declare Umbraco Document Types, Element Types, Media Types, Member Types, Data Types, languages,
 templates and webhooks as C# code instead of configuring them in the backoffice.
 
+If you want to see a project built with this, checkout my [blog project](https://github.com/karl-sjogren/karl-sjogren.com-umbraco).
+
 > [!WARNING]
 > **Experimental: not for production sites.**
 >
