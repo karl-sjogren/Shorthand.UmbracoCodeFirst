@@ -103,15 +103,22 @@ public class PickerEditorTypeTests {
     }
 
     [Theory]
-    [InlineData("string", true)]
-    [InlineData(_media, true)]
-    [InlineData(_mediaList, false)]
-    public async Task BuiltInMediaPicker_DataTypeKey_RequiresMediaEnumerableAsync(string type, bool reports) {
+    // Media Picker and Image Media Picker allow one item.
+    [InlineData("4309A3EA-0D78-4329-A06C-C80B036AF19A", _media, false)]
+    [InlineData("AD9F0CF2-BDA2-45D5-9EA1-A63CFC873FD3", _media, false)]
+    [InlineData("ad9f0cf2-bda2-45d5-9ea1-a63cfc873fd3", _media, false)]
+    [InlineData("AD9F0CF2-BDA2-45D5-9EA1-A63CFC873FD3", _mediaList, true)]
+    [InlineData("AD9F0CF2-BDA2-45D5-9EA1-A63CFC873FD3", "string", true)]
+    // Multiple Media Picker and Multiple Image Media Picker allow several.
+    [InlineData("1B661F40-2242-4B44-B9CB-3990EE2B13C0", _mediaList, false)]
+    [InlineData("0E63D883-B62B-4799-88C3-157F82E83ECC", _mediaList, false)]
+    [InlineData("0E63D883-B62B-4799-88C3-157F82E83ECC", _media, true)]
+    public async Task BuiltInMediaPicker_DataTypeKey_RequiresTypeOfItsEditorAsync(string key, string type, bool reports) {
         // Arrange
         var source = $$"""
             using Shorthand.UmbracoCodeFirst.Attributes;
             public class Page {
-                [UCFProperty("Image", DataTypeKey = "AD9F0CF2-BDA2-45D5-9EA1-A63CFC873FD3")]
+                [UCFProperty("Image", DataTypeKey = "{{key}}")]
                 public {{type}} {{(reports ? "[|Image|]" : "Image")}} { get; } = default!;
             }
             """ + _stubs;
