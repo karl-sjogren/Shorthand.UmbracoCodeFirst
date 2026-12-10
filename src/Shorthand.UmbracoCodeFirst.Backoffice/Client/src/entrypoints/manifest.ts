@@ -6,7 +6,11 @@ import {
 } from "@umbraco-cms/backoffice/section";
 import { UMB_SETTINGS_SECTION_ALIAS } from "@umbraco-cms/backoffice/settings";
 import { UMB_WORKSPACE_CONDITION_ALIAS } from "@umbraco-cms/backoffice/workspace";
-import { CODE_FIRST_ENTITY_TYPE, CODE_FIRST_WORKSPACE_ALIAS } from "../constants.js";
+import {
+  CODE_FIRST_DASHBOARD_ALIAS,
+  CODE_FIRST_ENTITY_TYPE,
+  CODE_FIRST_WORKSPACE_ALIAS,
+} from "../constants.js";
 
 export const manifests: Array<UmbExtensionManifest> = [
   {
@@ -73,15 +77,34 @@ export const manifests: Array<UmbExtensionManifest> = [
   },
   {
     name: "Shorthand Umbraco Code First Dashboard",
-    alias: "Shorthand.UmbracoCodeFirst.Dashboard",
+    alias: CODE_FIRST_DASHBOARD_ALIAS,
     type: "dashboard",
-    // Umbraco News has weight 20; a higher weight places this dashboard before it.
-    weight: 30,
+    // Umbraco News (20) and Redirect URL Management (10) are the built-in Content dashboards;
+    // a lower weight places this dashboard after them as the last tab.
+    weight: 0,
     element: () => import("../dashboards/code-first-dashboard.js"),
     meta: {
       label: "#codeFirst_dashboardLabel",
       pathname: "code-first",
     },
+    conditions: [
+      {
+        alias: UMB_SECTION_ALIAS_CONDITION_ALIAS,
+        match: UMB_CONTENT_SECTION_ALIAS,
+      },
+      {
+        alias: UMB_SECTION_USER_PERMISSION_CONDITION_ALIAS,
+        match: UMB_SETTINGS_SECTION_ALIAS,
+      },
+    ],
+  },
+  {
+    // Badges the dashboard tab when the last synchronization has problems; same conditions as the dashboard.
+    name: "Shorthand Umbraco Code First Dashboard Hint",
+    alias: "Shorthand.UmbracoCodeFirst.SectionContext.DashboardHint",
+    type: "sectionContext",
+    api: () => import("../dashboards/code-first-dashboard-hint.section-context.js"),
+    meta: {},
     conditions: [
       {
         alias: UMB_SECTION_ALIAS_CONDITION_ALIAS,
@@ -106,14 +129,14 @@ export const manifests: Array<UmbExtensionManifest> = [
     },
   },
   {
-    name: "Shorthand Umbraco Code First GitHub Repository",
-    alias: "Shorthand.UmbracoCodeFirst.MenuItem.Repository",
+    name: "Shorthand Umbraco Code First Documentation",
+    alias: "Shorthand.UmbracoCodeFirst.MenuItem.Documentation",
     type: "menuItem",
     kind: "link",
     meta: {
-      label: "#codeFirst_repository",
+      label: "#codeFirst_documentation",
       icon: "shorthand-code-first",
-      href: "https://github.com/karl-sjogren/Shorthand.UmbracoCodeFirst",
+      href: "https://karl-sjogren.github.io/Shorthand.UmbracoCodeFirst/",
       menus: [UMB_HELP_MENU_ALIAS],
     },
   },

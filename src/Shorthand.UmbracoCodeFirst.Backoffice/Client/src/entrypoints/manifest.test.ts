@@ -13,22 +13,22 @@ vi.mock("@umbraco-cms/backoffice/settings", () => ({ UMB_SETTINGS_SECTION_ALIAS:
 
 import { manifests } from "./manifest.js";
 
-describe("repository help menu item", () => {
-  it("links to the project repository with the Code First icon", () => {
+describe("documentation help menu item", () => {
+  it("links to the documentation site with the Code First icon", () => {
     // Arrange
-    const repository = manifests.find(
-      (manifest) => manifest.alias === "Shorthand.UmbracoCodeFirst.MenuItem.Repository",
+    const documentation = manifests.find(
+      (manifest) => manifest.alias === "Shorthand.UmbracoCodeFirst.MenuItem.Documentation",
     );
 
     // Act & Assert
-    expect(repository).toMatchObject({
+    expect(documentation).toMatchObject({
       type: "menuItem",
       kind: "link",
       meta: {
         menus: ["Umb.Menu.Help"],
-        label: "#codeFirst_repository",
+        label: "#codeFirst_documentation",
         icon: "shorthand-code-first",
-        href: "https://github.com/karl-sjogren/Shorthand.UmbracoCodeFirst",
+        href: "https://karl-sjogren.github.io/Shorthand.UmbracoCodeFirst/",
       },
     });
 
@@ -55,7 +55,7 @@ describe("Swedish localization", () => {
 });
 
 describe("Code First dashboard", () => {
-  it("is shown on the Content section to users with access to Settings, before Umbraco News", () => {
+  it("is shown on the Content section to users with access to Settings, after the built-in dashboards", () => {
     // Arrange
     const dashboard = manifests.find(
       (manifest) => manifest.alias === "Shorthand.UmbracoCodeFirst.Dashboard",
@@ -64,7 +64,7 @@ describe("Code First dashboard", () => {
     // Act & Assert
     expect(dashboard).toMatchObject({
       type: "dashboard",
-      weight: 30,
+      weight: 0,
       meta: {
         label: "#codeFirst_dashboardLabel",
         pathname: "code-first",
@@ -75,5 +75,21 @@ describe("Code First dashboard", () => {
       ],
     });
     expect(dashboard).toHaveProperty("element");
+  });
+
+  it("has a section context that badges its tab, registered under the same conditions", () => {
+    // Arrange
+    const dashboard = manifests.find(
+      (manifest) => manifest.alias === "Shorthand.UmbracoCodeFirst.Dashboard",
+    );
+    const hint = manifests.find(
+      (manifest) => manifest.alias === "Shorthand.UmbracoCodeFirst.SectionContext.DashboardHint",
+    );
+
+    // Act & Assert
+    expect(hint).toMatchObject({ type: "sectionContext", meta: {} });
+    expect(hint).toHaveProperty("api");
+    expect((hint as { conditions?: unknown }).conditions)
+      .toEqual((dashboard as { conditions?: unknown }).conditions);
   });
 });
