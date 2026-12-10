@@ -3,8 +3,8 @@
   <PropertyGroup>
     <IsIntegrationTestProject>true</IsIntegrationTestProject>
     <!--
-      Umbraco 19 RC + .NET SDK 11.0.100 fail in ApplyCompressionNegotiation ("Endpoints not found for related asset")
-      for any site, independent of Code First. Re-check once Umbraco 19 is released.
+      Umbraco 19 + .NET SDK 11.0.100 fail in ApplyCompressionNegotiation ("Endpoints not found for related asset")
+      for any site, independent of Code First. Still fails with Umbraco 19.0.0 GA and SDK 11.0.101.
     -->
     <CompressionEnabled>false</CompressionEnabled>
     <UmbracoCodeFirstGenerateTemplates Condition="'$(CodeFirstSplitConsumer)' == 'true'">false</UmbracoCodeFirstGenerateTemplates>

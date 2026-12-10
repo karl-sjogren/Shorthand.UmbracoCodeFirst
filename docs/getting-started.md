@@ -31,7 +31,7 @@ Umbraco 19 defaults to `Nothing`, so this only matters when a configuration file
 override sets another mode. The package logs a startup warning when the effective Models Builder
 mode is not `Nothing`.
 
-With Umbraco 19 RC builds and .NET SDK 11.0.100, building any Umbraco site can fail in the static
+With Umbraco 19 (including 19.0.0) and .NET SDK 11.0.100, building any Umbraco site can fail in the static
 web asset `ApplyCompressionNegotiation` task ("Endpoints not found for related asset"). Until this
 is fixed upstream, set `<CompressionEnabled>false</CompressionEnabled>` in the site project.
 

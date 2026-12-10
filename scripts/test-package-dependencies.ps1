@@ -73,7 +73,7 @@ try {
             @{ Framework = 'net11.0'; Version = '11.0.0'; ExtensionsVersion = '11.0.0'; Umbraco = '18.3.2'; OpenApi = '10.0.15' }
         ) }
         '19' { @(
-            @{ Framework = 'net11.0'; Version = '11.0.1'; ExtensionsVersion = '11.0.0'; Umbraco = '19.0.0-rc5'; OpenApi = '11.0.1' }
+            @{ Framework = 'net11.0'; Version = '11.0.1'; ExtensionsVersion = '11.0.0'; Umbraco = '19.0.0'; OpenApi = '11.0.1' }
         ) }
         default { throw "No dependency consumer cases for Umbraco $umbracoMajor." }
     }
