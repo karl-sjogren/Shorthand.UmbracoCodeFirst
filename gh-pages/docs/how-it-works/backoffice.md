@@ -12,12 +12,13 @@ generated registry next to the result of the latest [synchronization](synchroniz
 see what Code First did at startup and why something failed. Apart from the cleanup action, the page
 is read-only: definitions are changed in code.
 
-The package also adds a **Code First on GitHub** link to the backoffice Help menu, and a **Code First**
+The package also adds a **Code First documentation** link to the backoffice Help menu, and a **Code First**
 dashboard to the Content section.
 
 ## The Content dashboard
 
-The dashboard is the first tab on the Content section's start page. It is shown only to users with
+The dashboard is a tab on the Content section's start page, after Umbraco's own Welcome and
+Redirect URL Management tabs. It is shown only to users with
 access to the Settings section, and it uses the same status endpoint as the page:
 
 - after a synchronization without skipped or failed definitions, one line with the number of
@@ -28,6 +29,10 @@ access to the Settings section, and it uses the same status endpoint as the page
 - before the first report, a message that no synchronization report is available.
 
 **Open Code First** links to the full page.
+
+When another tab is open, the Code First tab shows a badge if the last synchronization needs
+attention: red when definitions failed or synchronization raised an error, yellow when definitions
+were only skipped.
 
 ## The header
 

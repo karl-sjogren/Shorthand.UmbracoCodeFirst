@@ -8,7 +8,7 @@ export default {
     lastSynchronized: "Last synchronized",
     version: "Code First version",
     versionUnknown: "Unknown",
-    repository: "Code First on GitHub",
+    documentation: "Code First documentation",
     actions: "Actions",
     actionsFor: "Actions for {0}",
     openInUmbraco: "Open in Umbraco",
