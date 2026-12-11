@@ -47,10 +47,13 @@
     <PackageDescription>Provides analyzers and source generators for Umbraco CodeFirst development.</PackageDescription>
     <PackageRequireLicenseAcceptance>false</PackageRequireLicenseAcceptance>
     <PackageReadmeFile>package-readme.md</PackageReadmeFile>
+    <PackageIcon>icon.png</PackageIcon>
   </PropertyGroup>
 
   <ItemGroup>
     <None Include="../../resources/package-readme.md" Pack="true" PackagePath="/"  />
+    <!-- Rendered from resources/logo.svg as a 256x256 PNG, since NuGet only supports PNG/JPEG icons -->
+    <None Include="../../resources/icon.png" Pack="true" PackagePath="/" Visible="false" />
   </ItemGroup>
 
   <PropertyGroup>
