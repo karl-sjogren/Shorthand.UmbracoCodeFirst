@@ -741,7 +741,7 @@ public class CodeFirstRegistryGeneratorTests {
         modelSource.ShouldContain("public partial global::System.String Title => this.Value<global::System.String>");
         modelSource.ShouldContain("[ImplementPropertyType(\"title\")]");
         var generatorVersion = typeof(CodeFirstRegistryGenerator).Assembly.GetName().Version!.ToString();
-        modelSource.ShouldContain(
+        modelSource.ShouldContainCode(
             $$"""
                 /// <summary>
                 ///   Title

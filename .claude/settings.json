@@ -5,9 +5,32 @@
         "source": "github",
         "repo": "microsoft/aspire-skills"
       }
+    },
+    "dotnet-agent-skills": {
+      "source": {
+        "source": "github",
+        "repo": "dotnet/skills"
+      }
+    },
+    "umbraco-mcp-server-sdk-plugins": {
+      "source": {
+        "source": "github",
+        "repo": "umbraco/Umbraco-MCP-Base"
+      }
     }
   },
   "enabledPlugins": {
-    "aspire@aspire-skills": true
+    "aspire@aspire-skills": true,
+    "dotnet@dotnet-agent-skills": true,
+    "dotnet-advanced@dotnet-agent-skills": true,
+    "dotnet-aspnetcore@dotnet-agent-skills": true,
+    "dotnet-diag@dotnet-agent-skills": true,
+    "dotnet-msbuild@dotnet-agent-skills": true,
+    "dotnet-nuget@dotnet-agent-skills": true,
+    "dotnet-template-engine@dotnet-agent-skills": true,
+    "dotnet-test@dotnet-agent-skills": true,
+    "dotnet11@dotnet-agent-skills": true,
+    "umbraco-mcp-server@umbraco-mcp-server-sdk-plugins": true,
+    "umbraco-mcp-skills@umbraco-mcp-server-sdk-plugins": true
   }
 }
