@@ -31,7 +31,8 @@ property with `UCFProperty`:
   name (`"Main image"` becomes `mainImage`); set `Alias = "..."` to choose another one.
 - **The Data Type** is referenced by its generated constant, such as `HeadingDataType.Alias`.
 - **`SortOrder`** orders properties within their tab or group. Properties with the same sort order
-  keep their declaration order.
+  keep their declaration order, which [UCF153](../analyzers/ucf153.md) warns about;
+  [UCF154](../analyzers/ucf154.md) suggests declaring properties in their sort order.
 - **`Mandatory`** makes the property required, and **`MandatoryMessage`** replaces Umbraco's default
   message. A message without `Mandatory = true` has no effect, which
   [UCF130](../analyzers/ucf130.md) points out.

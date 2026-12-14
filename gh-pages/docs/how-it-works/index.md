@@ -42,7 +42,7 @@ flowchart TD
         registry["<b>GeneratedCodeFirstDefinitionRegistry</b><br/>every definition as data"]
         models["<b>Published models</b><br/>typed models for Document and Element Types"]
         constants["<b>Constants</b><br/>Data Type Alias, PropertyAliases,<br/>UmbracoTemplates, IsoCode"]
-        diagnostics["<b>Diagnostics</b><br/>UCF001, UCF100–UCF152<br/>(errors, warnings and info)"]
+        diagnostics["<b>Diagnostics</b><br/>UCF001, UCF100–UCF154<br/>(errors, warnings and info)"]
         registry ~~~ models ~~~ constants ~~~ diagnostics
     end
 

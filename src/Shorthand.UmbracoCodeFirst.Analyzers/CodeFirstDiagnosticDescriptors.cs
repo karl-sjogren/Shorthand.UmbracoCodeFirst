@@ -247,4 +247,22 @@ internal static class CodeFirstDiagnosticDescriptors {
             DiagnosticSeverity.Error,
             isEnabledByDefault: true,
             helpLinkUri: CodeFirstDiagnosticConstants.HelpLinkUri("UCF152"));
+
+    public static readonly DiagnosticDescriptor DuplicatePropertySortOrder = new(
+            CodeFirstDiagnosticIds.DuplicatePropertySortOrder,
+        "Duplicate property sort order",
+        "Properties '{0}' and '{1}' in {2} have the same SortOrder {3}",
+        "CodeFirst",
+            DiagnosticSeverity.Warning,
+            isEnabledByDefault: true,
+            helpLinkUri: CodeFirstDiagnosticConstants.HelpLinkUri("UCF153"));
+
+    public static readonly DiagnosticDescriptor PropertySortOrderMismatch = new(
+            CodeFirstDiagnosticIds.PropertySortOrderMismatch,
+        "Property not declared in sort order",
+        "Property '{0}' has SortOrder {1} but is declared after '{2}' with SortOrder {3}",
+        "CodeFirst",
+            DiagnosticSeverity.Info,
+            isEnabledByDefault: true,
+            helpLinkUri: CodeFirstDiagnosticConstants.HelpLinkUri("UCF154"));
 }

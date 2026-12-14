@@ -42,6 +42,8 @@ public class AnalyzerInfrastructureTests : AnalyzerTestBase {
             ["UCF150"] = $"{documentationBaseUrl}/ucf150",
             ["UCF151"] = $"{documentationBaseUrl}/ucf151",
             ["UCF152"] = $"{documentationBaseUrl}/ucf152",
+            ["UCF153"] = $"{documentationBaseUrl}/ucf153",
+            ["UCF154"] = $"{documentationBaseUrl}/ucf154",
         });
     }
 

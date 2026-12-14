@@ -133,6 +133,8 @@ open the documentation for the rule.
 | [UCF150](ucf150.md) | Invalid collection configuration value | Error | Analyzer | No |
 | [UCF151](ucf151.md) | Invalid block editor configuration | Error | Analyzer | No |
 | [UCF152](ucf152.md) | Invalid validation expression | Error | Analyzer | No |
+| [UCF153](ucf153.md) | Duplicate property sort order | Warning | Analyzer | Yes |
+| [UCF154](ucf154.md) | Property not declared in sort order | Info | Analyzer | Yes |
 
 Code fixes for source generator diagnostics are provided by the analyzer package, so they appear in the
 IDE like any other code fix.
