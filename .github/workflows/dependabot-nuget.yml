@@ -58,6 +58,13 @@ jobs:
     - name: Restore NuGet packages
       run: dotnet restore --verbosity minimal
 
-    - name: Publish application
-      run: dotnet publish --configuration Release --output ./artifacts
-      working-directory: ./
+    - name: Build solution
+      run: dotnet build Shorthand.UmbracoCodeFirst.slnx --configuration Release --no-restore
+
+    - name: Pack projects
+      run: |
+        dotnet pack src/Shorthand.UmbracoCodeFirst/Shorthand.UmbracoCodeFirst.csproj --configuration Release --output artifacts --version-suffix alpha-${{ github.run_number }}
+        dotnet pack src/Shorthand.UmbracoCodeFirst.Core/Shorthand.UmbracoCodeFirst.Core.csproj --configuration Release --output artifacts --version-suffix alpha-${{ github.run_number }}
+        dotnet pack src/Shorthand.UmbracoCodeFirst.Backoffice/Shorthand.UmbracoCodeFirst.Backoffice.csproj --configuration Release --output artifacts --version-suffix alpha-${{ github.run_number }}
+        dotnet pack src/Shorthand.UmbracoCodeFirst.SourceGenerators/Shorthand.UmbracoCodeFirst.SourceGenerators.csproj --configuration Release --output artifacts --version-suffix alpha-${{ github.run_number }}
+        dotnet pack src/Shorthand.UmbracoCodeFirst.Analyzers/Shorthand.UmbracoCodeFirst.Analyzers.csproj --configuration Release --output artifacts --version-suffix alpha-${{ github.run_number }}
