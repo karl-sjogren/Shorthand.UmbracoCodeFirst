@@ -64,7 +64,9 @@ declared in code.
   property sits in the type's generic properties area. A property moves when its tab or group changes.
 - **Sort order.** Resolved per group, ordered by `SortOrder` (ties keep declaration order): each property gets its declared sort order,
   but never less than one more than the previous code-first property in the group, and sort orders used
-  by manual properties in the group are skipped. Manual properties keep their place.
+  by manual properties in the group are skipped. Manual properties keep their place. Repeated sort orders
+  ([UCF153](../../analyzers/ucf153.md)) and properties declared out of sort order
+  ([UCF154](../../analyzers/ucf154.md)) are reported at compile time.
 - **What is synchronized.** Name, description, sort order, mandatory, mandatory message, validation
   (from [`UCFValidation`](ucf-validation.md)) and label-on-top are set on every run. Variations are set
   when declared and must be allowed by the type ([UCF127](../../analyzers/ucf127.md)).
@@ -88,6 +90,8 @@ declared in code.
 - [UCF105](../../analyzers/ucf105.md) Property outside content type
 - [UCF109](../../analyzers/ucf109.md) Incompatible editor type
 - [UCF123](../../analyzers/ucf123.md) Invalid property data type reference
+- [UCF153](../../analyzers/ucf153.md) Duplicate property sort order
+- [UCF154](../../analyzers/ucf154.md) Property not declared in sort order
 - [UCF126](../../analyzers/ucf126.md) Invalid variations value
 - [UCF127](../../analyzers/ucf127.md) Property varies in a way its type does not
 - [UCF130](../../analyzers/ucf130.md) Mandatory message without mandatory property

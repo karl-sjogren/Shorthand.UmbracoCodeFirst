@@ -41,6 +41,7 @@ public abstract class AnalyzerTestBase {
                 public string? DataTypeKey { get; set; }
                 public bool Mandatory { get; set; }
                 public string? MandatoryMessage { get; set; }
+                public int SortOrder { get; set; }
             }
             public sealed class UCFMemberPropertyAttribute : UCFPropertyAttribute {
                 public UCFMemberPropertyAttribute(string name) : base(name) { }
@@ -123,6 +124,7 @@ public abstract class AnalyzerTestBase {
         new InvalidCollectionConfigurationValueAnalyzer(),
         new InvalidBlockConfigurationAnalyzer(),
         new InvalidValidationExpressionAnalyzer(),
+        new PropertySortOrderAnalyzer(),
     ];
 
     protected static string Source(string source) {

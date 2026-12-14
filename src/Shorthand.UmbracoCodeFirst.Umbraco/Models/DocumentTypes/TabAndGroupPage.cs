@@ -30,7 +30,7 @@ public partial class TabAndGroupPage {
     [UCFProperty(
         "Somewhat Cool",
         CodeFirstTextDataType.Alias,
-        SortOrder = 0,
+        SortOrder = 1,
         Mandatory = true)]
     [CoolTab]
     [UCFGroup("KindaCoolGroup")]
