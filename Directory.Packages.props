@@ -7,7 +7,7 @@
     -->
     <UmbracoAppLocalIcuVersion Condition="'$(UmbracoAppLocalIcuVersion)' == ''">72.1.0.3</UmbracoAppLocalIcuVersion>
     <!-- Analyzer assemblies must also load in the .NET 10 SDK's Roslyn 5.0 host. -->
-    <CodeFirstRoslynVersion Condition="'$(MSBuildProjectName)' == 'Shorthand.UmbracoCodeFirst.Analyzers' Or '$(MSBuildProjectName)' == 'Shorthand.UmbracoCodeFirst.SourceGenerators' Or '$(MSBuildProjectName)' == 'Shorthand.UmbracoCodeFirst.InternalSourceGenerators'">5.0.0</CodeFirstRoslynVersion>
+    <CodeFirstRoslynVersion Condition="'$(MSBuildProjectName)' == 'Shorthand.UmbracoCodeFirst.Analyzers' Or '$(MSBuildProjectName)' == 'Shorthand.UmbracoCodeFirst.SourceGenerators' Or '$(MSBuildProjectName)' == 'Shorthand.UmbracoCodeFirst.InternalSourceGenerators'">5.13.0</CodeFirstRoslynVersion>
     <CodeFirstRoslynVersion Condition="'$(CodeFirstRoslynVersion)' == ''">5.12.0</CodeFirstRoslynVersion>
     <!--
       Analyzers and generators bind to the compiler host's System.Text.Json, so they compile against the lowest
