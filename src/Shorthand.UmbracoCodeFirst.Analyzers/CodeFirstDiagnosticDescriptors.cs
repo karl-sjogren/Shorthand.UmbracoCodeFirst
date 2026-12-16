@@ -274,4 +274,23 @@ internal static class CodeFirstDiagnosticDescriptors {
             DiagnosticSeverity.Warning,
             isEnabledByDefault: true,
             helpLinkUri: CodeFirstDiagnosticConstants.HelpLinkUri("UCF155"));
+
+    public static readonly DiagnosticDescriptor InvalidKey = new(
+            CodeFirstDiagnosticIds.InvalidKey,
+        "Invalid key",
+        "Key '{0}' on '{1}' is not a GUID; use a non-empty GUID such as 'd7b0c2f4-6a8e-4c1b-9f3e-2a5d8c6b1e04'",
+        "CodeFirst",
+            DiagnosticSeverity.Error,
+            isEnabledByDefault: true,
+            helpLinkUri: CodeFirstDiagnosticConstants.HelpLinkUri("UCF156"));
+
+    public static readonly DiagnosticDescriptor DuplicateKey = new(
+            CodeFirstDiagnosticIds.DuplicateKey,
+        "Duplicate key",
+        "Key '{0}' on '{1}' is also used by {2}; every type and Data Type needs its own key",
+        "CodeFirst",
+            DiagnosticSeverity.Error,
+            isEnabledByDefault: true,
+            helpLinkUri: CodeFirstDiagnosticConstants.HelpLinkUri("UCF157"),
+            customTags: ["CompilationEnd"]);
 }

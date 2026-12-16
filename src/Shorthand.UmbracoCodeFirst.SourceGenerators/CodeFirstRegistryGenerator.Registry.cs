@@ -198,7 +198,8 @@ public sealed partial class CodeFirstRegistryGenerator {
                 .ListArgument("Properties", properties)
                 .OptionalArgument("Settings", BuildTypeSettings(contentTypeAttribute, definition, compilation, templateCompilation, definitionSymbols, context))
                 .Argument("CompositionAliases", BuildCompositionAliases(definition))
-                .OptionalArgument("FolderPath", BuildFolderPath(definition));
+                .OptionalArgument("FolderPath", BuildFolderPath(definition))
+                .OptionalArgument("Key", GetKeyLiteral(contentTypeAttribute));
             return new RegistryEntry(kind, alias, origin, contentTypeCall);
         }
 
@@ -220,7 +221,8 @@ public sealed partial class CodeFirstRegistryGenerator {
             .OptionalArgument("ConfigurationJson", GetConfigurationJsonLiteral(dataTypeAttribute, context))
             .OptionalArgument("EditorUiAlias", GetDataTypeEditorUiArgument(dataTypeAttribute))
             .OptionalArgument("FolderPath", BuildFolderPath(definition))
-            .OptionalArgument("EditorConfiguration", BuildEditorConfiguration(dataTypeAttribute, context));
+            .OptionalArgument("EditorConfiguration", BuildEditorConfiguration(dataTypeAttribute, context))
+            .OptionalArgument("Key", GetKeyLiteral(dataTypeAttribute));
         return new RegistryEntry("DataType", dataTypeAlias, origin, dataTypeCall);
     }
 

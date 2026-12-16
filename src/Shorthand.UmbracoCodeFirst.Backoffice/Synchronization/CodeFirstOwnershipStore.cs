@@ -36,6 +36,22 @@ internal sealed class CodeFirstOwnershipStore : ICodeFirstOwnershipStore {
         _keyValueService.SetValue(GetKey(alias), JsonSerializer.Serialize(ownership));
     }
 
+    public CodeFirstDocumentTypeOwnership? FindByKey(Guid documentTypeKey) {
+        var values = _keyValueService.FindByKeyPrefix(_keyPrefix);
+        if(values is null) {
+            return null;
+        }
+
+        return values.Values
+            .Where(value => !string.IsNullOrWhiteSpace(value))
+            .Select(value => JsonSerializer.Deserialize<CodeFirstDocumentTypeOwnership>(value!))
+            .FirstOrDefault(ownership => ownership?.DocumentTypeKey == documentTypeKey);
+    }
+
+    // The key/value store has no delete, and Get treats an empty value as no ownership.
+    public void Remove(string alias) =>
+        _keyValueService.SetValue(GetKey(alias), string.Empty);
+
     private static string GetKey(string alias) => $"{_keyPrefix}{alias}";
 }
 

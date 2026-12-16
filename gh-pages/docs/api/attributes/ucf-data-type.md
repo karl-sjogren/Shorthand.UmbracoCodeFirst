@@ -45,6 +45,7 @@ public UCFDataTypeAttribute(string name, string editorAlias, string editorUiAlia
 | `EditorUiAlias` | `string` | – | The property editor UI alias, such as `Umb.PropertyEditorUi.TextBox`. |
 | `Editor` | `Type?` | `null` | The editor class passed to the constructor; `null` for the string constructor. |
 | `ConfigurationType` | `Type?` | `null` | A configuration class. Takes precedence over `ConfigurationJson`. |
+| `Key` | `string?` | `null` | A fixed Umbraco key (GUID) for the Data Type. `null` lets Umbraco pick a random key. |
 | `ConfigurationJson` | `string?` | `null` | The editor configuration as a JSON object. JSON that is not an object is [UCF141](../../analyzers/ucf141.md). |
 
 ## Behaviour
@@ -53,6 +54,19 @@ public UCFDataTypeAttribute(string name, string editorAlias, string editorUiAlia
   configuration under the key `shorthand.umbraco-codefirst`. That entry also marks the Data Type as owned
   by code first. Data Type aliases are checked for duplicates among Data Types only
   ([UCF101](../../analyzers/ucf101.md)), so a Data Type may use the same alias as a content type.
+- **Key.** `Key` gives the Data Type a fixed Umbraco key, a GUID, so it is the same in every
+  environment. Generate the GUID once and never change it. Use it when something outside Code First refers to the Data Type by key, such as a deployment tool.
+  - **Created:** a new Data Type gets exactly this key.
+  - **Found:** synchronization looks for the key before the alias, so changing the alias while keeping
+    the key renames the existing Data Type instead of creating a new one.
+  - **Already created with another key:** Umbraco cannot change the key of a saved item, so it keeps
+    its own key and is still updated. The item's result says that its key is not the declared one,
+    and a warning is logged. Recreate it, or copy its key into `Key`, to make environments match.
+  - **Owned by someone else:** when the key belongs to an item Code First does not own, the
+    declaration is `Skipped`.
+
+  A key that is not a GUID is [UCF156](../../analyzers/ucf156.md). A key used by two declarations, of
+  any kind, is [UCF157](../../analyzers/ucf157.md).
 - **Configuration type.** Two forms are supported:
   1. A class deriving from the generated `UmbracoEditors.<Editor>.Configuration` (or any
      `CodeFirstEditorConfigurationDefinition`). It is created at runtime with its public parameterless
@@ -100,6 +114,8 @@ public UCFDataTypeAttribute(string name, string editorAlias, string editorUiAlia
 - [UCF140](../../analyzers/ucf140.md) Invalid property editor type
 - [UCF141](../../analyzers/ucf141.md) Invalid Data Type configuration JSON
 - [UCF151](../../analyzers/ucf151.md) Invalid block editor configuration
+- [UCF156](../../analyzers/ucf156.md) Invalid key
+- [UCF157](../../analyzers/ucf157.md) Duplicate key
 
 ## Examples
 

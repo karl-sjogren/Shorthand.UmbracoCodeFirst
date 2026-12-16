@@ -38,6 +38,7 @@ public UCFMemberAttribute(string name)
 | `Alias` | `string?` | derived from `Name` | The Member Type alias. |
 | `Icon` | `string?` | `null` | The backoffice icon, for example `UmbracoIcons.User`. `null` clears an icon set in the backoffice. |
 | `Variations` | `string?` | `null` | `Invariant`, `Culture`, `Segment` or `CultureAndSegment`. `null` leaves it unchanged. |
+| `Key` | `string?` | `null` | A fixed Umbraco key (GUID), so the type has the same key in every environment. See [UCFType](ucf-type.md#behaviour). |
 
 ## Behaviour
 

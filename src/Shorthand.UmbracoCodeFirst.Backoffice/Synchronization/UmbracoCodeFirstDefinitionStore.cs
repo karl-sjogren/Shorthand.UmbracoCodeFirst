@@ -14,7 +14,7 @@ using Umbraco.Cms.Core.Strings;
 
 namespace Shorthand.UmbracoCodeFirst.Backoffice.Synchronization;
 
-internal sealed class UmbracoCodeFirstDefinitionStore : ICodeFirstDefinitionStore, ICodeFirstBlockDefinitionStore {
+internal sealed partial class UmbracoCodeFirstDefinitionStore : ICodeFirstDefinitionStore, ICodeFirstBlockDefinitionStore {
     private const string _ownershipKey = "shorthand.umbraco-codefirst";
     private const string _collectionOwnershipKey = "shorthand.umbraco-codefirst.collection";
     private readonly ConcurrentDictionary<string, IDataType> _ownedDataTypes = new(StringComparer.Ordinal);
@@ -78,6 +78,11 @@ internal sealed class UmbracoCodeFirstDefinitionStore : ICodeFirstDefinitionStor
             CodeFirstDefinition definition,
             CancellationToken cancellationToken) {
         cancellationToken.ThrowIfCancellationRequested();
+        var claim = await ClaimByKeyAsync(definition);
+        if(claim.Skipped is not null) {
+            return claim.Skipped;
+        }
+
         if(await FindOwnedDataTypeAsync(definition.Alias) is not null) {
             return new(SynchronizationStatus.Unchanged);
         }
@@ -108,7 +113,8 @@ internal sealed class UmbracoCodeFirstDefinitionStore : ICodeFirstDefinitionStor
                 return webhookResult;
             }
 
-            var result = definition.Kind switch {
+            var claim = await ClaimByKeyAsync(definition);
+            var result = claim.Skipped ?? definition.Kind switch {
                 CodeFirstDefinitionKind.DataType => await ApplyDataTypeAsync(definition),
                 CodeFirstDefinitionKind.DocumentType => ToResult(await ApplyDocumentTypeAsync(definition)),
                 CodeFirstDefinitionKind.MediaType => ToResult(await ApplyMediaTypeAsync(definition)),
@@ -117,6 +123,11 @@ internal sealed class UmbracoCodeFirstDefinitionStore : ICodeFirstDefinitionStor
                 CodeFirstDefinitionKind.Language => ToResult(await _languageDefinitionStore.ApplyAsync(definition, cancellationToken)),
                 _ => throw new InvalidOperationException($"Unsupported definition kind '{definition.Kind}'."),
             };
+            if(claim.Renamed && result.Status == SynchronizationStatus.Unchanged) {
+                result = result with { Status = SynchronizationStatus.Updated };
+            }
+
+            result = await ReportKeyMismatchAsync(definition, result);
 
             if(result.Status == SynchronizationStatus.Skipped) {
                 _logger.LogWarning(
@@ -180,6 +191,9 @@ internal sealed class UmbracoCodeFirstDefinitionStore : ICodeFirstDefinitionStor
 
             var created = factory(parentId, definition.Alias);
             created.Name = definition.Name;
+            if(definition.Key is Guid key) {
+                created.Key = key;
+            }
 
             ApplyTypeSettings(created, definition.Settings);
 
@@ -338,6 +352,9 @@ internal sealed class UmbracoCodeFirstDefinitionStore : ICodeFirstDefinitionStor
                 [_ownershipKey] = definition.Alias,
             },
         };
+        if(definition.Key is Guid key) {
+            dataType.Key = key;
+        }
 
         if(!string.IsNullOrWhiteSpace(configurationJson)) {
             _logger.LogDebug("Applying configuration for data type {DefinitionAlias}", definition.Alias);
@@ -423,6 +440,9 @@ internal sealed class UmbracoCodeFirstDefinitionStore : ICodeFirstDefinitionStor
                 Name = definition.Name,
                 Description = definition.Settings?.Description,
             };
+            if(definition.Key is Guid key) {
+                created.Key = key;
+            }
 
             ApplyTypeSettings(created, definition.Settings);
 

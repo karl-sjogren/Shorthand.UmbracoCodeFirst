@@ -38,6 +38,7 @@ public UCFMediaAttribute(string name)
 | `Alias` | `string?` | derived from `Name` | The Media Type alias. |
 | `Icon` | `string?` | `null` | The backoffice icon. `null` clears an icon set in the backoffice. |
 | `Variations` | `string?` | `null` | `Invariant`, `Culture`, `Segment` or `CultureAndSegment`. `null` leaves it unchanged. |
+| `Key` | `string?` | `null` | A fixed Umbraco key (GUID), so the type has the same key in every environment. See [UCFType](ucf-type.md#behaviour). |
 | `AllowAsRoot` | `bool` | `false` | Whether media of this type can be created at the root of the media tree. |
 | `AllowedChildAliases` | `string[]` | `[]` | Aliases of the Media Types allowed as children, in display order. |
 

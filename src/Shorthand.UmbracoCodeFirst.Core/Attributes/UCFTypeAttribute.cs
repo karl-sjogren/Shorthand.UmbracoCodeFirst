@@ -20,4 +20,11 @@ public abstract class UCFTypeAttribute : Attribute {
     /// <summary>Gets or sets the content variation flags as a string, such as <c>Culture</c> or <c>Invariant</c>.</summary>
     /// <remarks>When unset, the existing variation settings are left unchanged.</remarks>
     public string? Variations { get; set; }
+
+    /// <summary>Gets or sets the Umbraco key (a GUID) the type gets when it is created, so it is the same in every environment.</summary>
+    /// <remarks>
+    /// Synchronization also uses the key to find the existing type, so changing the alias while keeping the key renames it.
+    /// An existing type that was created with another key keeps that key; synchronization reports the difference.
+    /// </remarks>
+    public string? Key { get; set; }
 }

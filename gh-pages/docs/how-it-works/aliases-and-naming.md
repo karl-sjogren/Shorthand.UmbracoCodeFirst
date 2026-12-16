@@ -129,7 +129,7 @@ Generated C# names come from your C# names, not from aliases, so they follow nor
 ## Derived keys
 
 Umbraco gives most definitions a random GUID key when they are created, and Code First uses those
-keys, not its own. A few keys inside a Data Type's configuration are not definitions in their own
+keys, not its own, unless a type or Data Type declares a fixed `Key` (see [UCFType](../api/attributes/ucf-type.md)). A few keys inside a Data Type's configuration are not definitions in their own
 right and would otherwise change on every synchronization, so Code First derives them
 deterministically from aliases:
 
@@ -151,7 +151,8 @@ name `Code First DocumentType recipe collection`.
 ## What happens when you rename
 
 Code First finds existing definitions by alias, so the effect of a rename depends on whether the alias
-changes.
+changes. A type or Data Type with a declared `Key` is the exception: it is found by its key first, so
+changing its alias renames it in place.
 
 | You change | Result in Umbraco |
 | ---------- | ----------------- |
@@ -159,6 +160,7 @@ changes.
 | The display name, with a derived alias | A new definition is created with the new alias. The old one stays. |
 | The C# class or property name | Nothing in Umbraco changes. Generated identifiers change. |
 | A view's file name or folder | A new Template is created. The old Template and its view registration stay. |
+| A type's or Data Type's alias, with a declared `Key` | The existing definition is renamed in place. |
 | A Data Type's alias | A new Data Type is created and properties that use it are switched to it (only when the storage type is the same). The old Data Type stays. |
 | A property's alias | A new, empty property is created. Content stays in the old property. |
 | A tab or group alias | A new tab or group is created and the properties move into it. The old one stays, empty. |
