@@ -10,20 +10,24 @@ public abstract class AnalyzerTestBase {
             public sealed class UCFDocumentAttribute : global::System.Attribute {
                 public UCFDocumentAttribute(string name) { }
                 public string? Alias { get; set; }
+                public string? Key { get; set; }
                 public string? DefaultTemplateAlias { get; set; }
                 public string[] AllowedTemplateAliases { get; set; } = [];
             }
             public sealed class UCFMediaAttribute : global::System.Attribute {
                 public UCFMediaAttribute(string name) { }
                 public string? Alias { get; set; }
+                public string? Key { get; set; }
             }
             public sealed class UCFMemberAttribute : global::System.Attribute {
                 public UCFMemberAttribute(string name) { }
                 public string? Alias { get; set; }
+                public string? Key { get; set; }
             }
             public sealed class UCFElementTypeAttribute : global::System.Attribute {
                 public UCFElementTypeAttribute(string name) { }
                 public string? Alias { get; set; }
+                public string? Key { get; set; }
             }
             public sealed class UCFDataTypeAttribute : global::System.Attribute {
                 public UCFDataTypeAttribute(string name, string editorAlias) { }
@@ -31,6 +35,7 @@ public abstract class AnalyzerTestBase {
                 public UCFDataTypeAttribute(string name, global::System.Type editor) { }
                 public UCFDataTypeAttribute(string name, global::System.Type editor, global::System.Type? configurationType) { }
                 public string? Alias { get; set; }
+                public string? Key { get; set; }
                 public string? ConfigurationJson { get; set; }
                 public global::System.Type? ConfigurationType { get; set; }
             }
@@ -125,6 +130,7 @@ public abstract class AnalyzerTestBase {
         new InvalidBlockConfigurationAnalyzer(),
         new InvalidValidationExpressionAnalyzer(),
         new PropertySortOrderAnalyzer(),
+        new DeclaredKeyAnalyzer(),
     ];
 
     protected static string Source(string source) {

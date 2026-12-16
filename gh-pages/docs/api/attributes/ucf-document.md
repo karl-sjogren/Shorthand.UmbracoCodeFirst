@@ -39,6 +39,7 @@ public UCFDocumentAttribute(string name)
 | `Alias` | `string?` | derived from `Name` | The Document Type alias. |
 | `Icon` | `string?` | `null` | The backoffice icon, for example `UmbracoIcons.Article`. `null` clears an icon set in the backoffice. |
 | `Variations` | `string?` | `null` | `Invariant`, `Culture`, `Segment` or `CultureAndSegment`. `null` leaves it unchanged. |
+| `Key` | `string?` | `null` | A fixed Umbraco key (GUID), so the type has the same key in every environment. See [UCFType](ucf-type.md#behaviour). |
 | `AllowAsRoot` | `bool` | `false` | Whether content of this type can be created at the root of the content tree. |
 | `AllowedTemplateAliases` | `string[]` | `[]` | Aliases of the Templates the Document Type may use. Use the generated [`UmbracoTemplates`](../generated-constants.md#umbracotemplates) constants. |
 | `DefaultTemplateAlias` | `string?` | `null` | The default Template. It must also be listed in `AllowedTemplateAliases`. |

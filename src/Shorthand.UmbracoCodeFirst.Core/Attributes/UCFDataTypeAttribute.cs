@@ -59,6 +59,13 @@ public sealed class UCFDataTypeAttribute : Attribute {
     /// <remarks>This takes precedence over <see cref="ConfigurationJson"/> when both are specified.</remarks>
     public Type? ConfigurationType { get; set; }
 
+    /// <summary>Gets or sets the Umbraco key (a GUID) the data type gets when it is created, so it is the same in every environment.</summary>
+    /// <remarks>
+    /// Synchronization also uses the key to find the existing data type, so changing the alias while keeping the key renames it.
+    /// An existing data type that was created with another key keeps that key; synchronization reports the difference.
+    /// </remarks>
+    public string? Key { get; set; }
+
     private static string ReadEditorValue(Type editor, string name) =>
         editor.GetField(name, System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static)
             ?.GetRawConstantValue() as string

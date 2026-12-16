@@ -30,6 +30,8 @@ internal static class CodeFirstDiagnosticIds {
     public const string DuplicatePropertySortOrder = "UCF153";
     public const string PropertySortOrderMismatch = "UCF154";
     public const string WritableMemberConflict = "UCF155";
+    public const string InvalidKey = "UCF156";
+    public const string DuplicateKey = "UCF157";
 
     // Reported by the source generator; listed here so code fixes can target them.
     public const string InvalidUntypedConfiguration = "UCF111";

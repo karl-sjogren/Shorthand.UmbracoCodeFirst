@@ -148,8 +148,8 @@ file in two more ways:
 
 | | |
 | - | - |
-| Found by | The ownership marker in the Data Type's configuration, not by name. |
-| Created with | Name, folder, editor, editor UI and configuration. |
+| Found by | The declared `Key`, when there is one, then the ownership marker in the Data Type's configuration, not by name. |
+| Created with | Name, folder, editor, editor UI, configuration and the declared `Key`. |
 | Updated | Name, folder, editor UI alias, editor and the declared configuration keys. |
 | Existing, not owned | Never matched, because lookup uses the ownership marker. When a manual Data Type already has the declared name, the declaration is `Skipped` and nothing is created. |
 
@@ -173,8 +173,8 @@ file in two more ways:
 
 | | |
 | - | - |
-| Found by | Alias. Element Types are Document Types with `IsElement` set. |
-| Created with | Everything below. |
+| Found by | The declared `Key`, when there is one, then the alias. Element Types are Document Types with `IsElement` set. |
+| Created with | Everything below, and the declared `Key`. |
 | Existing, not owned | `Skipped`. |
 
 For a type Code First owns, these are applied on every run:

@@ -311,6 +311,14 @@ public sealed partial class CodeFirstRegistryGenerator : IIncrementalGenerator {
             : SymbolDisplay.FormatLiteral(argument.Value.Value?.ToString() ?? string.Empty, true);
     }
 
+    // An invalid or empty key is reported by UCF156, so it is left out instead of breaking the generated code.
+    private static string GetKeyLiteral(AttributeData attribute) {
+        var value = attribute.NamedArguments.FirstOrDefault(candidate => candidate.Key == "Key").Value.Value as string;
+        return Guid.TryParse(value, out var key) && key != Guid.Empty
+            ? $"new global::System.Guid(\"{key:D}\")"
+            : "null";
+    }
+
     private static int GetNamedIntArgument(AttributeData? attribute, string name) =>
         attribute?.NamedArguments.FirstOrDefault(argument => argument.Key == name).Value.Value is int value ? value : 0;
 

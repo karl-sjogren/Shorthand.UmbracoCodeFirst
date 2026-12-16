@@ -38,6 +38,7 @@ public UCFElementTypeAttribute(string name)
 | `Alias` | `string?` | derived from `Name` | The Element Type alias. |
 | `Icon` | `string?` | `null` | The backoffice icon. `null` clears an icon set in the backoffice. |
 | `Variations` | `string?` | `null` | `Invariant`, `Culture`, `Segment` or `CultureAndSegment`. `null` leaves it unchanged. |
+| `Key` | `string?` | `null` | A fixed Umbraco key (GUID), so the type has the same key in every environment. See [UCFType](ucf-type.md#behaviour). |
 | `AllowInLibrary` | `bool` | `false` | Whether the Element Type can be used for elements created in the element library. |
 
 ## Behaviour
