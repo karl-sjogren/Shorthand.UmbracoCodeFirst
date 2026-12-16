@@ -129,12 +129,13 @@ public class CodeFirstContentEditorTests {
     }
 
     [Theory]
-    [InlineData(ContentVariation.Culture, "sv-SE", "sv-SE")]
-    [InlineData(ContentVariation.Nothing, "sv-SE", "*")]
-    [InlineData(ContentVariation.Culture, null, "*")]
-    public void SaveAndPublish_Document_PublishesExpectedCultures(ContentVariation variation, string? culture, string expectedCulture) {
+    [InlineData(ContentVariation.Culture, "sv-SE", new[] { "sv-SE" })]
+    [InlineData(ContentVariation.Nothing, "sv-SE", new string[0])]
+    [InlineData(ContentVariation.Culture, null, new[] { "en-US", "sv-SE" })]
+    public void SaveAndPublish_Document_PublishesExpectedCultures(ContentVariation variation, string? culture, string[] expectedCultures) {
         // Arrange
         var content = CreateContent<IContent>("page", variation);
+        A.CallTo(() => content.AvailableCultures).Returns(["en-US", "sv-SE"]);
         A.CallTo(() => _contentService.GetById(content.Key)).Returns(content);
         A.CallTo(() => _contentService.SaveAndPublish(content, A<string[]>._, A<int>._))
             .Returns(new PublishResult(PublishResultType.SuccessPublish, new EventMessages(), content));
@@ -146,7 +147,7 @@ public class CodeFirstContentEditorTests {
 
         // Assert
         result.Success.ShouldBeTrue();
-        A.CallTo(() => _contentService.SaveAndPublish(content, A<string[]>.That.IsSameSequenceAs(new[] { expectedCulture }), A<int>._))
+        A.CallTo(() => _contentService.SaveAndPublish(content, A<string[]>.That.IsSameSequenceAs(expectedCultures), A<int>._))
             .MustHaveHappenedOnceExactly();
     }
 

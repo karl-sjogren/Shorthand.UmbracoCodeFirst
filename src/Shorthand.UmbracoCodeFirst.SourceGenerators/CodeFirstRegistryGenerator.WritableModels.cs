@@ -225,12 +225,12 @@ public sealed partial class CodeFirstRegistryGenerator {
         return name is "global::System.DateTimeOffset" or "global::System.Guid";
     }
 
-    // Reference types are always nullable: a stored item may have no value even when the published model
-    // declares the property as non-nullable.
+    // Always nullable, value types included: a stored item may have no value even when the published model
+    // declares the property as non-nullable, and writing null is how a value is cleared.
     private static string GetDeclaredWritableType(ITypeSymbol type) {
         var display = type.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat
             .WithMiscellaneousOptions(SymbolDisplayMiscellaneousOptions.IncludeNullableReferenceTypeModifier));
-        return type.IsReferenceType && !display.EndsWith("?", StringComparison.Ordinal) ? display + "?" : display;
+        return display.EndsWith("?", StringComparison.Ordinal) ? display : display + "?";
     }
 
     private static void AppendWritableProperty(IndentedStringBuilder builder, WritableProperty property) {

@@ -15,8 +15,6 @@ internal sealed class CodeFirstContentEditor(
         IIdKeyMap idKeyMap,
         IPropertyValidationService propertyValidationService,
         ICultureImpactFactory cultureImpactFactory) : ICodeFirstContentEditor {
-    private static readonly string[] _allCultures = ["*"];
-
     public TWritable? Get<TWritable>(Guid key, string? culture)
             where TWritable : CodeFirstWritableContent, ICodeFirstWritable<TWritable> {
         IPublishableContentBase? content = TWritable.IsElement
@@ -82,9 +80,7 @@ internal sealed class CodeFirstContentEditor(
 
     public CodeFirstSaveResult SaveAndPublish(CodeFirstWritableContent writable) {
         var content = GetContent(writable);
-        var cultures = writable.Culture is not null && content.ContentType.VariesByCulture()
-            ? [writable.Culture]
-            : _allCultures;
+        var cultures = GetCulturesToPublish(writable, content);
         var result = content switch {
             IContent document => contentService.SaveAndPublish(document, cultures),
             IElement element => elementService.SaveAndPublish(element, cultures),
@@ -93,6 +89,16 @@ internal sealed class CodeFirstContentEditor(
 
         var invalidProperties = GetInvalidPropertyMessages(result.InvalidProperties ?? []);
         return ToSaveResult(result.Success, result.Result.ToString(), result.EventMessages, invalidProperties);
+    }
+
+    // Umbraco rejects the "*" wildcard: invariant content publishes with no cultures, and variant content needs each
+    // culture named, so without a writable culture every culture the item has a name in is published.
+    private static string[] GetCulturesToPublish(CodeFirstWritableContent writable, IPublishableContentBase content) {
+        if(!content.ContentType.VariesByCulture()) {
+            return [];
+        }
+
+        return writable.Culture is null ? [.. content.AvailableCultures] : [writable.Culture];
     }
 
     // Mirrors SaveAndPublish: the writable model's culture plus invariant properties, or every culture.

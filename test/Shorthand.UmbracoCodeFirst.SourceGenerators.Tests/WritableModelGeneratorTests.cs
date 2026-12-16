@@ -143,8 +143,17 @@ public class WritableModelGeneratorTests {
                             && page.Heading == "English"
                             && page.GetHeading("sv-SE") == "Svenska"
                             && page.Count == 3
+                            && Clear(page, values)
                             && Describe<Page.Writable>() == "page:False"
                             && Describe<Card.Writable>() == "card:True";
+                    }
+
+                    // Value types are nullable on writable models, so an unset value reads as null and null clears it.
+                    private static bool Clear(Page.Writable page, Probes.DictionaryValues values) {
+                        var unset = new Page.Writable(new Probes.DictionaryValues("page", variesByCulture: true), "en-US");
+                        page.Count = null;
+                        return unset.Count is null && unset.Visible is null
+                            && values.Stored["count||"] is null && page.Count is null;
                     }
 
                     private static string Describe<T>() where T : CodeFirstWritableContent, ICodeFirstWritable<T> =>
@@ -162,6 +171,7 @@ public class WritableModelGeneratorTests {
         assembly.GetType("Pages.Probe")!.GetMethod("Run")!.Invoke(null, null).ShouldBe(true);
         var card = GetWritableSource(driver, "Pages_Card");
         card.ShouldContain("public global::System.String? Caption {");
+        GetWritableSource(driver, "Pages_Page").ShouldContain("public global::System.Int32? Count {");
         card.ShouldNotContain("GetCaption");
     }
 

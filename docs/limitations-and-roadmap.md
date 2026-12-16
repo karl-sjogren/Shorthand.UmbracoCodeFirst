@@ -19,7 +19,7 @@
 - Non-destructive, ownership-based reconciliation with per-definition error reporting
 - Backoffice page with split tables, links, property details, settings, errors and localization
 - Explicit backoffice cleanup preview and confirmation for obsolete owned items
-- Analyzer and generator diagnostics UCF001 and UCF100–UCF134, with
+- Analyzer and generator diagnostics UCF001 and UCF100–UCF155, with
   [help pages](https://karl-sjogren.github.io/Shorthand.UmbracoCodeFirst/docs/analyzers) and code fixes for many of them (see the
   [analyzer overview](https://karl-sjogren.github.io/Shorthand.UmbracoCodeFirst/docs/analyzers))
 

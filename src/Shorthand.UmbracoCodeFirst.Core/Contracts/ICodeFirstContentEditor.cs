@@ -35,8 +35,8 @@ public interface ICodeFirstContentEditor {
     CodeFirstSaveResult SaveValidated(CodeFirstWritableContent writable);
 
     /// <summary>
-    /// Saves and publishes the item: <see cref="CodeFirstWritableContent.Culture"/> when it is set and the content
-    /// type varies by culture, otherwise every culture.
+    /// Saves and publishes the item. When the content type varies by culture, publishes
+    /// <see cref="CodeFirstWritableContent.Culture"/>, or every culture the item has a name in when it is not set.
     /// </summary>
     CodeFirstSaveResult SaveAndPublish(CodeFirstWritableContent writable);
 }

@@ -47,8 +47,11 @@ the type Umbraco stores:
 | -------- | ------------- |
 | Data Type using `UmbracoEditors.DocumentPicker` (`Umbraco.ContentPicker`) | `GuidUdi?` |
 | Data Type using `UmbracoEditors.ContentPicker` (`Umbraco.MultiNodeTreePicker`) | `IReadOnlyList<GuidUdi>?`, stored comma-separated |
-| Declared as `string`, a number, `bool`, `DateTime`, `DateTimeOffset` or `Guid` | the declared type; reference types are always nullable |
+| Declared as `string`, a number, `bool`, `DateTime`, `DateTimeOffset` or `Guid` | the declared type, always nullable |
 | Anything else: media pickers, block editors, rich text, tags, other pickers | `object?`, the raw stored value |
+
+Every writable type is nullable, value types included, even when the published model's property is not: an
+item that has no value reads as `null`, and setting a property to `null` clears the stored value.
 
 The editor is known only for code-first Data Types; a property that uses `DataTypeKey` is typed from its
 declared type.
@@ -63,7 +66,7 @@ Namespace `Shorthand.UmbracoCodeFirst.Contracts`, registered as a singleton by t
 | `TWritable? Create<TWritable>(string name, Guid? parentKey, string? culture)` | Creates an unsaved item under a document (or element folder for Element Types), or at the root when `parentKey` is `null`. Returns `null` when the content type or parent does not exist. |
 | `CodeFirstSaveResult Save(CodeFirstWritableContent writable)` | Saves without publishing or validating. |
 | `CodeFirstSaveResult SaveValidated(CodeFirstWritableContent writable)` | Validates like publishing does (mandatory, regex and editor validation) and saves only when the item is valid. Validates `Culture` plus invariant properties when the content type varies by culture and a culture is set, otherwise every culture. An invalid item is not saved, and the result has status `PropertyValidationError`. |
-| `CodeFirstSaveResult SaveAndPublish(CodeFirstWritableContent writable)` | Saves and publishes `Culture` when the content type varies by culture, otherwise every culture. |
+| `CodeFirstSaveResult SaveAndPublish(CodeFirstWritableContent writable)` | Saves and publishes. When the content type varies by culture, publishes `Culture`, or every culture the item has a name in when `Culture` is not set. |
 
 `CodeFirstSaveResult` (namespace `Shorthand.UmbracoCodeFirst.Editing`) has `Success`, `Status` (Umbraco's
 result type, such as `FailedPublishContentInvalid`, or `PropertyValidationError` from `SaveValidated`) and `Messages` (Umbraco's event messages and the aliases of
