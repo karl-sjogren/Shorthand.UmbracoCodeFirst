@@ -136,8 +136,8 @@ open the documentation for the rule.
 | [UCF153](ucf153.md) | Duplicate property sort order | Warning | Analyzer | Yes |
 | [UCF154](ucf154.md) | Property not declared in sort order | Info | Analyzer | Yes |
 | [UCF155](ucf155.md) | Member conflicts with the generated writable model | Warning | Analyzer | No |
-| [UCF156](ucf156.md) | Invalid key | Error | Analyzer | No |
-| [UCF157](ucf157.md) | Duplicate key | Error | Analyzer | No |
+| [UCF156](ucf156.md) | Invalid key | Error | Analyzer | Yes |
+| [UCF157](ucf157.md) | Duplicate key | Error | Analyzer | Yes |
 
 Code fixes for source generator diagnostics are provided by the analyzer package, so they appear in the
 IDE like any other code fix.
