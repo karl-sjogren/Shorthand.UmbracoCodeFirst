@@ -12,8 +12,9 @@ aliases. You get, create and save writable models with `ICodeFirstContentEditor`
 
 :::note
 This is a prototype. Only some property editors have typed values yet (see [Value types](#value-types)), and
-saving goes straight to Umbraco's `IContentService` / `IElementService`, so mandatory and regex validation is
-not applied until the item is published.
+saving goes straight to Umbraco's `IContentService` / `IElementService`. `Save` does not validate; use
+`SaveValidated` to apply mandatory, regex and editor validation before saving. Neither applies the rules of
+Umbraco's `IContentEditingService`, such as user permissions and allowed child types.
 :::
 
 ```csharp snippet="Reference/Services/ContentEditingExamples.cs#content-editor" title="Services/ContentEditingExamples.cs"
@@ -60,11 +61,12 @@ Namespace `Shorthand.UmbracoCodeFirst.Contracts`, registered as a singleton by t
 | ------ | ----------- |
 | `TWritable? Get<TWritable>(Guid key, string? culture)` | Gets the item. Returns `null` when it does not exist or is of another content type. Element Types are read from the element library. |
 | `TWritable? Create<TWritable>(string name, Guid? parentKey, string? culture)` | Creates an unsaved item under a document (or element folder for Element Types), or at the root when `parentKey` is `null`. Returns `null` when the content type or parent does not exist. |
-| `CodeFirstSaveResult Save(CodeFirstWritableContent writable)` | Saves without publishing. |
+| `CodeFirstSaveResult Save(CodeFirstWritableContent writable)` | Saves without publishing or validating. |
+| `CodeFirstSaveResult SaveValidated(CodeFirstWritableContent writable)` | Validates like publishing does (mandatory, regex and editor validation) and saves only when the item is valid. Validates `Culture` plus invariant properties when the content type varies by culture and a culture is set, otherwise every culture. An invalid item is not saved, and the result has status `PropertyValidationError`. |
 | `CodeFirstSaveResult SaveAndPublish(CodeFirstWritableContent writable)` | Saves and publishes `Culture` when the content type varies by culture, otherwise every culture. |
 
 `CodeFirstSaveResult` (namespace `Shorthand.UmbracoCodeFirst.Editing`) has `Success`, `Status` (Umbraco's
-result type, such as `FailedPublishContentInvalid`) and `Messages` (Umbraco's event messages and the aliases of
+result type, such as `FailedPublishContentInvalid`, or `PropertyValidationError` from `SaveValidated`) and `Messages` (Umbraco's event messages and the aliases of
 invalid properties).
 
 The Backoffice package adds two extension methods in `Shorthand.UmbracoCodeFirst.Backoffice.Extensions`:

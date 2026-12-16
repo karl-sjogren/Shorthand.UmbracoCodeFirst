@@ -27,6 +27,14 @@ public interface ICodeFirstContentEditor {
     CodeFirstSaveResult Save(CodeFirstWritableContent writable);
 
     /// <summary>
+    /// Validates the item like publishing does (mandatory, regex and editor validation) and saves it only when it
+    /// is valid; otherwise returns a failed result with status <c>PropertyValidationError</c> and the invalid
+    /// properties. Validates <see cref="CodeFirstWritableContent.Culture"/> and invariant properties when the
+    /// content type varies by culture and a culture is set, otherwise every culture.
+    /// </summary>
+    CodeFirstSaveResult SaveValidated(CodeFirstWritableContent writable);
+
+    /// <summary>
     /// Saves and publishes the item: <see cref="CodeFirstWritableContent.Culture"/> when it is set and the content
     /// type varies by culture, otherwise every culture.
     /// </summary>

@@ -3,6 +3,7 @@ using Shorthand.UmbracoCodeFirst.Editing;
 using Umbraco.Cms.Core.Events;
 using Umbraco.Cms.Core.Models;
 using Umbraco.Cms.Core.Services;
+using Umbraco.Cms.Core.Services.OperationStatus;
 using Umbraco.Extensions;
 
 namespace Shorthand.UmbracoCodeFirst.Backoffice.Editing;
@@ -11,7 +12,9 @@ internal sealed class CodeFirstContentEditor(
         IContentService contentService,
         IElementService elementService,
         IContentTypeService contentTypeService,
-        IIdKeyMap idKeyMap) : ICodeFirstContentEditor {
+        IIdKeyMap idKeyMap,
+        IPropertyValidationService propertyValidationService,
+        ICultureImpactFactory cultureImpactFactory) : ICodeFirstContentEditor {
     private static readonly string[] _allCultures = ["*"];
 
     public TWritable? Get<TWritable>(Guid key, string? culture)
@@ -64,6 +67,19 @@ internal sealed class CodeFirstContentEditor(
         return ToSaveResult(result.Success, result.Result.ToString(), result.EventMessages, []);
     }
 
+    public CodeFirstSaveResult SaveValidated(CodeFirstWritableContent writable) {
+        var content = GetContent(writable);
+        var impact = GetCultureImpact(writable, content);
+        if(!propertyValidationService.IsPropertyDataValid(content, out var invalidProperties, impact)) {
+            return new CodeFirstSaveResult(
+                false,
+                nameof(ContentEditingOperationStatus.PropertyValidationError),
+                [.. GetInvalidPropertyMessages(invalidProperties)]);
+        }
+
+        return Save(writable);
+    }
+
     public CodeFirstSaveResult SaveAndPublish(CodeFirstWritableContent writable) {
         var content = GetContent(writable);
         var cultures = writable.Culture is not null && content.ContentType.VariesByCulture()
@@ -75,11 +91,23 @@ internal sealed class CodeFirstContentEditor(
             var other => throw new InvalidOperationException($"Cannot publish content of type '{other.GetType()}'.")
         };
 
-        var invalidProperties = result.InvalidProperties?
-            .Select(property => $"Invalid property: {property.Alias}")
-            ?? [];
+        var invalidProperties = GetInvalidPropertyMessages(result.InvalidProperties ?? []);
         return ToSaveResult(result.Success, result.Result.ToString(), result.EventMessages, invalidProperties);
     }
+
+    // Mirrors SaveAndPublish: the writable model's culture plus invariant properties, or every culture.
+    private CultureImpact GetCultureImpact(CodeFirstWritableContent writable, IPublishableContentBase content) {
+        if(!content.ContentType.VariesByCulture()) {
+            return cultureImpactFactory.ImpactInvariant();
+        }
+
+        return writable.Culture is null
+            ? cultureImpactFactory.ImpactAll()
+            : cultureImpactFactory.ImpactExplicit(writable.Culture, includeInvariantForVariant: true);
+    }
+
+    private static IEnumerable<string> GetInvalidPropertyMessages(IEnumerable<IProperty> properties) =>
+        properties.Select(property => $"Invalid property: {property.Alias}");
 
     private static IPublishableContentBase GetContent(CodeFirstWritableContent writable) {
         if(writable.Values is not UmbracoContentValues values) {

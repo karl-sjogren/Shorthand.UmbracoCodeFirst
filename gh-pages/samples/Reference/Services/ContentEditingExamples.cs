@@ -29,8 +29,9 @@ public sealed class ArticleImport(ICodeFirstContentEditor editor) {
             return null;
         }
 
+        // SaveValidated checks mandatory and regex rules and saves only a valid article.
         article.Title = title;
-        return editor.Save(article);
+        return editor.SaveValidated(article);
     }
 }
 // </snippet:content-editor>

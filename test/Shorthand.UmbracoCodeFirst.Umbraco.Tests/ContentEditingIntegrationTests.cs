@@ -86,6 +86,56 @@ public class ContentEditingIntegrationTests(UmbracoIntegrationFixture fixture) :
         result.Messages.ShouldContain(message => message.Contains(BlogPost.PropertyAliases.MainHeading, StringComparison.Ordinal));
     }
 
+    [Theory]
+    [InlineData(false, true, "mainHeading")]
+    [InlineData(true, false, "publishDate")]
+    public async Task SaveValidated_MissingMandatoryValue_DoesNotSave_Async(bool setHeading, bool setPublishDate, string invalidAlias) {
+        // Arrange
+        EnsureEnabled();
+        using var scope = fixture.Services.CreateScope();
+        await LanguageIntegrationTests.SynchronizeSampleAsync(scope.ServiceProvider);
+        var editor = scope.ServiceProvider.GetRequiredService<ICodeFirstContentEditor>();
+        var contentService = scope.ServiceProvider.GetRequiredService<IContentService>();
+        var post = editor.Create<BlogPost.Writable>("Validated post", null, "en-US").ShouldNotBeNull();
+        if(setHeading) {
+            post.MainHeading = "English heading";
+        }
+
+        if(setPublishDate) {
+            post.PublishDate = new DateTime(2026, 12, 16, 0, 0, 0, DateTimeKind.Unspecified);
+        }
+
+        // Act
+        var result = editor.SaveValidated(post);
+
+        // Assert
+        result.Success.ShouldBeFalse();
+        result.Status.ShouldBe("PropertyValidationError");
+        result.Messages.ShouldContain($"Invalid property: {invalidAlias}");
+        contentService.GetById(post.Key).ShouldBeNull();
+    }
+
+    [Fact]
+    public async Task SaveValidated_ValidDocument_Saves_Async() {
+        // Arrange
+        EnsureEnabled();
+        using var scope = fixture.Services.CreateScope();
+        await LanguageIntegrationTests.SynchronizeSampleAsync(scope.ServiceProvider);
+        var editor = scope.ServiceProvider.GetRequiredService<ICodeFirstContentEditor>();
+        var contentService = scope.ServiceProvider.GetRequiredService<IContentService>();
+        var post = editor.Create<BlogPost.Writable>("Validated post", null, "en-US").ShouldNotBeNull();
+        post.MainHeading = "English heading";
+        post.PublishDate = new DateTime(2026, 12, 16, 0, 0, 0, DateTimeKind.Unspecified);
+
+        // Act
+        var result = editor.SaveValidated(post);
+
+        // Assert
+        result.Success.ShouldBeTrue(string.Join(", ", result.Messages));
+        contentService.GetById(post.Key).ShouldNotBeNull().GetValue<string>(BlogPost.PropertyAliases.MainHeading, "en-US")
+            .ShouldBe("English heading");
+    }
+
     [Fact]
     public async Task Get_KeyOfOtherContentType_ReturnsNull_Async() {
         // Arrange

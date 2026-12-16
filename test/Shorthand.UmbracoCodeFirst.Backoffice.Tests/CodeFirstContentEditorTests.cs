@@ -14,6 +14,8 @@ public class CodeFirstContentEditorTests {
     private readonly IElementService _elementService = A.Fake<IElementService>();
     private readonly IContentTypeService _contentTypeService = A.Fake<IContentTypeService>();
     private readonly IIdKeyMap _idKeyMap = A.Fake<IIdKeyMap>();
+    private readonly IPropertyValidationService _propertyValidationService = A.Fake<IPropertyValidationService>();
+    private readonly ICultureImpactFactory _cultureImpactFactory = A.Fake<ICultureImpactFactory>();
 
     [Fact]
     public void Get_DocumentOfMatchingType_WrapsIt() {
@@ -148,8 +150,78 @@ public class CodeFirstContentEditorTests {
             .MustHaveHappenedOnceExactly();
     }
 
+    [Fact]
+    public void SaveValidated_InvalidProperties_DoesNotSaveAndListsThem() {
+        // Arrange
+        var content = CreateContent<IContent>("page");
+        A.CallTo(() => _contentService.GetById(content.Key)).Returns(content);
+        var invalid = A.Fake<IProperty>();
+        A.CallTo(() => invalid.Alias).Returns("title");
+        IProperty[] ignored;
+        A.CallTo(() => _propertyValidationService.IsPropertyDataValid(content, out ignored, A<CultureImpact?>._))
+            .Returns(false)
+            .AssignsOutAndRefParameters((object)new[] { invalid });
+        var editor = CreateEditor();
+        var writable = editor.Get<PageWritable>(content.Key, null)!;
+
+        // Act
+        var result = editor.SaveValidated(writable);
+
+        // Assert
+        result.Success.ShouldBeFalse();
+        result.Status.ShouldBe("PropertyValidationError");
+        result.Messages.ShouldBe(["Invalid property: title"]);
+        A.CallTo(() => _contentService.Save(A<IContent>._, A<int?>._, A<ContentScheduleCollection?>._)).MustNotHaveHappened();
+    }
+
+    [Fact]
+    public void SaveValidated_ValidProperties_Saves() {
+        // Arrange
+        var content = CreateContent<IContent>("page");
+        A.CallTo(() => _contentService.GetById(content.Key)).Returns(content);
+        IProperty[] ignored;
+        A.CallTo(() => _propertyValidationService.IsPropertyDataValid(content, out ignored, A<CultureImpact?>._))
+            .Returns(true)
+            .AssignsOutAndRefParameters((object)Array.Empty<IProperty>());
+        A.CallTo(() => _contentService.Save(content, A<int?>._, A<ContentScheduleCollection?>._))
+            .Returns(new OperationResult(OperationResultType.Success, new EventMessages()));
+        var editor = CreateEditor();
+        var writable = editor.Get<PageWritable>(content.Key, null)!;
+
+        // Act
+        var result = editor.SaveValidated(writable);
+
+        // Assert
+        result.Success.ShouldBeTrue();
+        A.CallTo(() => _contentService.Save(content, A<int?>._, A<ContentScheduleCollection?>._)).MustHaveHappenedOnceExactly();
+    }
+
+    [Theory]
+    [InlineData(ContentVariation.Nothing, "sv-SE", "invariant")]
+    [InlineData(ContentVariation.Culture, "sv-SE", "explicit")]
+    [InlineData(ContentVariation.Culture, null, "all")]
+    public void SaveValidated_Culture_ValidatesExpectedImpact(ContentVariation variation, string? culture, string expectedImpact) {
+        // Arrange
+        var content = CreateContent<IContent>("page", variation);
+        A.CallTo(() => _contentService.GetById(content.Key)).Returns(content);
+        IProperty[] ignored;
+        A.CallTo(() => _propertyValidationService.IsPropertyDataValid(content, out ignored, A<CultureImpact?>._))
+            .Returns(false)
+            .AssignsOutAndRefParameters((object)Array.Empty<IProperty>());
+        var editor = CreateEditor();
+        var writable = editor.Get<PageWritable>(content.Key, culture)!;
+
+        // Act
+        editor.SaveValidated(writable);
+
+        // Assert
+        A.CallTo(() => _cultureImpactFactory.ImpactInvariant()).MustHaveHappened(expectedImpact == "invariant" ? 1 : 0, Times.Exactly);
+        A.CallTo(() => _cultureImpactFactory.ImpactExplicit("sv-SE", true)).MustHaveHappened(expectedImpact == "explicit" ? 1 : 0, Times.Exactly);
+        A.CallTo(() => _cultureImpactFactory.ImpactAll()).MustHaveHappened(expectedImpact == "all" ? 1 : 0, Times.Exactly);
+    }
+
     private CodeFirstContentEditor CreateEditor() =>
-        new(_contentService, _elementService, _contentTypeService, _idKeyMap);
+        new(_contentService, _elementService, _contentTypeService, _idKeyMap, _propertyValidationService, _cultureImpactFactory);
 
     private static T CreateContent<T>(string contentTypeAlias, ContentVariation variation = ContentVariation.Nothing)
             where T : class, IPublishableContentBase {
