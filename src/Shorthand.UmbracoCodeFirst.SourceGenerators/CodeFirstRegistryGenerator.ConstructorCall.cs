@@ -5,8 +5,13 @@ public sealed partial class CodeFirstRegistryGenerator {
     /// Builds a <c>new T(...)</c> expression that is written with one named argument per line,
     /// so the generated code stays readable when it is inspected while debugging.
     /// </summary>
-    private sealed class ConstructorCall(string typeName) {
+    private sealed class ConstructorCall {
         private readonly List<(string Name, Action<IndentedStringBuilder> Write)> _arguments = [];
+        private readonly string _typeName;
+
+        public ConstructorCall(string typeName) {
+            _typeName = typeName;
+        }
 
         /// <summary>Adds an argument that is always written.</summary>
         public ConstructorCall Argument(string name, string value) {
@@ -39,7 +44,7 @@ public sealed partial class CodeFirstRegistryGenerator {
 
         public void WriteTo(IndentedStringBuilder builder) {
             builder.Append("new ");
-            builder.Append(typeName);
+            builder.Append(_typeName);
             builder.Append("(");
             if(_arguments.Count == 0) {
                 builder.Append(")");
@@ -84,14 +89,22 @@ public sealed partial class CodeFirstRegistryGenerator {
         }
     }
 
-    private sealed class CommentedConstructorCall(IReadOnlyList<string> comments, ConstructorCall call) {
+    private sealed class CommentedConstructorCall {
+        private readonly IReadOnlyList<string> _comments;
+        private readonly ConstructorCall _call;
+
+        public CommentedConstructorCall(IReadOnlyList<string> comments, ConstructorCall call) {
+            _comments = comments;
+            _call = call;
+        }
+
         public void WriteTo(IndentedStringBuilder builder) {
-            foreach(var comment in comments) {
+            foreach(var comment in _comments) {
                 builder.Append("// ");
                 builder.AppendLine(comment);
             }
 
-            call.WriteTo(builder);
+            _call.WriteTo(builder);
         }
     }
 }

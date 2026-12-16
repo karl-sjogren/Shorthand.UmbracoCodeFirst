@@ -173,23 +173,42 @@ public class GeneratedSourceCatalogTests {
         return (driver, compilation);
     }
 
-    private sealed class TestAdditionalText(string path, string content) : AdditionalText {
-        public override string Path { get; } = System.IO.Path.GetFullPath(path);
-        public override SourceText GetText(CancellationToken cancellationToken = default) => SourceText.From(content);
+    private sealed class TestAdditionalText : AdditionalText {
+        private readonly string _content;
+
+        public override string Path { get; }
+
+        public TestAdditionalText(string path, string content) {
+            _content = content;
+            Path = System.IO.Path.GetFullPath(path);
+        }
+
+        public override SourceText GetText(CancellationToken cancellationToken = default) => SourceText.From(_content);
     }
 
-    private sealed class TestOptionsProvider(string? configuration) : AnalyzerConfigOptionsProvider {
-        private readonly AnalyzerConfigOptions _options = new TestOptions(configuration);
+    private sealed class TestOptionsProvider : AnalyzerConfigOptionsProvider {
+        private readonly AnalyzerConfigOptions _options;
         public override AnalyzerConfigOptions GlobalOptions => _options;
+
+        public TestOptionsProvider(string? configuration) {
+            _options = new TestOptions(configuration);
+        }
+
         public override AnalyzerConfigOptions GetOptions(SyntaxTree tree) => _options;
         public override AnalyzerConfigOptions GetOptions(AdditionalText textFile) => _options;
     }
 
-    private sealed class TestOptions(string? configuration) : AnalyzerConfigOptions {
+    private sealed class TestOptions : AnalyzerConfigOptions {
+        private string? _configuration;
+
+        public TestOptions(string? configuration) {
+            _configuration = configuration;
+        }
+
         public override bool TryGetValue(string key, out string value) {
             value = key switch {
                 "build_property.MSBuildProjectDirectory" => Path.GetFullPath("site"),
-                "build_property.Configuration" => configuration!,
+                "build_property.Configuration" => _configuration!,
                 _ => null!,
             };
             return value is not null;

@@ -16,7 +16,9 @@ namespace Shorthand.UmbracoCodeFirst.Umbraco.Tests;
 /// </summary>
 [Trait("Category", "Integration")]
 [Collection("Umbraco integration")]
-public class EditorConfigurationKeyIntegrationTests(UmbracoIntegrationFixture fixture) : IClassFixture<UmbracoIntegrationFixture> {
+public class EditorConfigurationKeyIntegrationTests : IClassFixture<UmbracoIntegrationFixture> {
+    private readonly UmbracoIntegrationFixture _fixture;
+
     // The deprecated Multi Node Tree Picker (UmbracoEditors.ContentPicker) must keep working for existing sites.
 #pragma warning disable CS0618
     public static TheoryData<string, Type, string, string, string> RangeCases => new() {
@@ -30,6 +32,11 @@ public class EditorConfigurationKeyIntegrationTests(UmbracoIntegrationFixture fi
         { UmbracoEditors.MemberPickerMultiple.Alias, typeof(MemberPickerMultipleConfiguration), UmbracoEditors.MemberPickerMultiple.UiAlias, "validationLimit", """{"max":2}""" },
         { UmbracoEditors.ContentPicker.Alias, typeof(MultiNodeTreePickerConfiguration), UmbracoEditors.ContentPicker.UiAlias, "validationLimit", """{"max":2}""" },
     };
+
+    public EditorConfigurationKeyIntegrationTests(UmbracoIntegrationFixture fixture) {
+        _fixture = fixture;
+    }
+
 #pragma warning restore CS0618
 
     [Theory]
@@ -41,11 +48,11 @@ public class EditorConfigurationKeyIntegrationTests(UmbracoIntegrationFixture fi
             string expectedKey,
             string expectedJson) {
         // Arrange
-        if(!fixture.IsEnabled) {
+        if(!_fixture.IsEnabled) {
             throw SkipException.ForSkip("Umbraco integration tests are disabled.");
         }
 
-        using var scope = fixture.Services.CreateScope();
+        using var scope = _fixture.Services.CreateScope();
         var services = scope.ServiceProvider;
         var alias = "integrationKeys" + editorAlias.Replace(".", string.Empty, StringComparison.Ordinal);
         var definition = new CodeFirstDefinition(
@@ -70,11 +77,11 @@ public class EditorConfigurationKeyIntegrationTests(UmbracoIntegrationFixture fi
     [Fact]
     public async Task ApplyAsync_RangeSettings_AreReadByUmbracoConfigurationObjects_Async() {
         // Arrange
-        if(!fixture.IsEnabled) {
+        if(!_fixture.IsEnabled) {
             throw SkipException.ForSkip("Umbraco integration tests are disabled.");
         }
 
-        using var scope = fixture.Services.CreateScope();
+        using var scope = _fixture.Services.CreateScope();
         var services = scope.ServiceProvider;
         var store = services.GetRequiredService<ICodeFirstDefinitionStore>();
         var token = TestContext.Current.CancellationToken;
@@ -97,11 +104,11 @@ public class EditorConfigurationKeyIntegrationTests(UmbracoIntegrationFixture fi
     [InlineData("Umbraco.UrlPicker.Single", "Umb.PropertyEditorUi.UrlPicker.Single")]
     public async Task ApplyAsync_NewSinglePicker_IsCreatedWithValidConfiguration_Async(string editorAlias, string uiAlias) {
         // Arrange
-        if(!fixture.IsEnabled) {
+        if(!_fixture.IsEnabled) {
             throw SkipException.ForSkip("Umbraco integration tests are disabled.");
         }
 
-        using var scope = fixture.Services.CreateScope();
+        using var scope = _fixture.Services.CreateScope();
         var services = scope.ServiceProvider;
         var configurationType = editorAlias == UmbracoEditors.MediaPickerSingle.Alias
             ? typeof(MediaPickerSingleConfiguration)
@@ -123,11 +130,11 @@ public class EditorConfigurationKeyIntegrationTests(UmbracoIntegrationFixture fi
     [Fact]
     public async Task ApplyAsync_SingleDropdown_IsCreatedWithItems_Async() {
         // Arrange
-        if(!fixture.IsEnabled) {
+        if(!_fixture.IsEnabled) {
             throw SkipException.ForSkip("Umbraco integration tests are disabled.");
         }
 
-        using var scope = fixture.Services.CreateScope();
+        using var scope = _fixture.Services.CreateScope();
         var services = scope.ServiceProvider;
 
         // Act

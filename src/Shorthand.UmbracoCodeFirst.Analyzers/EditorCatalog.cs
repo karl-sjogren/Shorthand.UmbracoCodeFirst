@@ -115,7 +115,12 @@ internal sealed class EditorCatalog {
             : null;
 }
 
-internal sealed class EditorMetadata(string alias, string returnType) {
-    public string Alias { get; } = alias;
-    public string ReturnType { get; } = returnType;
+internal sealed class EditorMetadata {
+    public string Alias { get; }
+    public string ReturnType { get; }
+
+    public EditorMetadata(string alias, string returnType) {
+        Alias = alias;
+        ReturnType = returnType;
+    }
 }

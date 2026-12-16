@@ -18,10 +18,15 @@ internal interface ICodeFirstLanguageDefinitionStore {
 /// Languages are never deleted, and an existing default is never unset: declaring another language as the
 /// default moves the default instead.
 /// </summary>
-internal sealed class CodeFirstLanguageDefinitionStore(
-    ILanguageService languageService,
-    IKeyValueService keyValueService) : ICodeFirstLanguageDefinitionStore {
+internal sealed class CodeFirstLanguageDefinitionStore : ICodeFirstLanguageDefinitionStore {
     internal const string OwnershipKeyPrefix = "shorthand.umbraco-codefirst:language:";
+    private readonly ILanguageService _languageService;
+    private readonly IKeyValueService _keyValueService;
+
+    public CodeFirstLanguageDefinitionStore(ILanguageService languageService, IKeyValueService keyValueService) {
+        _languageService = languageService;
+        _keyValueService = keyValueService;
+    }
 
     public async Task<SynchronizationStatus> ApplyAsync(
             CodeFirstDefinition definition,
@@ -32,9 +37,9 @@ internal sealed class CodeFirstLanguageDefinitionStore(
         var explicitName = GetExplicitName(definition);
         var ownershipKey = OwnershipKey(culture.Name);
 
-        var existing = await languageService.GetAsync(culture.Name);
+        var existing = await _languageService.GetAsync(culture.Name);
         if(existing is null) {
-            var created = await languageService.CreateAsync(
+            var created = await _languageService.CreateAsync(
                 new Language(culture.Name, explicitName ?? culture.EnglishName) {
                     IsDefault = settings.IsDefault,
                     IsMandatory = settings.IsMandatory,
@@ -45,11 +50,11 @@ internal sealed class CodeFirstLanguageDefinitionStore(
                 throw new InvalidOperationException($"Could not create language '{definition.Alias}': {created.Status}.");
             }
 
-            keyValueService.SetValue(ownershipKey, OwnershipValue(created.Result));
+            _keyValueService.SetValue(ownershipKey, OwnershipValue(created.Result));
             return SynchronizationStatus.Created;
         }
 
-        var owned = string.Equals(keyValueService.GetValue(ownershipKey), OwnershipValue(existing), StringComparison.Ordinal);
+        var owned = string.Equals(_keyValueService.GetValue(ownershipKey), OwnershipValue(existing), StringComparison.Ordinal);
         var changed = false;
 
         // Without an explicit name the name is only chosen on creation: the culture's English name comes from
@@ -75,14 +80,14 @@ internal sealed class CodeFirstLanguageDefinitionStore(
         }
 
         if(changed) {
-            var updated = await languageService.UpdateAsync(existing, UmbracoConstants.Security.SuperUserKey);
+            var updated = await _languageService.UpdateAsync(existing, UmbracoConstants.Security.SuperUserKey);
             if(!updated.Success) {
                 throw new InvalidOperationException($"Could not update language '{definition.Alias}': {updated.Status}.");
             }
         }
 
         if(!owned) {
-            keyValueService.SetValue(ownershipKey, OwnershipValue(existing));
+            _keyValueService.SetValue(ownershipKey, OwnershipValue(existing));
         }
 
         return changed ? SynchronizationStatus.Updated : SynchronizationStatus.Unchanged;

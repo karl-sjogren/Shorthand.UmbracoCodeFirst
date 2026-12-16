@@ -8,18 +8,34 @@ using Umbraco.Extensions;
 
 namespace Shorthand.UmbracoCodeFirst.Backoffice.Editing;
 
-internal sealed class CodeFirstContentEditor(
-        IContentService contentService,
-        IElementService elementService,
-        IContentTypeService contentTypeService,
-        IIdKeyMap idKeyMap,
-        IPropertyValidationService propertyValidationService,
-        ICultureImpactFactory cultureImpactFactory) : ICodeFirstContentEditor {
+internal sealed class CodeFirstContentEditor : ICodeFirstContentEditor {
+    private readonly IContentService _contentService;
+    private readonly IElementService _elementService;
+    private readonly IContentTypeService _contentTypeService;
+    private readonly IIdKeyMap _idKeyMap;
+    private readonly IPropertyValidationService _propertyValidationService;
+    private readonly ICultureImpactFactory _cultureImpactFactory;
+
+    public CodeFirstContentEditor(
+            IContentService contentService,
+            IElementService elementService,
+            IContentTypeService contentTypeService,
+            IIdKeyMap idKeyMap,
+            IPropertyValidationService propertyValidationService,
+            ICultureImpactFactory cultureImpactFactory) {
+        _contentService = contentService;
+        _elementService = elementService;
+        _contentTypeService = contentTypeService;
+        _idKeyMap = idKeyMap;
+        _propertyValidationService = propertyValidationService;
+        _cultureImpactFactory = cultureImpactFactory;
+    }
+
     public TWritable? Get<TWritable>(Guid key, string? culture)
             where TWritable : CodeFirstWritableContent, ICodeFirstWritable<TWritable> {
         IPublishableContentBase? content = TWritable.IsElement
-            ? elementService.GetByIds([key]).FirstOrDefault()
-            : contentService.GetById(key);
+            ? _elementService.GetByIds([key]).FirstOrDefault()
+            : _contentService.GetById(key);
         if(content is null || !string.Equals(content.ContentType.Alias, TWritable.ContentTypeAlias, StringComparison.Ordinal)) {
             return null;
         }
@@ -29,7 +45,7 @@ internal sealed class CodeFirstContentEditor(
 
     public TWritable? Create<TWritable>(string name, Guid? parentKey, string? culture)
             where TWritable : CodeFirstWritableContent, ICodeFirstWritable<TWritable> {
-        var contentType = contentTypeService.Get(TWritable.ContentTypeAlias);
+        var contentType = _contentTypeService.Get(TWritable.ContentTypeAlias);
         if(contentType is null) {
             return null;
         }
@@ -37,7 +53,7 @@ internal sealed class CodeFirstContentEditor(
         var parentObjectType = TWritable.IsElement ? UmbracoObjectTypes.ElementContainer : UmbracoObjectTypes.Document;
         var parentId = UmbracoConstants.System.Root;
         if(parentKey is Guid key) {
-            var attempt = idKeyMap.GetIdForKey(key, parentObjectType);
+            var attempt = _idKeyMap.GetIdForKey(key, parentObjectType);
             if(!attempt.Success) {
                 return null;
             }
@@ -47,7 +63,7 @@ internal sealed class CodeFirstContentEditor(
 
         IPublishableContentBase content = TWritable.IsElement
             ? new Element(name, parentId, contentType)
-            : contentService.Create(name, parentId, contentType);
+            : _contentService.Create(name, parentId, contentType);
         if(culture is not null && contentType.VariesByCulture()) {
             content.SetCultureName(name, culture);
         }
@@ -57,8 +73,8 @@ internal sealed class CodeFirstContentEditor(
 
     public CodeFirstSaveResult Save(CodeFirstWritableContent writable) {
         var result = GetContent(writable) switch {
-            IContent content => contentService.Save(content),
-            IElement element => elementService.Save(element),
+            IContent content => _contentService.Save(content),
+            IElement element => _elementService.Save(element),
             var other => throw new InvalidOperationException($"Cannot save content of type '{other.GetType()}'.")
         };
 
@@ -68,7 +84,7 @@ internal sealed class CodeFirstContentEditor(
     public CodeFirstSaveResult SaveValidated(CodeFirstWritableContent writable) {
         var content = GetContent(writable);
         var impact = GetCultureImpact(writable, content);
-        if(!propertyValidationService.IsPropertyDataValid(content, out var invalidProperties, impact)) {
+        if(!_propertyValidationService.IsPropertyDataValid(content, out var invalidProperties, impact)) {
             return new CodeFirstSaveResult(
                 false,
                 nameof(ContentEditingOperationStatus.PropertyValidationError),
@@ -82,8 +98,8 @@ internal sealed class CodeFirstContentEditor(
         var content = GetContent(writable);
         var cultures = GetCulturesToPublish(writable, content);
         var result = content switch {
-            IContent document => contentService.SaveAndPublish(document, cultures),
-            IElement element => elementService.SaveAndPublish(element, cultures),
+            IContent document => _contentService.SaveAndPublish(document, cultures),
+            IElement element => _elementService.SaveAndPublish(element, cultures),
             var other => throw new InvalidOperationException($"Cannot publish content of type '{other.GetType()}'.")
         };
 
@@ -104,12 +120,12 @@ internal sealed class CodeFirstContentEditor(
     // Mirrors SaveAndPublish: the writable model's culture plus invariant properties, or every culture.
     private CultureImpact GetCultureImpact(CodeFirstWritableContent writable, IPublishableContentBase content) {
         if(!content.ContentType.VariesByCulture()) {
-            return cultureImpactFactory.ImpactInvariant();
+            return _cultureImpactFactory.ImpactInvariant();
         }
 
         return writable.Culture is null
-            ? cultureImpactFactory.ImpactAll()
-            : cultureImpactFactory.ImpactExplicit(writable.Culture, includeInvariantForVariant: true);
+            ? _cultureImpactFactory.ImpactAll()
+            : _cultureImpactFactory.ImpactExplicit(writable.Culture, includeInvariantForVariant: true);
     }
 
     private static IEnumerable<string> GetInvalidPropertyMessages(IEnumerable<IProperty> properties) =>

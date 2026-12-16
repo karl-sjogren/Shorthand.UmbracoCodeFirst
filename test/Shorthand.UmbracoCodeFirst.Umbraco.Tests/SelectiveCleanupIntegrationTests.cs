@@ -14,19 +14,24 @@ namespace Shorthand.UmbracoCodeFirst.Umbraco.Tests;
 
 [Trait("Category", "Integration")]
 [Collection("Umbraco integration")]
-public class SelectiveCleanupIntegrationTests(UmbracoIntegrationFixture fixture) : IClassFixture<UmbracoIntegrationFixture> {
+public class SelectiveCleanupIntegrationTests : IClassFixture<UmbracoIntegrationFixture> {
     private const string _dataTypeAlias = "integrationSelectiveCleanupText";
     private const string _documentAlias = "integrationSelectiveCleanupPage";
     private const string _propertyAlias = "integrationSelectiveCleanupHeading";
+    private readonly UmbracoIntegrationFixture _fixture;
+
+    public SelectiveCleanupIntegrationTests(UmbracoIntegrationFixture fixture) {
+        _fixture = fixture;
+    }
 
     [Fact]
     public async Task ApplyAsync_OneOfTwoHandAddedPropertiesSelected_RemovesOnlyThatProperty_Async() {
         // Arrange
-        if(!fixture.IsEnabled) {
+        if(!_fixture.IsEnabled) {
             throw SkipException.ForSkip("Umbraco integration tests are disabled.");
         }
 
-        using var scope = fixture.Services.CreateScope();
+        using var scope = _fixture.Services.CreateScope();
         var services = scope.ServiceProvider;
         var store = services.GetRequiredService<ICodeFirstDefinitionStore>();
         var contentTypeService = services.GetRequiredService<IContentTypeService>();
@@ -99,8 +104,11 @@ public class SelectiveCleanupIntegrationTests(UmbracoIntegrationFixture fixture)
             A.Fake<IWebhookService>(), keyValueService);
     }
 
-    private sealed class TestRegistry(IReadOnlyList<CodeFirstDefinition> definitions)
-        : ICodeFirstDefinitionRegistry {
-        public IReadOnlyList<CodeFirstDefinition> Definitions { get; } = definitions;
+    private sealed class TestRegistry : ICodeFirstDefinitionRegistry {
+        public IReadOnlyList<CodeFirstDefinition> Definitions { get; }
+
+        public TestRegistry(IReadOnlyList<CodeFirstDefinition> definitions) {
+            Definitions = definitions;
+        }
     }
 }

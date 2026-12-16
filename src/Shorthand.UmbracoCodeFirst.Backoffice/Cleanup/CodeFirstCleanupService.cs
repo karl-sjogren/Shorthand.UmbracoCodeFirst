@@ -7,52 +7,71 @@ using Umbraco.Cms.Core.Services.OperationStatus;
 
 namespace Shorthand.UmbracoCodeFirst.Backoffice.Cleanup;
 
-internal sealed class CodeFirstCleanupService(
-        ICodeFirstDefinitionRegistry registry,
-        IDataTypeService dataTypeService,
-        IContentTypeService contentTypeService,
-        IMediaTypeService mediaTypeService,
-        IMemberTypeService memberTypeService,
-        ICodeFirstOwnershipStore ownershipStore,
-        IWebhookService webhookService,
-        IKeyValueService keyValueService) : ICodeFirstCleanupService {
+internal sealed class CodeFirstCleanupService : ICodeFirstCleanupService {
     private const string _ownershipKey = "shorthand.umbraco-codefirst";
+    private readonly ICodeFirstDefinitionRegistry _registry;
+    private readonly IDataTypeService _dataTypeService;
+    private readonly IContentTypeService _contentTypeService;
+    private readonly IMediaTypeService _mediaTypeService;
+    private readonly IMemberTypeService _memberTypeService;
+    private readonly ICodeFirstOwnershipStore _ownershipStore;
+    private readonly IWebhookService _webhookService;
+    private readonly IKeyValueService _keyValueService;
+
+    public CodeFirstCleanupService(
+            ICodeFirstDefinitionRegistry registry,
+            IDataTypeService dataTypeService,
+            IContentTypeService contentTypeService,
+            IMediaTypeService mediaTypeService,
+            IMemberTypeService memberTypeService,
+            ICodeFirstOwnershipStore ownershipStore,
+            IWebhookService webhookService,
+            IKeyValueService keyValueService) {
+        _registry = registry;
+        _dataTypeService = dataTypeService;
+        _contentTypeService = contentTypeService;
+        _mediaTypeService = mediaTypeService;
+        _memberTypeService = memberTypeService;
+        _ownershipStore = ownershipStore;
+        _webhookService = webhookService;
+        _keyValueService = keyValueService;
+    }
 
     public async Task<CodeFirstCleanupResponse> PreviewAsync() {
-        var dataTypes = (await dataTypeService.GetAllAsync()).ToArray();
+        var dataTypes = (await _dataTypeService.GetAllAsync()).ToArray();
 
-        var documentTypes = contentTypeService.GetAll()
-            .Concat(registry.Definitions
+        var documentTypes = _contentTypeService.GetAll()
+            .Concat(_registry.Definitions
                 .Where(definition => definition.Kind == CodeFirstDefinitionKind.DocumentType)
-                .Select(definition => contentTypeService.Get(definition.Alias))
+                .Select(definition => _contentTypeService.Get(definition.Alias))
                 .OfType<IContentType>())
             .GroupBy(contentType => contentType.Alias, StringComparer.OrdinalIgnoreCase)
             .Select(group => group.First())
             .ToArray();
 
-        var mediaTypes = mediaTypeService.GetAll().ToArray();
+        var mediaTypes = _mediaTypeService.GetAll().ToArray();
 
-        var memberTypes = memberTypeService.GetAll().ToArray();
+        var memberTypes = _memberTypeService.GetAll().ToArray();
 
-        var dataTypeAliases = registry.Definitions
+        var dataTypeAliases = _registry.Definitions
             .Where(definition => definition.Kind == CodeFirstDefinitionKind.DataType)
             .Select(definition => definition.Alias)
-            .Concat(registry.Definitions
+            .Concat(_registry.Definitions
                 .Where(definition => definition.Settings?.Collection is not null)
                 .Select(definition => CodeFirstCollectionSettings.GetDataTypeAlias(definition.Kind, definition.Alias)))
             .ToHashSet(StringComparer.OrdinalIgnoreCase);
 
-        var documentTypeAliases = registry.Definitions
+        var documentTypeAliases = _registry.Definitions
             .Where(definition => definition.Kind == CodeFirstDefinitionKind.DocumentType)
             .Select(definition => definition.Alias)
             .ToHashSet(StringComparer.OrdinalIgnoreCase);
 
-        var mediaTypeAliases = registry.Definitions
+        var mediaTypeAliases = _registry.Definitions
             .Where(definition => definition.Kind == CodeFirstDefinitionKind.MediaType)
             .Select(definition => definition.Alias)
             .ToHashSet(StringComparer.OrdinalIgnoreCase);
 
-        var memberTypeAliases = registry.Definitions
+        var memberTypeAliases = _registry.Definitions
             .Where(definition => definition.Kind == CodeFirstDefinitionKind.MemberType)
             .Select(definition => definition.Alias)
             .ToHashSet(StringComparer.OrdinalIgnoreCase);
@@ -70,7 +89,7 @@ internal sealed class CodeFirstCleanupService(
             if(!TryGetOwnedAlias(documentType.Description, out var alias)
                 || alias is null) {
                 alias = documentType.Alias;
-                if(ownershipStore.Get(alias, documentType.Key) is null) {
+                if(_ownershipStore.Get(alias, documentType.Key) is null) {
                     continue;
                 }
             }
@@ -80,7 +99,7 @@ internal sealed class CodeFirstCleanupService(
                 continue;
             }
 
-            var definition = registry.Definitions.Single(
+            var definition = _registry.Definitions.Single(
                 candidate => candidate.Kind == CodeFirstDefinitionKind.DocumentType
                     && string.Equals(candidate.Alias, alias, StringComparison.OrdinalIgnoreCase));
 
@@ -104,19 +123,19 @@ internal sealed class CodeFirstCleanupService(
     // Owned webhooks are recorded in the key/value store by alias; one whose alias is no longer declared is
     // obsolete. A record whose webhook was already deleted in the backoffice has nothing left to clean up.
     private async Task AddWebhookCleanupItemsAsync(List<CodeFirstCleanupItem> items) {
-        var webhookAliases = registry.Definitions
+        var webhookAliases = _registry.Definitions
             .Where(definition => definition.Kind == CodeFirstDefinitionKind.Webhook)
             .Select(definition => definition.Alias)
             .ToHashSet(StringComparer.OrdinalIgnoreCase);
 
-        foreach(var (key, value) in keyValueService.FindByKeyPrefix(CodeFirstWebhookDefinitionStore.OwnershipKeyPrefix)
+        foreach(var (key, value) in _keyValueService.FindByKeyPrefix(CodeFirstWebhookDefinitionStore.OwnershipKeyPrefix)
                     ?? new Dictionary<string, string?>()) {
             var alias = key[CodeFirstWebhookDefinitionStore.OwnershipKeyPrefix.Length..];
             if(webhookAliases.Contains(alias) || !Guid.TryParse(value, out var webhookKey)) {
                 continue;
             }
 
-            if(await webhookService.GetAsync(webhookKey) is { } webhook) {
+            if(await _webhookService.GetAsync(webhookKey) is { } webhook) {
                 items.Add(new("Webhook", alias, string.IsNullOrEmpty(webhook.Name) ? alias : webhook.Name));
             }
         }
@@ -124,12 +143,12 @@ internal sealed class CodeFirstCleanupService(
 
     private async Task<string?> RemoveWebhookAsync(CodeFirstCleanupItem item) {
         var ownershipKey = CodeFirstWebhookDefinitionStore.OwnershipKey(item.Alias);
-        if(!Guid.TryParse(keyValueService.GetValue(ownershipKey), out var webhookKey)
-            || await webhookService.GetAsync(webhookKey) is null) {
+        if(!Guid.TryParse(_keyValueService.GetValue(ownershipKey), out var webhookKey)
+            || await _webhookService.GetAsync(webhookKey) is null) {
             return "The webhook no longer exists.";
         }
 
-        var result = await webhookService.DeleteAsync(webhookKey);
+        var result = await _webhookService.DeleteAsync(webhookKey);
         if(!result.Success) {
             throw new InvalidOperationException($"Could not delete the webhook '{item.Alias}': {result.Status}.");
         }
@@ -200,7 +219,7 @@ internal sealed class CodeFirstCleanupService(
         }
 
         if(item.Kind == "DataType") {
-            var dataTypes = await dataTypeService.GetAllAsync();
+            var dataTypes = await _dataTypeService.GetAllAsync();
             var dataType = dataTypes
                 .FirstOrDefault(candidate =>
                     TryGetOwnedAlias(candidate.ConfigurationData, out var alias)
@@ -210,7 +229,7 @@ internal sealed class CodeFirstCleanupService(
                 return "The Data Type no longer exists.";
             }
 
-            var result = await dataTypeService.DeleteAsync(
+            var result = await _dataTypeService.DeleteAsync(
                 dataType.Key,
                 UmbracoConstants.Security.SuperUserKey);
             if(!result.Success) {
@@ -222,12 +241,12 @@ internal sealed class CodeFirstCleanupService(
         }
 
         if(item.Kind == "DocumentType") {
-            var contentType = contentTypeService.Get(item.Alias);
+            var contentType = _contentTypeService.Get(item.Alias);
             if(contentType is null || !IsOwned(contentType, item.Alias)) {
                 return "The Document Type no longer exists or is not owned by code first.";
             }
 
-            var result = await contentTypeService.DeleteAsync(
+            var result = await _contentTypeService.DeleteAsync(
                 contentType.Key,
                 UmbracoConstants.Security.SuperUserKey);
             if(result != ContentTypeOperationStatus.Success) {
@@ -239,12 +258,12 @@ internal sealed class CodeFirstCleanupService(
         }
 
         if(item.Kind == "MediaType") {
-            var mediaType = mediaTypeService.Get(item.Alias);
+            var mediaType = _mediaTypeService.Get(item.Alias);
             if(mediaType is null || !IsOwned(mediaType, item.Alias)) {
                 return "The Media Type no longer exists or is not owned by code first.";
             }
 
-            var result = await mediaTypeService.DeleteAsync(
+            var result = await _mediaTypeService.DeleteAsync(
                 mediaType.Key,
                 UmbracoConstants.Security.SuperUserKey);
             if(result != ContentTypeOperationStatus.Success) {
@@ -256,12 +275,12 @@ internal sealed class CodeFirstCleanupService(
         }
 
         if(item.Kind == "MemberType") {
-            var memberType = memberTypeService.Get(item.Alias);
+            var memberType = _memberTypeService.Get(item.Alias);
             if(memberType is null || !IsOwned(memberType, item.Alias)) {
                 return "The Member Type no longer exists or is not owned by code first.";
             }
 
-            var result = await memberTypeService.DeleteAsync(
+            var result = await _memberTypeService.DeleteAsync(
                 memberType.Key,
                 UmbracoConstants.Security.SuperUserKey);
             if(result != ContentTypeOperationStatus.Success) {
@@ -281,9 +300,9 @@ internal sealed class CodeFirstCleanupService(
         }
 
         IContentTypeComposition? parent = item.ParentKind switch {
-            nameof(CodeFirstDefinitionKind.MediaType) => mediaTypeService.Get(item.ParentAlias),
-            nameof(CodeFirstDefinitionKind.MemberType) => memberTypeService.Get(item.ParentAlias),
-            _ => contentTypeService.Get(item.ParentAlias),
+            nameof(CodeFirstDefinitionKind.MediaType) => _mediaTypeService.Get(item.ParentAlias),
+            nameof(CodeFirstDefinitionKind.MemberType) => _memberTypeService.Get(item.ParentAlias),
+            _ => _contentTypeService.Get(item.ParentAlias),
         };
 
         var owned = parent is IContentType typedContentType
@@ -323,10 +342,10 @@ internal sealed class CodeFirstCleanupService(
 
         var updateResult = item.ParentKind switch {
             nameof(CodeFirstDefinitionKind.MediaType) =>
-                await mediaTypeService.UpdateAsync((IMediaType)parent, UmbracoConstants.Security.SuperUserKey),
+                await _mediaTypeService.UpdateAsync((IMediaType)parent, UmbracoConstants.Security.SuperUserKey),
             nameof(CodeFirstDefinitionKind.MemberType) =>
-                await memberTypeService.UpdateAsync((IMemberType)parent, UmbracoConstants.Security.SuperUserKey),
-            _ => await contentTypeService.UpdateAsync((IContentType)parent, UmbracoConstants.Security.SuperUserKey),
+                await _memberTypeService.UpdateAsync((IMemberType)parent, UmbracoConstants.Security.SuperUserKey),
+            _ => await _contentTypeService.UpdateAsync((IContentType)parent, UmbracoConstants.Security.SuperUserKey),
         };
 
         // Umbraco can refuse the update without throwing; the item is then still there, so it is a failure.
@@ -413,7 +432,7 @@ internal sealed class CodeFirstCleanupService(
             ICollection<CodeFirstCleanupItem> items,
             IContentTypeComposition contentType,
             CodeFirstDefinition definition) {
-        var owned = ownershipStore.Get(definition.Alias, contentType.Key)?.CompositionAliases;
+        var owned = _ownershipStore.Get(definition.Alias, contentType.Key)?.CompositionAliases;
         if(owned is null) {
             return;
         }
@@ -440,11 +459,11 @@ internal sealed class CodeFirstCleanupService(
     /// </summary>
     private async Task<string?> RemoveCompositionAsync(string parentAlias, string? parentKind, string compositionAlias) {
         IContentTypeComposition? contentType = parentKind switch {
-            nameof(CodeFirstDefinitionKind.MediaType) => mediaTypeService.Get(parentAlias),
-            nameof(CodeFirstDefinitionKind.MemberType) => memberTypeService.Get(parentAlias),
-            _ => contentTypeService.Get(parentAlias),
+            nameof(CodeFirstDefinitionKind.MediaType) => _mediaTypeService.Get(parentAlias),
+            nameof(CodeFirstDefinitionKind.MemberType) => _memberTypeService.Get(parentAlias),
+            _ => _contentTypeService.Get(parentAlias),
         };
-        var ownership = contentType is null ? null : ownershipStore.Get(parentAlias, contentType.Key);
+        var ownership = contentType is null ? null : _ownershipStore.Get(parentAlias, contentType.Key);
         if(contentType is null
             || ownership is null
             || !ownership.CompositionAliases.Contains(compositionAlias, StringComparer.Ordinal)
@@ -454,16 +473,16 @@ internal sealed class CodeFirstCleanupService(
 
         contentType.RemoveContentType(compositionAlias);
         var result = contentType switch {
-            IMediaType mediaType => await mediaTypeService.UpdateAsync(mediaType, UmbracoConstants.Security.SuperUserKey),
-            IMemberType memberType => await memberTypeService.UpdateAsync(memberType, UmbracoConstants.Security.SuperUserKey),
-            _ => await contentTypeService.UpdateAsync((IContentType)contentType, UmbracoConstants.Security.SuperUserKey),
+            IMediaType mediaType => await _mediaTypeService.UpdateAsync(mediaType, UmbracoConstants.Security.SuperUserKey),
+            IMemberType memberType => await _memberTypeService.UpdateAsync(memberType, UmbracoConstants.Security.SuperUserKey),
+            _ => await _contentTypeService.UpdateAsync((IContentType)contentType, UmbracoConstants.Security.SuperUserKey),
         };
         if(!result.Success) {
             throw new InvalidOperationException(
                 $"Could not remove the composition '{compositionAlias}' from '{parentAlias}': {result.Result}.");
         }
 
-        ownershipStore.Set(
+        _ownershipStore.Set(
             parentAlias,
             contentType.Key,
             ownership.CompositionAliases.Where(alias => !string.Equals(alias, compositionAlias, StringComparison.Ordinal)));
@@ -485,7 +504,7 @@ internal sealed class CodeFirstCleanupService(
             return;
         }
 
-        var definition = registry.Definitions.Single(candidate =>
+        var definition = _registry.Definitions.Single(candidate =>
             candidate.Kind == kind
             && string.Equals(candidate.Alias, type.Alias, StringComparison.OrdinalIgnoreCase));
         AddObsoleteMembers(items, type, definition);
@@ -493,10 +512,10 @@ internal sealed class CodeFirstCleanupService(
     }
 
     private bool IsOwned(IContentTypeComposition type, string alias) =>
-        ownershipStore.Get(alias, type.Key) is not null;
+        _ownershipStore.Get(alias, type.Key) is not null;
 
     private bool IsOwned(IContentType contentType, string alias) =>
-        ownershipStore.Get(alias, contentType.Key) is not null
+        _ownershipStore.Get(alias, contentType.Key) is not null
         || contentType.Description?.Contains(
             $"{_ownershipKey}:{alias}",
             StringComparison.Ordinal) == true;

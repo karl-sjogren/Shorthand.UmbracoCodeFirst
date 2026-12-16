@@ -13,12 +13,18 @@ namespace Shorthand.UmbracoCodeFirst.Umbraco.Tests;
 
 [Trait("Category", "Integration")]
 [Collection("Umbraco integration")]
-public class LanguageIntegrationTests(UmbracoIntegrationFixture fixture) : IClassFixture<UmbracoIntegrationFixture> {
+public class LanguageIntegrationTests : IClassFixture<UmbracoIntegrationFixture> {
+    private readonly UmbracoIntegrationFixture _fixture;
+
+    public LanguageIntegrationTests(UmbracoIntegrationFixture fixture) {
+        _fixture = fixture;
+    }
+
     [Fact]
     public async Task SynchronizeAsync_SampleLanguages_AdoptsInstallerDefaultAndCreatesFallbackLanguage_Async() {
         // Arrange
         EnsureEnabled();
-        using var scope = fixture.Services.CreateScope();
+        using var scope = _fixture.Services.CreateScope();
         var languageService = scope.ServiceProvider.GetRequiredService<ILanguageService>();
         await SynchronizeSampleAsync(scope.ServiceProvider);
 
@@ -38,7 +44,7 @@ public class LanguageIntegrationTests(UmbracoIntegrationFixture fixture) : IClas
     public async Task ApplyAsync_Language_CreatesThenReportsUnchangedThenUpdates_Async() {
         // Arrange
         EnsureEnabled();
-        using var scope = fixture.Services.CreateScope();
+        using var scope = _fixture.Services.CreateScope();
         var services = scope.ServiceProvider;
         var store = services.GetRequiredService<ICodeFirstDefinitionStore>();
         var languageService = services.GetRequiredService<ILanguageService>();
@@ -67,7 +73,7 @@ public class LanguageIntegrationTests(UmbracoIntegrationFixture fixture) : IClas
     public async Task ApplyAsync_DefaultLanguage_MovesDefaultAndNeverUnsetsIt_Async() {
         // Arrange
         EnsureEnabled();
-        using var scope = fixture.Services.CreateScope();
+        using var scope = _fixture.Services.CreateScope();
         var services = scope.ServiceProvider;
         var store = services.GetRequiredService<ICodeFirstDefinitionStore>();
         var languageService = services.GetRequiredService<ILanguageService>();
@@ -93,7 +99,7 @@ public class LanguageIntegrationTests(UmbracoIntegrationFixture fixture) : IClas
     public async Task SynchronizeAsync_ManualAndInvalidLanguages_AdoptsCustomizedManualLanguageAndFailsInvalidCode_Async() {
         // Arrange
         EnsureEnabled();
-        using var scope = fixture.Services.CreateScope();
+        using var scope = _fixture.Services.CreateScope();
         var services = scope.ServiceProvider;
         var languageService = services.GetRequiredService<ILanguageService>();
         var manual = await languageService.CreateAsync(
@@ -134,7 +140,7 @@ public class LanguageIntegrationTests(UmbracoIntegrationFixture fixture) : IClas
     }
 
     private void EnsureEnabled() {
-        if(!fixture.IsEnabled) {
+        if(!_fixture.IsEnabled) {
             throw SkipException.ForSkip("Umbraco integration tests are disabled.");
         }
     }
@@ -142,7 +148,11 @@ public class LanguageIntegrationTests(UmbracoIntegrationFixture fixture) : IClas
     private static CodeFirstDefinition Language(string isoCode, string name, CodeFirstLanguageSettings settings) =>
         new(CodeFirstDefinitionKind.Language, isoCode, name, null, [], Language: settings);
 
-    private sealed class TestRegistry(IReadOnlyList<CodeFirstDefinition> definitions) : ICodeFirstDefinitionRegistry {
-        public IReadOnlyList<CodeFirstDefinition> Definitions { get; } = definitions;
+    private sealed class TestRegistry : ICodeFirstDefinitionRegistry {
+        public IReadOnlyList<CodeFirstDefinition> Definitions { get; }
+
+        public TestRegistry(IReadOnlyList<CodeFirstDefinition> definitions) {
+            Definitions = definitions;
+        }
     }
 }

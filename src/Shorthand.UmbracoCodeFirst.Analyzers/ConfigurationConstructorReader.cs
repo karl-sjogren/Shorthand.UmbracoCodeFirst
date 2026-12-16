@@ -5,12 +5,18 @@ using Microsoft.CodeAnalysis.Operations;
 namespace Shorthand.UmbracoCodeFirst.Analyzers;
 
 /// <summary>A property of a referenced configuration base class set in a configuration constructor.</summary>
-internal sealed class ConfigurationAssignment(IPropertySymbol property, IOperation value, Location location) {
-    public IPropertySymbol Property { get; } = property;
+internal sealed class ConfigurationAssignment {
+    public IPropertySymbol Property { get; }
 
-    public IOperation Value { get; } = value;
+    public IOperation Value { get; }
 
-    public Location Location { get; } = location;
+    public Location Location { get; }
+
+    public ConfigurationAssignment(IPropertySymbol property, IOperation value, Location location) {
+        Property = property;
+        Value = value;
+        Location = location;
+    }
 }
 
 /// <summary>

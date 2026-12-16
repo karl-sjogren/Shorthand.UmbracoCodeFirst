@@ -5,6 +5,10 @@ namespace Umbraco.Cms.Infrastructure.ModelsBuilder;
 #pragma warning restore IDE0130
 
 [AttributeUsage(AttributeTargets.Property)]
-internal sealed class ImplementPropertyTypeAttribute(string alias) : Attribute {
-    public string Alias { get; } = alias;
+internal sealed class ImplementPropertyTypeAttribute : Attribute {
+    public string Alias { get; }
+
+    public ImplementPropertyTypeAttribute(string alias) {
+        Alias = alias;
+    }
 }

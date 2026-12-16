@@ -45,16 +45,26 @@ internal sealed class CodeFirstTemplateLayouts {
 /// code-first template alias of that view. Umbraco's parser only understands bare names and returns null for paths,
 /// and Umbraco re-parses the layout on every template save.
 /// </summary>
-internal sealed partial class CodeFirstTemplateContentParserService(
-    ITemplateContentParserService inner,
-    CodeFirstTemplateLayouts layouts,
-    IKeyValueService keyValueService,
-    string viewsRoot) : ITemplateContentParserService {
-    private readonly string[] _viewsRootSegments = viewsRoot.Replace('\\', '/')
+internal sealed partial class CodeFirstTemplateContentParserService : ITemplateContentParserService {
+    private readonly string[] _viewsRootSegments;
+    private readonly ITemplateContentParserService _inner;
+    private readonly CodeFirstTemplateLayouts _layouts;
+    private readonly IKeyValueService _keyValueService;
+
+    public CodeFirstTemplateContentParserService(
+            ITemplateContentParserService inner,
+            CodeFirstTemplateLayouts layouts,
+            IKeyValueService keyValueService,
+            string viewsRoot) {
+        _inner = inner;
+        _layouts = layouts;
+        _keyValueService = keyValueService;
+        _viewsRootSegments = viewsRoot.Replace('\\', '/')
         .Split('/', StringSplitOptions.RemoveEmptyEntries);
+    }
 
     public string? LayoutTemplateAlias(string? viewContent) {
-        var layoutAlias = inner.LayoutTemplateAlias(viewContent);
+        var layoutAlias = _inner.LayoutTemplateAlias(viewContent);
         if(!string.IsNullOrWhiteSpace(layoutAlias) || string.IsNullOrWhiteSpace(viewContent)) {
             return layoutAlias;
         }
@@ -64,7 +74,7 @@ internal sealed partial class CodeFirstTemplateContentParserService(
             return null;
         }
 
-        if(layouts.TryGetLayoutAlias(viewContent, out var known)) {
+        if(_layouts.TryGetLayoutAlias(viewContent, out var known)) {
             return known;
         }
 
@@ -120,8 +130,8 @@ internal sealed partial class CodeFirstTemplateContentParserService(
     }
 
     private bool IsCodeFirstTemplate(string alias) =>
-        layouts.Aliases.Contains(alias)
-        || !string.IsNullOrEmpty(keyValueService.GetValue(CodeFirstTemplatePaths.OwnershipKey(alias)));
+        _layouts.Aliases.Contains(alias)
+        || !string.IsNullOrEmpty(_keyValueService.GetValue(CodeFirstTemplatePaths.OwnershipKey(alias)));
 
     [GeneratedRegex(@"@\*.*?\*@|<!--.*?-->", RegexOptions.Singleline)]
     private static partial Regex CommentRegex();

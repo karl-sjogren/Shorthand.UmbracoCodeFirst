@@ -342,18 +342,30 @@ public sealed partial class CodeFirstRegistryGenerator {
         $"[{string.Join(", ", values.Select(static value => SymbolDisplay.FormatLiteral(value, true)))}]";
 
     /// <summary>One entry in the generated <c>Definitions</c> list.</summary>
-    /// <param name="kind">The <c>CodeFirstDefinitionKind</c> member name.</param>
-    /// <param name="alias">The definition alias, shown in the entry's comment.</param>
-    /// <param name="origin">Where the definition comes from, shown in the entry's comment.</param>
-    /// <param name="call">The constructor call that creates the definition.</param>
-    private sealed class RegistryEntry(string kind, string alias, string origin, ConstructorCall call) {
-        public string Kind { get; } = kind;
+    private sealed class RegistryEntry {
+        public string Kind { get; }
 
-        public string Alias { get; } = alias;
+        public string Alias { get; }
 
-        public string Origin { get; } = origin;
+        public string Origin { get; }
 
-        public ConstructorCall Call { get; } = call;
+        public ConstructorCall Call { get; }
+
+        /// <summary>Initializes a new instance of the <see cref="RegistryEntry"/> class.</summary>
+        /// <param name="kind">The <c>CodeFirstDefinitionKind</c> member name.</param>
+        /// <param name="alias">The definition alias, shown in the entry's comment.</param>
+        /// <param name="origin">Where the definition comes from, shown in the entry's comment.</param>
+        /// <param name="call">The constructor call that creates the definition.</param>
+        public RegistryEntry(
+                string kind,
+                string alias,
+                string origin,
+                ConstructorCall call) {
+            Kind = kind;
+            Alias = alias;
+            Origin = origin;
+            Call = call;
+        }
     }
 
     private static AttributeData GetReboundAttribute(AttributeData attribute, Compilation compilation) {

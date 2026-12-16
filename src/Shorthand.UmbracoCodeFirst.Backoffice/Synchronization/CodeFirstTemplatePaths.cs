@@ -19,14 +19,25 @@ internal interface ICodeFirstTemplatePaths {
     bool UsesCustomViews { get; }
 }
 
-internal sealed class CodeFirstTemplatePaths(
-    ICodeFirstDefinitionRegistry registry,
-    IKeyValueService keyValueService,
-    FileSystems fileSystems,
-    IFileSystem? customViews = null) : ICodeFirstTemplatePaths {
+internal sealed class CodeFirstTemplatePaths : ICodeFirstTemplatePaths {
     internal const string OwnershipKeyPrefix = "shorthand.umbraco-codefirst:template:";
 
-    private readonly ConcurrentDictionary<string, string> _paths = new(
+    private readonly ConcurrentDictionary<string, string> _paths;
+
+    private readonly ConcurrentDictionary<string, Guid> _verified = new(StringComparer.OrdinalIgnoreCase);
+    private readonly IKeyValueService _keyValueService;
+    private readonly FileSystems _fileSystems;
+    private readonly IFileSystem? _customViews;
+
+    public CodeFirstTemplatePaths(
+            ICodeFirstDefinitionRegistry registry,
+            IKeyValueService keyValueService,
+            FileSystems fileSystems,
+            IFileSystem? customViews = null) {
+        _keyValueService = keyValueService;
+        _fileSystems = fileSystems;
+        _customViews = customViews;
+        _paths = new(
             registry.Definitions
             .Where(definition => definition.Kind == CodeFirstDefinitionKind.Template
                 && (customViews is not null || IsNested(definition.TemplateViewPath)))
@@ -35,8 +46,7 @@ internal sealed class CodeFirstTemplatePaths(
             .Select(group => new KeyValuePair<string, string>(group.Key,
                 group.Single().TemplateViewPath ?? group.Single().Alias + ".cshtml")),
             StringComparer.OrdinalIgnoreCase);
-
-    private readonly ConcurrentDictionary<string, Guid> _verified = new(StringComparer.OrdinalIgnoreCase);
+    }
 
     internal static bool IsNested(string? path) =>
         path is not null && (path.Contains('/', StringComparison.Ordinal) || path.Contains('\\', StringComparison.Ordinal));
@@ -53,7 +63,7 @@ internal sealed class CodeFirstTemplatePaths(
 
     public string? GetOwnedPath(ITemplate template) {
         if(!_paths.TryGetValue(template.Alias, out var path)
-            || !string.Equals(keyValueService.GetValue(OwnershipKey(template.Alias)), template.Key.ToString("D"),
+            || !string.Equals(_keyValueService.GetValue(OwnershipKey(template.Alias)), template.Key.ToString("D"),
                 StringComparison.OrdinalIgnoreCase)) {
             Forget(template.Alias);
             return null;
@@ -65,7 +75,7 @@ internal sealed class CodeFirstTemplatePaths(
 
     public string? GetVerifiedPath(string alias) =>
         _verified.TryGetValue(alias, out var key)
-        && string.Equals(keyValueService.GetValue(OwnershipKey(alias)), key.ToString("D"), StringComparison.OrdinalIgnoreCase)
+        && string.Equals(_keyValueService.GetValue(OwnershipKey(alias)), key.ToString("D"), StringComparison.OrdinalIgnoreCase)
         && _paths.TryGetValue(alias, out var path)
             ? path
             : null;
@@ -85,7 +95,7 @@ internal sealed class CodeFirstTemplatePaths(
         }
 
         var owned = template is CodeFirstNewTemplate { IsCreating: true }
-            || string.Equals(keyValueService.GetValue(OwnershipKey(template.Alias)), template.Key.ToString("D"),
+            || string.Equals(_keyValueService.GetValue(OwnershipKey(template.Alias)), template.Key.ToString("D"),
                 StringComparison.OrdinalIgnoreCase);
         return owned ? template.Alias + ".cshtml" : null;
     }
@@ -116,18 +126,18 @@ internal sealed class CodeFirstTemplatePaths(
         return template is null ? null : GetOwnedPath(template);
     }
 
-    private IFileSystem DefaultViews => fileSystems.MvcViewsFileSystem
+    private IFileSystem DefaultViews => _fileSystems.MvcViewsFileSystem
         ?? throw new InvalidOperationException("The Umbraco views filesystem is unavailable.");
 
-    public IFileSystem Views => customViews ?? DefaultViews;
-    public bool UsesCustomViews => customViews is not null;
+    public IFileSystem Views => _customViews ?? DefaultViews;
+    public bool UsesCustomViews => _customViews is not null;
 
     internal static string OwnershipKey(string alias) => OwnershipKeyPrefix + alias.ToLowerInvariant();
 }
 
-internal sealed class CodeFirstNewTemplate(
-    Umbraco.Cms.Core.Strings.IShortStringHelper shortStringHelper,
-    string name,
-    string alias) : Template(shortStringHelper, name, alias) {
+internal sealed class CodeFirstNewTemplate : Template {
     internal bool IsCreating { get; set; } = true;
+
+    public CodeFirstNewTemplate(Umbraco.Cms.Core.Strings.IShortStringHelper shortStringHelper, string name, string alias) : base(shortStringHelper, name, alias) {
+    }
 }

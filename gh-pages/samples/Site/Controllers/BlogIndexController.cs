@@ -11,13 +11,21 @@ namespace MySite.Controllers;
 
 // Umbraco routes requests for "blogIndex" pages here because the controller is named after the
 // Document Type alias. BlogIndex.ModelTypeAlias holds that alias.
-public sealed class BlogIndexController(
-    ILogger<BlogIndexController> logger,
-    ICompositeViewEngine compositeViewEngine,
-    IUmbracoContextAccessor umbracoContextAccessor,
-    INavigationQueryService navigationQueryService,
-    IPublishedStatusFilteringService publishedStatusFilteringService)
-    : RenderController(logger, compositeViewEngine, umbracoContextAccessor) {
+public sealed class BlogIndexController : RenderController {
+    private readonly INavigationQueryService _navigationQueryService;
+    private readonly IPublishedStatusFilteringService _publishedStatusFilteringService;
+
+    public BlogIndexController(
+            ILogger<BlogIndexController> logger,
+            ICompositeViewEngine compositeViewEngine,
+            IUmbracoContextAccessor umbracoContextAccessor,
+            INavigationQueryService navigationQueryService,
+            IPublishedStatusFilteringService publishedStatusFilteringService)
+        : base(logger, compositeViewEngine, umbracoContextAccessor) {
+        _navigationQueryService = navigationQueryService;
+        _publishedStatusFilteringService = publishedStatusFilteringService;
+    }
+
     public override IActionResult Index() {
         // CurrentPage is an instance of the generated model for the requested page.
         if(CurrentPage is not BlogIndex blogIndex) {
@@ -25,7 +33,7 @@ public sealed class BlogIndexController(
         }
 
         var posts = blogIndex
-            .Children<BlogPost>(navigationQueryService, publishedStatusFilteringService)
+            .Children<BlogPost>(_navigationQueryService, _publishedStatusFilteringService)
             .Where(post => !post.HideFromListing)
             .OrderByDescending(post => post.PublishDate)
             .ToList();
@@ -34,9 +42,14 @@ public sealed class BlogIndexController(
     }
 }
 
-public sealed class BlogIndexViewModel(BlogIndex page, IReadOnlyList<BlogPost> posts) : ContentModel((Umbraco.Cms.Core.Models.PublishedContent.IPublishedContent?)page) {
-    public BlogIndex Page { get; } = page;
+public sealed class BlogIndexViewModel : ContentModel {
+    public BlogIndex Page { get; }
 
-    public IReadOnlyList<BlogPost> Posts { get; } = posts;
+    public IReadOnlyList<BlogPost> Posts { get; }
+
+    public BlogIndexViewModel(BlogIndex page, IReadOnlyList<BlogPost> posts) : base((Umbraco.Cms.Core.Models.PublishedContent.IPublishedContent?)page) {
+        Page = page;
+        Posts = posts;
+    }
 }
 // </snippet:blog-index-controller>

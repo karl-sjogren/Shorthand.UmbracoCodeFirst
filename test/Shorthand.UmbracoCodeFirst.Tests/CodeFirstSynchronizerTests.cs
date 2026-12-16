@@ -912,9 +912,12 @@ public class CodeFirstSynchronizerTests {
         report.FailedCount.ShouldBe(1);
     }
 
-    private sealed class TestRegistry(IReadOnlyList<CodeFirstDefinition> definitions)
-        : ICodeFirstDefinitionRegistry {
-        public IReadOnlyList<CodeFirstDefinition> Definitions { get; } = definitions;
+    private sealed class TestRegistry : ICodeFirstDefinitionRegistry {
+        public IReadOnlyList<CodeFirstDefinition> Definitions { get; }
+
+        public TestRegistry(IReadOnlyList<CodeFirstDefinition> definitions) {
+            Definitions = definitions;
+        }
     }
 
     private sealed class BlockRecordingStore : ICodeFirstDefinitionStore, ICodeFirstBlockDefinitionStore {
@@ -945,14 +948,20 @@ public class CodeFirstSynchronizerTests {
         }
     }
 
-    private sealed class RecordingStore(string? failingAlias = null) : ICodeFirstDefinitionStore {
+    private sealed class RecordingStore : ICodeFirstDefinitionStore {
+        private readonly string? _failingAlias;
+
         public List<string> AppliedAliases { get; } = [];
+
+        public RecordingStore(string? failingAlias = null) {
+            _failingAlias = failingAlias;
+        }
 
         public Task<SynchronizationResult> ApplyAsync(
             CodeFirstDefinition definition,
             CancellationToken cancellationToken) {
             AppliedAliases.Add(definition.Alias);
-            if(definition.Alias == failingAlias) {
+            if(definition.Alias == _failingAlias) {
                 throw new InvalidOperationException($"Could not apply '{definition.Alias}'.");
             }
 
@@ -960,17 +969,28 @@ public class CodeFirstSynchronizerTests {
         }
     }
 
-    private sealed class StatusStore(IReadOnlyDictionary<string, SynchronizationStatus> statuses)
-        : ICodeFirstDefinitionStore {
+    private sealed class StatusStore : ICodeFirstDefinitionStore {
+        private readonly IReadOnlyDictionary<string, SynchronizationStatus> _statuses;
+
+        public StatusStore(IReadOnlyDictionary<string, SynchronizationStatus> statuses) {
+            _statuses = statuses;
+        }
+
         public Task<SynchronizationResult> ApplyAsync(
             CodeFirstDefinition definition,
             CancellationToken cancellationToken) =>
-            Task.FromResult(new SynchronizationResult(statuses[definition.Alias]));
+            Task.FromResult(new SynchronizationResult(_statuses[definition.Alias]));
     }
 
-    private sealed class ResultStore(SynchronizationResult result) : ICodeFirstDefinitionStore {
+    private sealed class ResultStore : ICodeFirstDefinitionStore {
+        private readonly SynchronizationResult _result;
+
+        public ResultStore(SynchronizationResult result) {
+            _result = result;
+        }
+
         public Task<SynchronizationResult> ApplyAsync(
             CodeFirstDefinition definition,
-            CancellationToken cancellationToken) => Task.FromResult(result);
+            CancellationToken cancellationToken) => Task.FromResult(_result);
     }
 }

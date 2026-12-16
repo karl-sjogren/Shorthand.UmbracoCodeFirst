@@ -17,10 +17,11 @@ namespace Shorthand.UmbracoCodeFirst.Umbraco.Tests;
 /// </summary>
 [Trait("Category", "Integration")]
 [Collection("Umbraco integration")]
-public class TypedEditorConfigurationIntegrationTests(UmbracoIntegrationFixture fixture) : IClassFixture<UmbracoIntegrationFixture> {
+public class TypedEditorConfigurationIntegrationTests : IClassFixture<UmbracoIntegrationFixture> {
     private static readonly Guid _dynamicRootOriginKey = Guid.Parse("6f0f7a7e-5c55-4f7e-9a5e-3d0c4b1f2a10");
     private static readonly Guid _dynamicRootDocTypeKey = Guid.Parse("0b4a2d8c-21f3-4c3a-8f5e-7e9d6c5b4a32");
     private static readonly Guid _treeSourceStartNodeKey = Guid.Parse("9d8c7b6a-5f4e-4d3c-8b2a-1f0e9d8c7b6a");
+    private readonly UmbracoIntegrationFixture _fixture;
 
     public static TheoryData<string, string, Type> ValueListCases => new() {
         { UmbracoEditors.CheckBoxList.Alias, UmbracoEditors.CheckBoxList.UiAlias, typeof(CheckBoxListConfiguration) },
@@ -33,6 +34,10 @@ public class TypedEditorConfigurationIntegrationTests(UmbracoIntegrationFixture 
         { UmbracoEditors.DocumentPickerMultiple.Alias, UmbracoEditors.DocumentPickerMultiple.UiAlias, typeof(DocumentPickerMultipleConfiguration) },
     };
 
+    public TypedEditorConfigurationIntegrationTests(UmbracoIntegrationFixture fixture) {
+        _fixture = fixture;
+    }
+
     [Theory]
     [MemberData(nameof(ValueListCases))]
     public async Task SynchronizeAsync_TypedValueListItems_AreReadByUmbracoAndUnchangedOnResync_Async(
@@ -41,7 +46,7 @@ public class TypedEditorConfigurationIntegrationTests(UmbracoIntegrationFixture 
             Type configurationType) {
         // Arrange
         EnsureEnabled();
-        using var scope = fixture.Services.CreateScope();
+        using var scope = _fixture.Services.CreateScope();
         var services = scope.ServiceProvider;
 
         // Act
@@ -59,7 +64,7 @@ public class TypedEditorConfigurationIntegrationTests(UmbracoIntegrationFixture 
     public async Task SynchronizeAsync_TypedDropdownItems_AreReadByUmbracoAndUnchangedOnResync_Async() {
         // Arrange
         EnsureEnabled();
-        using var scope = fixture.Services.CreateScope();
+        using var scope = _fixture.Services.CreateScope();
         var services = scope.ServiceProvider;
 
         // Act
@@ -80,7 +85,7 @@ public class TypedEditorConfigurationIntegrationTests(UmbracoIntegrationFixture 
     public async Task SynchronizeAsync_TypedColorPickerItems_AreReadByUmbracoAndUnchangedOnResync_Async() {
         // Arrange
         EnsureEnabled();
-        using var scope = fixture.Services.CreateScope();
+        using var scope = _fixture.Services.CreateScope();
         var services = scope.ServiceProvider;
 
         // Act
@@ -100,7 +105,7 @@ public class TypedEditorConfigurationIntegrationTests(UmbracoIntegrationFixture 
     public async Task SynchronizeAsync_TypedEyeDropperSettings_AreStoredAndUnchangedOnResync_Async() {
         // Arrange
         EnsureEnabled();
-        using var scope = fixture.Services.CreateScope();
+        using var scope = _fixture.Services.CreateScope();
         var services = scope.ServiceProvider;
 
         // Act
@@ -120,7 +125,7 @@ public class TypedEditorConfigurationIntegrationTests(UmbracoIntegrationFixture 
     public async Task SynchronizeAsync_TypedImageCropperCrops_AreReadByUmbracoAndUnchangedOnResync_Async() {
         // Arrange
         EnsureEnabled();
-        using var scope = fixture.Services.CreateScope();
+        using var scope = _fixture.Services.CreateScope();
         var services = scope.ServiceProvider;
 
         // Act
@@ -139,7 +144,7 @@ public class TypedEditorConfigurationIntegrationTests(UmbracoIntegrationFixture 
     public async Task SynchronizeAsync_TypedFileUploadExtensions_AreReadByUmbracoAndUnchangedOnResync_Async() {
         // Arrange
         EnsureEnabled();
-        using var scope = fixture.Services.CreateScope();
+        using var scope = _fixture.Services.CreateScope();
         var services = scope.ServiceProvider;
 
         // Act
@@ -161,7 +166,7 @@ public class TypedEditorConfigurationIntegrationTests(UmbracoIntegrationFixture 
             Type configurationType) {
         // Arrange
         EnsureEnabled();
-        using var scope = fixture.Services.CreateScope();
+        using var scope = _fixture.Services.CreateScope();
         var services = scope.ServiceProvider;
         var expected = JsonNode.Parse($$"""
             {
@@ -188,7 +193,7 @@ public class TypedEditorConfigurationIntegrationTests(UmbracoIntegrationFixture 
     public async Task SynchronizeAsync_TypedTreePickerMediaStartNode_IsReadByUmbracoAndUnchangedOnResync_Async() {
         // Arrange
         EnsureEnabled();
-        using var scope = fixture.Services.CreateScope();
+        using var scope = _fixture.Services.CreateScope();
         var services = scope.ServiceProvider;
 
         // Act
@@ -208,7 +213,7 @@ public class TypedEditorConfigurationIntegrationTests(UmbracoIntegrationFixture 
     public async Task SynchronizeAsync_TypedTreePickerContentDynamicRoot_IsReadByUmbracoAndUnchangedOnResync_Async() {
         // Arrange
         EnsureEnabled();
-        using var scope = fixture.Services.CreateScope();
+        using var scope = _fixture.Services.CreateScope();
         var services = scope.ServiceProvider;
 
         // Act
@@ -240,7 +245,7 @@ public class TypedEditorConfigurationIntegrationTests(UmbracoIntegrationFixture 
 #pragma warning restore CS0618
 
     private void EnsureEnabled() {
-        if(!fixture.IsEnabled) {
+        if(!_fixture.IsEnabled) {
             throw SkipException.ForSkip("Umbraco integration tests are disabled.");
         }
     }
@@ -270,8 +275,12 @@ public class TypedEditorConfigurationIntegrationTests(UmbracoIntegrationFixture 
         return (dataType, resynchronized);
     }
 
-    private sealed class TestRegistry(IReadOnlyList<CodeFirstDefinition> definitions) : ICodeFirstDefinitionRegistry {
-        public IReadOnlyList<CodeFirstDefinition> Definitions { get; } = definitions;
+    private sealed class TestRegistry : ICodeFirstDefinitionRegistry {
+        public IReadOnlyList<CodeFirstDefinition> Definitions { get; }
+
+        public TestRegistry(IReadOnlyList<CodeFirstDefinition> definitions) {
+            Definitions = definitions;
+        }
     }
 
     private sealed class CheckBoxListConfiguration : UmbracoEditors.CheckBoxList.Configuration {

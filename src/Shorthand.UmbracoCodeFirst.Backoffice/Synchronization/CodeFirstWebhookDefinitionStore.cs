@@ -21,18 +21,31 @@ internal interface ICodeFirstWebhookDefinitionStore {
 /// in the backoffice is never adopted, and an owned webhook deleted in the backoffice is created again.
 /// Webhooks are never deleted here; the cleanup action removes undeclared ones.
 /// </remarks>
-internal sealed class CodeFirstWebhookDefinitionStore(
-    IWebhookService webhookService,
-    IKeyValueService keyValueService,
-    IContentTypeService contentTypeService,
-    IMediaTypeService mediaTypeService,
-    IConfiguration configuration) : ICodeFirstWebhookDefinitionStore {
+internal sealed class CodeFirstWebhookDefinitionStore : ICodeFirstWebhookDefinitionStore {
     internal const string OwnershipKeyPrefix = "shorthand.umbraco-codefirst:webhook:";
 
     internal const string ConfigurationSectionPrefix = "Shorthand:UmbracoCodeFirst:Webhooks:";
 
     /// <summary>The URL of a webhook without a configured URL; the <c>.invalid</c> top-level domain never resolves.</summary>
     internal const string PlaceholderUrl = "https://webhook-url-not-configured.invalid/";
+    private readonly IWebhookService _webhookService;
+    private readonly IKeyValueService _keyValueService;
+    private readonly IContentTypeService _contentTypeService;
+    private readonly IMediaTypeService _mediaTypeService;
+    private readonly IConfiguration _configuration;
+
+    public CodeFirstWebhookDefinitionStore(
+            IWebhookService webhookService,
+            IKeyValueService keyValueService,
+            IContentTypeService contentTypeService,
+            IMediaTypeService mediaTypeService,
+            IConfiguration configuration) {
+        _webhookService = webhookService;
+        _keyValueService = keyValueService;
+        _contentTypeService = contentTypeService;
+        _mediaTypeService = mediaTypeService;
+        _configuration = configuration;
+    }
 
     public async Task<SynchronizationResult> ApplyAsync(
             CodeFirstDefinition definition,
@@ -43,20 +56,20 @@ internal sealed class CodeFirstWebhookDefinitionStore(
         var desired = ReadDesiredState(definition, settings);
         var ownershipKey = OwnershipKey(definition.Alias);
 
-        var existing = Guid.TryParse(keyValueService.GetValue(ownershipKey), out var key)
-            ? await webhookService.GetAsync(key)
+        var existing = Guid.TryParse(_keyValueService.GetValue(ownershipKey), out var key)
+            ? await _webhookService.GetAsync(key)
             : null;
         if(existing is null) {
             var webhook = new Webhook(desired.Url, desired.Enabled, desired.ContentTypeKeys, desired.Events, desired.Headers) {
                 Name = definition.Name,
                 Description = settings.Description,
             };
-            var created = await webhookService.CreateAsync(webhook);
+            var created = await _webhookService.CreateAsync(webhook);
             if(!created.Success || created.Result is null) {
                 throw new InvalidOperationException($"Could not create webhook '{definition.Alias}': {created.Status}.");
             }
 
-            keyValueService.SetValue(ownershipKey, created.Result.Key.ToString());
+            _keyValueService.SetValue(ownershipKey, created.Result.Key.ToString());
             return new(SynchronizationStatus.Created, desired.Message);
         }
 
@@ -64,7 +77,7 @@ internal sealed class CodeFirstWebhookDefinitionStore(
             return new(SynchronizationStatus.Unchanged, desired.Message);
         }
 
-        var updated = await webhookService.UpdateAsync(existing);
+        var updated = await _webhookService.UpdateAsync(existing);
         if(!updated.Success) {
             throw new InvalidOperationException($"Could not update webhook '{definition.Alias}': {updated.Status}.");
         }
@@ -122,7 +135,7 @@ internal sealed class CodeFirstWebhookDefinitionStore(
 
     private DesiredWebhook ReadDesiredState(CodeFirstDefinition definition, CodeFirstWebhookSettings settings) {
         var sectionPath = ConfigurationSection(definition.Alias);
-        var section = configuration.GetSection(sectionPath);
+        var section = _configuration.GetSection(sectionPath);
         var url = section["Url"]?.Trim();
         var headers = section.GetSection("Headers").GetChildren()
             .Where(static header => header.Value is not null)
@@ -140,8 +153,8 @@ internal sealed class CodeFirstWebhookDefinitionStore(
     }
 
     private Guid ResolveContentTypeKey(string alias) =>
-        contentTypeService.Get(alias)?.Key
-        ?? mediaTypeService.Get(alias)?.Key
+        _contentTypeService.Get(alias)?.Key
+        ?? _mediaTypeService.Get(alias)?.Key
         ?? throw new InvalidOperationException($"Content type '{alias}' does not exist.");
 
     private static bool SameSet<T>(IEnumerable<T>? existing, IReadOnlyCollection<T> desired) {

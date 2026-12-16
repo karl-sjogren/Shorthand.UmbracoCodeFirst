@@ -14,28 +14,65 @@ using Umbraco.Cms.Core.Strings;
 
 namespace Shorthand.UmbracoCodeFirst.Backoffice.Synchronization;
 
-internal sealed class UmbracoCodeFirstDefinitionStore(
-        IDataTypeService dataTypeService,
-        IDataTypeContainerService dataTypeContainerService,
-        IContentTypeService contentTypeService,
-        IMediaTypeService mediaTypeService,
-        IMemberTypeService memberTypeService,
-        IContentTypeContainerService contentTypeContainerService,
-        IMediaTypeContainerService mediaTypeContainerService,
-        IMemberTypeContainerService memberTypeContainerService,
-        ITemplateService templateService,
-        PropertyEditorCollection propertyEditors,
-        IConfigurationEditorJsonSerializer configurationSerializer,
-        IShortStringHelper shortStringHelper,
-        ICodeFirstOwnershipStore ownershipStore,
-        ICodeFirstTemplateDefinitionStore templateDefinitionStore,
-        ICodeFirstLanguageDefinitionStore languageDefinitionStore,
-        ICodeFirstWebhookDefinitionStore webhookDefinitionStore,
-        ILogger<UmbracoCodeFirstDefinitionStore> logger) : ICodeFirstDefinitionStore, ICodeFirstBlockDefinitionStore {
+internal sealed class UmbracoCodeFirstDefinitionStore : ICodeFirstDefinitionStore, ICodeFirstBlockDefinitionStore {
     private const string _ownershipKey = "shorthand.umbraco-codefirst";
     private const string _collectionOwnershipKey = "shorthand.umbraco-codefirst.collection";
     private readonly ConcurrentDictionary<string, IDataType> _ownedDataTypes = new(StringComparer.Ordinal);
     private readonly ConcurrentDictionary<string, string> _nameConflictDataTypes = new(StringComparer.Ordinal);
+    private readonly IDataTypeService _dataTypeService;
+    private readonly IDataTypeContainerService _dataTypeContainerService;
+    private readonly IContentTypeService _contentTypeService;
+    private readonly IMediaTypeService _mediaTypeService;
+    private readonly IMemberTypeService _memberTypeService;
+    private readonly IContentTypeContainerService _contentTypeContainerService;
+    private readonly IMediaTypeContainerService _mediaTypeContainerService;
+    private readonly IMemberTypeContainerService _memberTypeContainerService;
+    private readonly ITemplateService _templateService;
+    private readonly PropertyEditorCollection _propertyEditors;
+    private readonly IConfigurationEditorJsonSerializer _configurationSerializer;
+    private readonly IShortStringHelper _shortStringHelper;
+    private readonly ICodeFirstOwnershipStore _ownershipStore;
+    private readonly ICodeFirstTemplateDefinitionStore _templateDefinitionStore;
+    private readonly ICodeFirstLanguageDefinitionStore _languageDefinitionStore;
+    private readonly ICodeFirstWebhookDefinitionStore _webhookDefinitionStore;
+    private readonly ILogger<UmbracoCodeFirstDefinitionStore> _logger;
+
+    public UmbracoCodeFirstDefinitionStore(
+            IDataTypeService dataTypeService,
+            IDataTypeContainerService dataTypeContainerService,
+            IContentTypeService contentTypeService,
+            IMediaTypeService mediaTypeService,
+            IMemberTypeService memberTypeService,
+            IContentTypeContainerService contentTypeContainerService,
+            IMediaTypeContainerService mediaTypeContainerService,
+            IMemberTypeContainerService memberTypeContainerService,
+            ITemplateService templateService,
+            PropertyEditorCollection propertyEditors,
+            IConfigurationEditorJsonSerializer configurationSerializer,
+            IShortStringHelper shortStringHelper,
+            ICodeFirstOwnershipStore ownershipStore,
+            ICodeFirstTemplateDefinitionStore templateDefinitionStore,
+            ICodeFirstLanguageDefinitionStore languageDefinitionStore,
+            ICodeFirstWebhookDefinitionStore webhookDefinitionStore,
+            ILogger<UmbracoCodeFirstDefinitionStore> logger) {
+        _dataTypeService = dataTypeService;
+        _dataTypeContainerService = dataTypeContainerService;
+        _contentTypeService = contentTypeService;
+        _mediaTypeService = mediaTypeService;
+        _memberTypeService = memberTypeService;
+        _contentTypeContainerService = contentTypeContainerService;
+        _mediaTypeContainerService = mediaTypeContainerService;
+        _memberTypeContainerService = memberTypeContainerService;
+        _templateService = templateService;
+        _propertyEditors = propertyEditors;
+        _configurationSerializer = configurationSerializer;
+        _shortStringHelper = shortStringHelper;
+        _ownershipStore = ownershipStore;
+        _templateDefinitionStore = templateDefinitionStore;
+        _languageDefinitionStore = languageDefinitionStore;
+        _webhookDefinitionStore = webhookDefinitionStore;
+        _logger = logger;
+    }
 
     public async Task<SynchronizationResult> PrepareBlockDataTypeAsync(
             CodeFirstDefinition definition,
@@ -45,7 +82,7 @@ internal sealed class UmbracoCodeFirstDefinitionStore(
             return new(SynchronizationStatus.Unchanged);
         }
 
-        logger.LogDebug("Creating placeholder for block data type {DefinitionAlias}", definition.Alias);
+        _logger.LogDebug("Creating placeholder for block data type {DefinitionAlias}", definition.Alias);
         return await ApplyDataTypeAsync(definition with { EditorConfiguration = null, ConfigurationJson = null });
     }
 
@@ -54,7 +91,7 @@ internal sealed class UmbracoCodeFirstDefinitionStore(
             CancellationToken cancellationToken) {
         cancellationToken.ThrowIfCancellationRequested();
 
-        logger.LogDebug(
+        _logger.LogDebug(
             "Applying code-first {DefinitionKind} {DefinitionAlias} ({DefinitionName})",
             definition.Kind,
             definition.Alias,
@@ -62,8 +99,8 @@ internal sealed class UmbracoCodeFirstDefinitionStore(
 
         try {
             if(definition.Kind == CodeFirstDefinitionKind.Webhook) {
-                var webhookResult = await webhookDefinitionStore.ApplyAsync(definition, cancellationToken);
-                logger.LogDebug(
+                var webhookResult = await _webhookDefinitionStore.ApplyAsync(definition, cancellationToken);
+                _logger.LogDebug(
                     "Applied code-first {DefinitionKind} {DefinitionAlias}: {Status}",
                     definition.Kind,
                     definition.Alias,
@@ -76,19 +113,19 @@ internal sealed class UmbracoCodeFirstDefinitionStore(
                 CodeFirstDefinitionKind.DocumentType => ToResult(await ApplyDocumentTypeAsync(definition)),
                 CodeFirstDefinitionKind.MediaType => ToResult(await ApplyMediaTypeAsync(definition)),
                 CodeFirstDefinitionKind.MemberType => ToResult(await ApplyMemberTypeAsync(definition)),
-                CodeFirstDefinitionKind.Template => ToResult(await templateDefinitionStore.ApplyAsync(definition, cancellationToken)),
-                CodeFirstDefinitionKind.Language => ToResult(await languageDefinitionStore.ApplyAsync(definition, cancellationToken)),
+                CodeFirstDefinitionKind.Template => ToResult(await _templateDefinitionStore.ApplyAsync(definition, cancellationToken)),
+                CodeFirstDefinitionKind.Language => ToResult(await _languageDefinitionStore.ApplyAsync(definition, cancellationToken)),
                 _ => throw new InvalidOperationException($"Unsupported definition kind '{definition.Kind}'."),
             };
 
             if(result.Status == SynchronizationStatus.Skipped) {
-                logger.LogWarning(
+                _logger.LogWarning(
                     "Skipped code-first {DefinitionKind} {DefinitionAlias}: {Reason}",
                     definition.Kind,
                     definition.Alias,
                     result.Message);
             } else {
-                logger.LogDebug(
+                _logger.LogDebug(
                     "Applied code-first {DefinitionKind} {DefinitionAlias}: {Status}",
                     definition.Kind,
                     definition.Alias,
@@ -99,7 +136,7 @@ internal sealed class UmbracoCodeFirstDefinitionStore(
         } catch(OperationCanceledException) when(cancellationToken.IsCancellationRequested) {
             throw;
         } catch(Exception exception) {
-            logger.LogError(
+            _logger.LogError(
                 exception,
                 "Failed to apply code-first {DefinitionKind} {DefinitionAlias}",
                 definition.Kind,
@@ -116,18 +153,18 @@ internal sealed class UmbracoCodeFirstDefinitionStore(
     private Task<SynchronizationStatus> ApplyMediaTypeAsync(CodeFirstDefinition definition) =>
         ApplyNonDocumentTypeAsync(
             definition,
-            mediaTypeService,
+            _mediaTypeService,
             GetMediaTypeParentIdAsync,
-            (parentId, alias) => new MediaType(shortStringHelper, parentId) {
+            (parentId, alias) => new MediaType(_shortStringHelper, parentId) {
                 Alias = alias,
             });
 
     private Task<SynchronizationStatus> ApplyMemberTypeAsync(CodeFirstDefinition definition) =>
         ApplyNonDocumentTypeAsync(
             definition,
-            memberTypeService,
+            _memberTypeService,
             GetMemberTypeParentIdAsync,
-            (parentId, alias) => new MemberType(shortStringHelper, parentId) {
+            (parentId, alias) => new MemberType(_shortStringHelper, parentId) {
                 Alias = alias,
             });
 
@@ -164,12 +201,12 @@ internal sealed class UmbracoCodeFirstDefinitionStore(
                 ?? throw new InvalidOperationException(
                     $"The created {definition.Kind} '{definition.Alias}' could not be loaded.");
 
-            ownershipStore.Set(definition.Alias, createdType.Key, definition.CompositionAliases ?? []);
+            _ownershipStore.Set(definition.Alias, createdType.Key, definition.CompositionAliases ?? []);
 
             return SynchronizationStatus.Created;
         }
 
-        var ownership = ownershipStore.Get(definition.Alias, existing.Key);
+        var ownership = _ownershipStore.Get(definition.Alias, existing.Key);
         if(ownership is null) {
             return SynchronizationStatus.Skipped;
         }
@@ -190,7 +227,7 @@ internal sealed class UmbracoCodeFirstDefinitionStore(
         changed |= await ApplyGroupsAndPropertiesAsync(existing, definition);
 
         if(!changed) {
-            ownershipStore.Set(definition.Alias, existing.Key, ownedCompositions);
+            _ownershipStore.Set(definition.Alias, existing.Key, ownedCompositions);
 
             return SynchronizationStatus.Unchanged;
         }
@@ -201,7 +238,7 @@ internal sealed class UmbracoCodeFirstDefinitionStore(
                 $"Could not update the {definition.Kind} '{definition.Alias}': {update.Result}.");
         }
 
-        ownershipStore.Set(definition.Alias, existing.Key, ownedCompositions);
+        _ownershipStore.Set(definition.Alias, existing.Key, ownedCompositions);
 
         return SynchronizationStatus.Updated;
     }
@@ -211,13 +248,13 @@ internal sealed class UmbracoCodeFirstDefinitionStore(
             && (editorConfiguration.BlockTypes is not null || editorConfiguration.BlockGroups is not null
                 || editorConfiguration.TypedSettings is not null
                 || CodeFirstElementPickerConfiguration.HasSettings(editorConfiguration))
-                ? BlockEditorConfigurationResolver.Resolve(definition, contentTypeService, ownershipStore)
+                ? BlockEditorConfigurationResolver.Resolve(definition, _contentTypeService, _ownershipStore)
                 : definition.EffectiveConfigurationJson;
         var existing = await FindOwnedDataTypeAsync(definition.Alias);
         if(existing is not null) {
             IDataEditor? replacementEditor = null;
             if(existing.EditorAlias != definition.EditorAlias
-                && (definition.EditorAlias is null || !propertyEditors.TryGet(definition.EditorAlias, out replacementEditor))) {
+                && (definition.EditorAlias is null || !_propertyEditors.TryGet(definition.EditorAlias, out replacementEditor))) {
                 throw new InvalidOperationException(
                     $"The data type '{definition.Alias}' references unknown editor '{definition.EditorAlias}'.");
             }
@@ -242,7 +279,7 @@ internal sealed class UmbracoCodeFirstDefinitionStore(
                 }
 
                 if(existing.EditorUiAlias != definition.EditorUiAlias) {
-                    logger.LogDebug(
+                    _logger.LogDebug(
                         "Changing UI editor alias for data type {DefinitionAlias} from {PreviousEditorUiAlias} to {EditorUiAlias}",
                         definition.Alias,
                         existing.EditorUiAlias,
@@ -252,7 +289,7 @@ internal sealed class UmbracoCodeFirstDefinitionStore(
                 }
 
                 if(replacementEditor is not null) {
-                    logger.LogDebug(
+                    _logger.LogDebug(
                         "Changing editor alias for data type {DefinitionAlias} from {PreviousEditorAlias} to {EditorAlias}",
                         definition.Alias,
                         existing.EditorAlias,
@@ -262,7 +299,7 @@ internal sealed class UmbracoCodeFirstDefinitionStore(
                 }
 
                 if(!string.IsNullOrWhiteSpace(configurationJson)) {
-                    logger.LogDebug("Applying configuration for data type {DefinitionAlias}", definition.Alias);
+                    _logger.LogDebug("Applying configuration for data type {DefinitionAlias}", definition.Alias);
                 }
 
                 changed |= ApplyConfiguration(existing, configurationJson);
@@ -288,13 +325,13 @@ internal sealed class UmbracoCodeFirstDefinitionStore(
                 + "Rename the declaration or delete the manual Data Type.");
         }
 
-        if(definition.EditorAlias is null || !propertyEditors.TryGet(definition.EditorAlias, out var editor)) {
+        if(definition.EditorAlias is null || !_propertyEditors.TryGet(definition.EditorAlias, out var editor)) {
             throw new InvalidOperationException(
                 $"The data type '{definition.Alias}' references unknown editor '{definition.EditorAlias}'.");
         }
 
         var dataTypeParentId = await GetDataTypeParentIdAsync(definition.FolderPath);
-        var dataType = new DataType(editor, configurationSerializer, dataTypeParentId) {
+        var dataType = new DataType(editor, _configurationSerializer, dataTypeParentId) {
             Name = definition.Name,
             EditorUiAlias = definition.EditorUiAlias,
             ConfigurationData = new Dictionary<string, object> {
@@ -303,7 +340,7 @@ internal sealed class UmbracoCodeFirstDefinitionStore(
         };
 
         if(!string.IsNullOrWhiteSpace(configurationJson)) {
-            logger.LogDebug("Applying configuration for data type {DefinitionAlias}", definition.Alias);
+            _logger.LogDebug("Applying configuration for data type {DefinitionAlias}", definition.Alias);
         }
 
         ApplyConfiguration(dataType, configurationJson);
@@ -312,7 +349,7 @@ internal sealed class UmbracoCodeFirstDefinitionStore(
             dataType.DatabaseType = ValueTypes.ToStorageType(editor.GetValueEditor().ValueType);
         }
 
-        var result = await dataTypeService.CreateAsync(dataType, UmbracoConstants.Security.SuperUserKey);
+        var result = await _dataTypeService.CreateAsync(dataType, UmbracoConstants.Security.SuperUserKey);
         if(!result.Success) {
             throw new InvalidOperationException(
                 $"Could not create the data type '{definition.Alias}': {result.Status}.");
@@ -328,7 +365,7 @@ internal sealed class UmbracoCodeFirstDefinitionStore(
     // would get a code-first twin that Umbraco names "X (1)". Umbraco's built-in Data Types are the exception:
     // their names are common, and a declaration reusing one is created next to it as before.
     private async Task<bool> HasNameConflictAsync(CodeFirstDefinition definition) {
-        var sameName = (await dataTypeService.GetAllAsync())
+        var sameName = (await _dataTypeService.GetAllAsync())
             .Where(dataType => !IsOwned(dataType)
                 && string.Equals(dataType.Name, definition.Name, StringComparison.OrdinalIgnoreCase))
             .ToArray();
@@ -337,7 +374,7 @@ internal sealed class UmbracoCodeFirstDefinitionStore(
         }
 
         if(sameName.All(dataType => UmbracoBuiltInDataTypes.IsBuiltIn(dataType.Key))) {
-            logger.LogInformation(
+            _logger.LogInformation(
                 "Creating code-first data type {DefinitionAlias} next to Umbraco's built-in data type {DataTypeName}",
                 definition.Alias,
                 definition.Name);
@@ -348,7 +385,7 @@ internal sealed class UmbracoCodeFirstDefinitionStore(
     }
 
     private async Task<SynchronizationStatus> UpdateDataTypeAsync(IDataType dataType, CodeFirstDefinition definition) {
-        var result = await dataTypeService.UpdateAsync(dataType, UmbracoConstants.Security.SuperUserKey);
+        var result = await _dataTypeService.UpdateAsync(dataType, UmbracoConstants.Security.SuperUserKey);
         if(!result.Success) {
             throw new InvalidOperationException(
                 $"Could not update the data type '{definition.Alias}': {result.Status}.");
@@ -372,16 +409,16 @@ internal sealed class UmbracoCodeFirstDefinitionStore(
             return false;
         }
 
-        return (await dataTypeService.GetAllAsync()).Any(other =>
+        return (await _dataTypeService.GetAllAsync()).Any(other =>
             other.Key != dataType.Key && string.Equals(other.Name, desiredName, StringComparison.OrdinalIgnoreCase));
     }
 
     private async Task<SynchronizationStatus> ApplyDocumentTypeAsync(CodeFirstDefinition definition) {
-        var contentType = contentTypeService.Get(definition.Alias);
+        var contentType = _contentTypeService.Get(definition.Alias);
         if(contentType is null) {
             var contentTypeParentId = await GetContentTypeParentIdAsync(definition.FolderPath);
 
-            ContentType created = new(shortStringHelper, contentTypeParentId) {
+            ContentType created = new(_shortStringHelper, contentTypeParentId) {
                 Alias = definition.Alias,
                 Name = definition.Name,
                 Description = definition.Settings?.Description,
@@ -391,9 +428,9 @@ internal sealed class UmbracoCodeFirstDefinitionStore(
 
             await ApplyCollectionAsync(created, definition);
 
-            ApplyCompositions(created, definition, contentTypeService.Get, ownedCompositionAliases: null, out _);
+            ApplyCompositions(created, definition, _contentTypeService.Get, ownedCompositionAliases: null, out _);
 
-            ApplyAllowedChildren(created, definition.Settings, contentTypeService.Get);
+            ApplyAllowedChildren(created, definition.Settings, _contentTypeService.Get);
 
             await ApplyTemplatesAsync(created, definition.Settings);
 
@@ -404,7 +441,7 @@ internal sealed class UmbracoCodeFirstDefinitionStore(
             return await CreateContentTypeAsync(created, definition);
         }
 
-        var ownership = ownershipStore.Get(definition.Alias, contentType.Key);
+        var ownership = _ownershipStore.Get(definition.Alias, contentType.Key);
         var migrated = MigrateLegacyOwnership(contentType, definition.Alias, out var legacyCompositions);
         if(ownership is null && !migrated) {
             return SynchronizationStatus.Skipped;
@@ -421,12 +458,12 @@ internal sealed class UmbracoCodeFirstDefinitionStore(
         }
 
         changed |= ApplyTypeSettings(contentType, definition.Settings);
-        changed |= ApplyAllowedChildren(contentType, definition.Settings, contentTypeService.Get);
+        changed |= ApplyAllowedChildren(contentType, definition.Settings, _contentTypeService.Get);
         changed |= ApplyPropertyGroups(contentType, definition);
         changed |= ApplyCompositions(
             contentType,
             definition,
-            contentTypeService.Get,
+            _contentTypeService.Get,
             ownership?.CompositionAliases ?? legacyCompositions,
             out var ownedCompositions);
         changed |= await ApplyTemplatesAsync(contentType, definition.Settings);
@@ -434,13 +471,13 @@ internal sealed class UmbracoCodeFirstDefinitionStore(
         changed |= await ApplyGroupsAndPropertiesAsync(contentType, definition);
 
         if(!changed) {
-            ownershipStore.Set(definition.Alias, contentType.Key, ownedCompositions);
+            _ownershipStore.Set(definition.Alias, contentType.Key, ownedCompositions);
 
             return SynchronizationStatus.Unchanged;
         }
 
         var result = await UpdateContentTypeAsync(contentType);
-        ownershipStore.Set(definition.Alias, contentType.Key, ownedCompositions);
+        _ownershipStore.Set(definition.Alias, contentType.Key, ownedCompositions);
 
         return result;
     }
@@ -448,13 +485,13 @@ internal sealed class UmbracoCodeFirstDefinitionStore(
     private async Task<SynchronizationStatus> CreateContentTypeAsync(
             ContentType contentType,
             CodeFirstDefinition definition) {
-        var result = await contentTypeService.CreateAsync(contentType, UmbracoConstants.Security.SuperUserKey);
+        var result = await _contentTypeService.CreateAsync(contentType, UmbracoConstants.Security.SuperUserKey);
         if(!result.Success) {
             throw new InvalidOperationException(
                 $"Could not create the document type '{definition.Alias}': {result.Result}.");
         }
 
-        ownershipStore.Set(
+        _ownershipStore.Set(
             definition.Alias,
             contentType.Key,
             definition.CompositionAliases ?? []);
@@ -463,7 +500,7 @@ internal sealed class UmbracoCodeFirstDefinitionStore(
     }
 
     private async Task<SynchronizationStatus> UpdateContentTypeAsync(IContentType contentType) {
-        var result = await contentTypeService.UpdateAsync(contentType, UmbracoConstants.Security.SuperUserKey);
+        var result = await _contentTypeService.UpdateAsync(contentType, UmbracoConstants.Security.SuperUserKey);
         if(!result.Success) {
             throw new InvalidOperationException(
                 $"Could not update the document type '{contentType.Alias}': {result.Result}.");
@@ -544,7 +581,7 @@ internal sealed class UmbracoCodeFirstDefinitionStore(
             return cached;
         }
 
-        var existing = (await dataTypeService.GetAllAsync())
+        var existing = (await _dataTypeService.GetAllAsync())
             .FirstOrDefault(dataType =>
                 dataType.ConfigurationData.TryGetValue(_ownershipKey, out var value) &&
                 string.Equals(value as string, alias, StringComparison.Ordinal));
@@ -561,12 +598,12 @@ internal sealed class UmbracoCodeFirstDefinitionStore(
         Guid? parentKey = null;
 
         foreach(var segment in GetFolderSegments(folderPath)) {
-            var container = (await dataTypeContainerService.GetAllAsync())
+            var container = (await _dataTypeContainerService.GetAllAsync())
                 .FirstOrDefault(candidate =>
                     candidate.ParentId == parentId
                     && string.Equals(candidate.Name, segment, StringComparison.Ordinal));
             if(container is null) {
-                var result = await dataTypeContainerService.CreateAsync(
+                var result = await _dataTypeContainerService.CreateAsync(
                     null,
                     segment,
                     parentKey,
@@ -578,7 +615,7 @@ internal sealed class UmbracoCodeFirstDefinitionStore(
                 }
 
                 container = result.Result;
-                logger.LogDebug(
+                _logger.LogDebug(
                     "Created data type folder {FolderName} under parent {ParentId}",
                     segment,
                     parentId);
@@ -592,7 +629,7 @@ internal sealed class UmbracoCodeFirstDefinitionStore(
     }
 
     private async Task<int> GetContentTypeParentIdAsync(string? folderPath) {
-        return await GetContentTypeParentIdAsync(folderPath, contentTypeContainerService);
+        return await GetContentTypeParentIdAsync(folderPath, _contentTypeContainerService);
     }
 
     private async Task<int> GetContentTypeParentIdAsync(
@@ -620,7 +657,7 @@ internal sealed class UmbracoCodeFirstDefinitionStore(
                 }
 
                 container = result.Result;
-                logger.LogDebug(
+                _logger.LogDebug(
                     "Created document type folder {FolderName} under parent {ParentId}",
                     segment,
                     parentId);
@@ -638,13 +675,13 @@ internal sealed class UmbracoCodeFirstDefinitionStore(
         Guid? parentKey = null;
 
         foreach(var segment in GetFolderSegments(folderPath)) {
-            var container = (await mediaTypeContainerService.GetAllAsync())
+            var container = (await _mediaTypeContainerService.GetAllAsync())
                 .FirstOrDefault(candidate =>
                     candidate.ParentId == parentId
                     && string.Equals(candidate.Name, segment, StringComparison.Ordinal));
 
             if(container is null) {
-                var result = await mediaTypeContainerService.CreateAsync(
+                var result = await _mediaTypeContainerService.CreateAsync(
                     null,
                     segment,
                     parentKey,
@@ -656,7 +693,7 @@ internal sealed class UmbracoCodeFirstDefinitionStore(
                 }
 
                 container = result.Result;
-                logger.LogDebug(
+                _logger.LogDebug(
                     "Created media type folder {FolderName} under parent {ParentId}",
                     segment,
                     parentId);
@@ -674,13 +711,13 @@ internal sealed class UmbracoCodeFirstDefinitionStore(
         Guid? parentKey = null;
 
         foreach(var segment in GetFolderSegments(folderPath)) {
-            var container = (await memberTypeContainerService.GetAllAsync())
+            var container = (await _memberTypeContainerService.GetAllAsync())
                 .FirstOrDefault(candidate =>
                     candidate.ParentId == parentId
                     && string.Equals(candidate.Name, segment, StringComparison.Ordinal));
 
             if(container is null) {
-                var result = await memberTypeContainerService.CreateAsync(
+                var result = await _memberTypeContainerService.CreateAsync(
                     null,
                     segment,
                     parentKey,
@@ -692,7 +729,7 @@ internal sealed class UmbracoCodeFirstDefinitionStore(
                 }
 
                 container = result.Result;
-                logger.LogDebug(
+                _logger.LogDebug(
                     "Created member type folder {FolderName} under parent {ParentId}",
                     segment,
                     parentId);
@@ -734,7 +771,7 @@ internal sealed class UmbracoCodeFirstDefinitionStore(
             .OrderBy(alias => alias, StringComparer.Ordinal)
             .ToArray();
         foreach(var obsoleteAlias in obsoleteAliases) {
-            logger.LogInformation(
+            _logger.LogInformation(
                 "Composition {CompositionAlias} is no longer declared on {DefinitionKind} {DefinitionAlias}; it is kept until it is removed with the code-first cleanup action",
                 obsoleteAlias,
                 definition.Kind,
@@ -753,7 +790,7 @@ internal sealed class UmbracoCodeFirstDefinitionStore(
 
             if(!contentType.ContentTypeCompositionExists(compositionAlias)) {
                 contentType.AddContentType(composition);
-                logger.LogDebug(
+                _logger.LogDebug(
                     "Adding composition {CompositionAlias} to {DefinitionKind} {DefinitionAlias}",
                     compositionAlias,
                     definition.Kind,
@@ -790,8 +827,8 @@ internal sealed class UmbracoCodeFirstDefinitionStore(
                 && !line.StartsWith($"{_ownershipKey}:composition:", StringComparison.Ordinal));
 
         contentType.Description = string.Join(Environment.NewLine, descriptionLines);
-        ownershipStore.Set(alias, contentType.Key, compositionAliases);
-        logger.LogDebug("Migrated legacy ownership for document type {DefinitionAlias}", alias);
+        _ownershipStore.Set(alias, contentType.Key, compositionAliases);
+        _logger.LogDebug("Migrated legacy ownership for document type {DefinitionAlias}", alias);
         return true;
     }
 
@@ -888,7 +925,7 @@ internal sealed class UmbracoCodeFirstDefinitionStore(
                         $"The {definition.Kind} '{definition.Alias}' property '{property.Alias}' must specify either a data type alias or a valid data type key.");
                 }
 
-                dataType = (await dataTypeService.GetAllAsync()).FirstOrDefault(candidate => candidate.Key == key);
+                dataType = (await _dataTypeService.GetAllAsync()).FirstOrDefault(candidate => candidate.Key == key);
             } else {
                 dataType = await FindOwnedDataTypeAsync(property.DataTypeAlias);
             }
@@ -921,7 +958,7 @@ internal sealed class UmbracoCodeFirstDefinitionStore(
                     existingProperty.DataTypeKey = dataType.Key;
                     existingProperty.PropertyEditorAlias = dataType.EditorAlias;
                     existingProperty.ValueStorageType = dataType.DatabaseType;
-                    logger.LogDebug(
+                    _logger.LogDebug(
                         "Changing data type of property {PropertyAlias} on {DefinitionKind} {DefinitionAlias} to {DataTypeAlias}",
                         property.Alias,
                         definition.Kind,
@@ -931,7 +968,7 @@ internal sealed class UmbracoCodeFirstDefinitionStore(
                 }
 
                 if(ApplyPropertySettings(existingProperty, property, sortOrder)) {
-                    logger.LogDebug(
+                    _logger.LogDebug(
                         "Updating property {PropertyAlias} on {DefinitionKind} {DefinitionAlias}",
                         property.Alias,
                         definition.Kind,
@@ -951,7 +988,7 @@ internal sealed class UmbracoCodeFirstDefinitionStore(
                             $"to group '{desiredGroupAlias ?? "<none>"}'.");
                     }
 
-                    logger.LogDebug(
+                    _logger.LogDebug(
                         "Moving property {PropertyAlias} on {DefinitionKind} {DefinitionAlias} from group {PreviousGroupAlias} to {GroupAlias}",
                         property.Alias,
                         definition.Kind,
@@ -962,7 +999,7 @@ internal sealed class UmbracoCodeFirstDefinitionStore(
                 }
 
                 if(ApplyMemberPropertySettings(contentType, property)) {
-                    logger.LogDebug(
+                    _logger.LogDebug(
                         "Updating member settings of property {PropertyAlias} on {DefinitionKind} {DefinitionAlias}",
                         property.Alias,
                         definition.Kind,
@@ -973,7 +1010,7 @@ internal sealed class UmbracoCodeFirstDefinitionStore(
                 continue;
             }
 
-            PropertyType propertyType = new(shortStringHelper, dataType) {
+            PropertyType propertyType = new(_shortStringHelper, dataType) {
                 Alias = property.Alias,
                 Name = property.Name,
             };
@@ -998,7 +1035,7 @@ internal sealed class UmbracoCodeFirstDefinitionStore(
 
             ApplyMemberPropertySettings(contentType, property);
 
-            logger.LogDebug(
+            _logger.LogDebug(
                 "Adding property {PropertyAlias} using data type {DataTypeAlias} to {DefinitionKind} {DefinitionAlias} in group {GroupAlias}",
                 property.Alias,
                 property.DataTypeAlias,
@@ -1237,7 +1274,7 @@ internal sealed class UmbracoCodeFirstDefinitionStore(
         var allowedAliases = settings.AllowedTemplateAliases ?? [];
         var templates = new List<ITemplate>(allowedAliases.Count);
         foreach(var alias in allowedAliases) {
-            var template = await templateService.GetAsync(alias)
+            var template = await _templateService.GetAsync(alias)
                 ?? throw new InvalidOperationException($"The document type '{contentType.Alias}' references unknown template '{alias}'.");
             templates.Add(template);
         }
@@ -1254,7 +1291,7 @@ internal sealed class UmbracoCodeFirstDefinitionStore(
             return changed;
         }
 
-        var defaultTemplate = await templateService.GetAsync(settings.DefaultTemplateAlias)
+        var defaultTemplate = await _templateService.GetAsync(settings.DefaultTemplateAlias)
             ?? throw new InvalidOperationException($"The document type '{contentType.Alias}' references unknown default template '{settings.DefaultTemplateAlias}'.");
 
         if(!templates.Any(template => string.Equals(template.Alias, defaultTemplate.Alias, StringComparison.Ordinal))) {

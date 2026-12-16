@@ -250,16 +250,24 @@ public sealed class RepeatedLayoutCodeFixProvider : CodeFixProvider {
         return builder.Length == 0 ? "Layout" : builder.ToString();
     }
 
-    private sealed class LayoutInfo(
-            string kind,
-            string generatedName,
-            string generatedSource,
-            TypeDeclarationSyntax containingType,
-            ImmutableArray<AttributeSyntax> matchingAttributes) {
-        public string Kind { get; } = kind;
-        public string GeneratedName { get; } = generatedName;
-        public string GeneratedSource { get; } = generatedSource;
-        public TypeDeclarationSyntax ContainingType { get; } = containingType;
-        public ImmutableArray<AttributeSyntax> MatchingAttributes { get; } = matchingAttributes;
+    private sealed class LayoutInfo {
+        public string Kind { get; }
+        public string GeneratedName { get; }
+        public string GeneratedSource { get; }
+        public TypeDeclarationSyntax ContainingType { get; }
+        public ImmutableArray<AttributeSyntax> MatchingAttributes { get; }
+
+        public LayoutInfo(
+                string kind,
+                string generatedName,
+                string generatedSource,
+                TypeDeclarationSyntax containingType,
+                ImmutableArray<AttributeSyntax> matchingAttributes) {
+            Kind = kind;
+            GeneratedName = generatedName;
+            GeneratedSource = generatedSource;
+            ContainingType = containingType;
+            MatchingAttributes = matchingAttributes;
+        }
     }
 }

@@ -5,12 +5,26 @@ using Shorthand.UmbracoCodeFirst.Metadata;
 
 namespace Shorthand.UmbracoCodeFirst.Synchronization;
 
-public sealed class CodeFirstSynchronizer(
-        ICodeFirstDefinitionRegistry registry,
-        ICodeFirstDefinitionStore store,
-        ISynchronizationReportStore reportStore,
-        TimeProvider timeProvider,
-        ILogger<CodeFirstSynchronizer> logger) : ICodeFirstSynchronizer {
+public sealed class CodeFirstSynchronizer : ICodeFirstSynchronizer {
+    private readonly ICodeFirstDefinitionRegistry _registry;
+    private readonly ICodeFirstDefinitionStore _store;
+    private readonly ISynchronizationReportStore _reportStore;
+    private readonly TimeProvider _timeProvider;
+    private readonly ILogger<CodeFirstSynchronizer> _logger;
+
+    public CodeFirstSynchronizer(
+            ICodeFirstDefinitionRegistry registry,
+            ICodeFirstDefinitionStore store,
+            ISynchronizationReportStore reportStore,
+            TimeProvider timeProvider,
+            ILogger<CodeFirstSynchronizer> logger) {
+        _registry = registry;
+        _store = store;
+        _reportStore = reportStore;
+        _timeProvider = timeProvider;
+        _logger = logger;
+    }
+
     public async Task<SynchronizationReport> SynchronizeAsync(CancellationToken cancellationToken = default) {
         List<SynchronizationItem> items = [];
         List<(CodeFirstDefinition Definition, int Index)> deferred = [];
@@ -26,8 +40,8 @@ public sealed class CodeFirstSynchronizer(
 
         await ProcessDeferredDefinitionsAsync(items, deferred, cancellationToken);
 
-        SynchronizationReport report = new(timeProvider.GetUtcNow(), items);
-        reportStore.Set(report);
+        SynchronizationReport report = new(_timeProvider.GetUtcNow(), items);
+        _reportStore.Set(report);
         return report;
     }
 
@@ -41,21 +55,21 @@ public sealed class CodeFirstSynchronizer(
         kind is not CodeFirstDefinitionKind.DataType && !HasOwnCaseInsensitiveAliases(kind);
 
     private (HashSet<string> Duplicates, HashSet<string> DuplicateDataTypes, HashSet<(CodeFirstDefinitionKind Kind, string Alias)> DuplicateCaseInsensitive) DetectDuplicates() {
-        var duplicates = registry.Definitions
+        var duplicates = _registry.Definitions
             .Where(definition => IsContentType(definition.Kind))
             .GroupBy(definition => definition.Alias, StringComparer.Ordinal)
             .Where(group => group.Count() > 1)
             .Select(group => group.Key)
             .ToHashSet(StringComparer.Ordinal);
 
-        var duplicateDataTypes = registry.Definitions
+        var duplicateDataTypes = _registry.Definitions
             .Where(definition => definition.Kind == CodeFirstDefinitionKind.DataType)
             .GroupBy(definition => definition.Alias, StringComparer.Ordinal)
             .Where(group => group.Count() > 1)
             .Select(group => group.Key)
             .ToHashSet(StringComparer.Ordinal);
 
-        var duplicateCaseInsensitive = registry.Definitions
+        var duplicateCaseInsensitive = _registry.Definitions
             .Where(definition => HasOwnCaseInsensitiveAliases(definition.Kind))
             .GroupBy(definition => (definition.Kind, Alias: definition.Alias.ToUpperInvariant()))
             .Where(group => group.Count() > 1)
@@ -81,7 +95,7 @@ public sealed class CodeFirstSynchronizer(
             HashSet<string> duplicates,
             HashSet<string> duplicateDataTypes,
             HashSet<(CodeFirstDefinitionKind Kind, string Alias)> duplicateCaseInsensitive) {
-        foreach(var definition in registry.Definitions.Where(definition =>
+        foreach(var definition in _registry.Definitions.Where(definition =>
             IsDuplicate(definition, duplicates, duplicateDataTypes, duplicateCaseInsensitive))) {
             var message = definition.Kind switch {
                 CodeFirstDefinitionKind.DataType =>
@@ -99,7 +113,7 @@ public sealed class CodeFirstSynchronizer(
             HashSet<string> duplicates,
             HashSet<string> duplicateDataTypes,
             HashSet<(CodeFirstDefinitionKind Kind, string Alias)> duplicateCaseInsensitive) {
-        return registry.Definitions
+        return _registry.Definitions
             .Where(definition => !IsDuplicate(definition, duplicates, duplicateDataTypes, duplicateCaseInsensitive))
             .ToArray();
     }
@@ -130,7 +144,7 @@ public sealed class CodeFirstSynchronizer(
         } catch(OperationCanceledException) when(cancellationToken.IsCancellationRequested) {
             throw;
         } catch(Exception exception) {
-            logger.LogError(exception, "Failed to synchronize code-first definition {Alias}", definition.Alias);
+            _logger.LogError(exception, "Failed to synchronize code-first definition {Alias}", definition.Alias);
             items.Add(new(definition.Kind, definition.Alias, definition.Name, SynchronizationStatus.Failed, exception.Message));
         }
     }
@@ -141,7 +155,7 @@ public sealed class CodeFirstSynchronizer(
             List<SynchronizationItem> items,
             List<(CodeFirstDefinition Definition, int Index)> deferred,
             CancellationToken cancellationToken) {
-        ValidateBlockReferences(definition, registry.Definitions);
+        ValidateBlockReferences(definition, _registry.Definitions);
 
         // Element picker with no block references can be applied directly
         if(CodeFirstElementPickerConfiguration.HasSettings(blockConfiguration)
@@ -153,7 +167,7 @@ public sealed class CodeFirstSynchronizer(
             return;
         }
 
-        if(store is not ICodeFirstBlockDefinitionStore blockStore) {
+        if(_store is not ICodeFirstBlockDefinitionStore blockStore) {
             throw new InvalidOperationException("The definition store does not support typed block configuration.");
         }
 
@@ -186,7 +200,7 @@ public sealed class CodeFirstSynchronizer(
             } catch(OperationCanceledException) when(cancellationToken.IsCancellationRequested) {
                 throw;
             } catch(Exception exception) {
-                logger.LogError(exception, "Failed to synchronize code-first definition {Alias}", definition.Alias);
+                _logger.LogError(exception, "Failed to synchronize code-first definition {Alias}", definition.Alias);
                 items[index] = new(definition.Kind, definition.Alias, definition.Name, SynchronizationStatus.Failed, exception.Message);
             }
         }
@@ -410,6 +424,6 @@ public sealed class CodeFirstSynchronizer(
     private async Task<SynchronizationResult> SynchronizeDefinitionAsync(
             CodeFirstDefinition definition,
             CancellationToken cancellationToken) {
-        return await store.ApplyAsync(definition, cancellationToken);
+        return await _store.ApplyAsync(definition, cancellationToken);
     }
 }

@@ -31,8 +31,13 @@ namespace Shorthand.UmbracoCodeFirst.Umbraco.Tests;
 
 [Trait("Category", "Integration")]
 [Collection("Umbraco integration")]
-public class GeneratedDefinitionsIntegrationTests(UmbracoIntegrationFixture fixture)
-    : IClassFixture<UmbracoIntegrationFixture> {
+public class GeneratedDefinitionsIntegrationTests : IClassFixture<UmbracoIntegrationFixture> {
+    private readonly UmbracoIntegrationFixture _fixture;
+
+    public GeneratedDefinitionsIntegrationTests(UmbracoIntegrationFixture fixture) {
+        _fixture = fixture;
+    }
+
     [Fact]
     public void AppRegistry_TemplateViews_AreCopiedToTestOutput() {
         // Arrange
@@ -56,11 +61,11 @@ public class GeneratedDefinitionsIntegrationTests(UmbracoIntegrationFixture fixt
     [Fact]
     public async Task SynchronizeAsync_GeneratedDefinitions_AreUnchangedAfterReload_Async() {
         // Arrange
-        if(!fixture.IsEnabled) {
+        if(!_fixture.IsEnabled) {
             throw SkipException.ForSkip("Umbraco integration tests are disabled.");
         }
 
-        using var scope = fixture.Services.CreateScope();
+        using var scope = _fixture.Services.CreateScope();
         var services = scope.ServiceProvider;
         var registry = new GeneratedCodeFirstDefinitionRegistry();
         CodeFirstSynchronizer CreateSynchronizer() => new(
@@ -94,11 +99,11 @@ public class GeneratedDefinitionsIntegrationTests(UmbracoIntegrationFixture fixt
     [InlineData(CodeFirstDefinitionKind.MemberType)]
     public async Task Store_DuplicatePropertySortOrders_ConvergeAndApplyChanges_Async(CodeFirstDefinitionKind kind) {
         // Arrange
-        if(!fixture.IsEnabled) {
+        if(!_fixture.IsEnabled) {
             throw SkipException.ForSkip("Umbraco integration tests are disabled.");
         }
 
-        using var scope = fixture.Services.CreateScope();
+        using var scope = _fixture.Services.CreateScope();
         var services = scope.ServiceProvider;
         UmbracoCodeFirstDefinitionStore CreateStore() =>
             ActivatorUtilities.CreateInstance<UmbracoCodeFirstDefinitionStore>(services);
@@ -143,11 +148,11 @@ public class GeneratedDefinitionsIntegrationTests(UmbracoIntegrationFixture fixt
     [Fact]
     public async Task Store_ManualPropertyWithCollidingSortOrder_Converges_Async() {
         // Arrange
-        if(!fixture.IsEnabled) {
+        if(!_fixture.IsEnabled) {
             throw SkipException.ForSkip("Umbraco integration tests are disabled.");
         }
 
-        using var scope = fixture.Services.CreateScope();
+        using var scope = _fixture.Services.CreateScope();
         var services = scope.ServiceProvider;
         UmbracoCodeFirstDefinitionStore CreateStore() =>
             ActivatorUtilities.CreateInstance<UmbracoCodeFirstDefinitionStore>(services);
@@ -193,11 +198,11 @@ public class GeneratedDefinitionsIntegrationTests(UmbracoIntegrationFixture fixt
     [Fact]
     public async Task Store_MediaPicker_PersistsSettingsAndReferencesBuiltInWithoutChangingIt_Async() {
         // Arrange
-        if(!fixture.IsEnabled) {
+        if(!_fixture.IsEnabled) {
             throw SkipException.ForSkip("Umbraco integration tests are disabled.");
         }
 
-        using var scope = fixture.Services.CreateScope();
+        using var scope = _fixture.Services.CreateScope();
         var services = scope.ServiceProvider;
         var store = services.GetRequiredService<ICodeFirstDefinitionStore>();
         var dataTypes = services.GetRequiredService<IDataTypeService>();
@@ -266,11 +271,11 @@ public class GeneratedDefinitionsIntegrationTests(UmbracoIntegrationFixture fixt
     [Fact]
     public async Task Store_NestedGroups_ScopesAliasesAndMovesPropertiesWithoutLosingManualStructure_Async() {
         // Arrange
-        if(!fixture.IsEnabled) {
+        if(!_fixture.IsEnabled) {
             throw SkipException.ForSkip("Umbraco integration tests are disabled.");
         }
 
-        using var scope = fixture.Services.CreateScope();
+        using var scope = _fixture.Services.CreateScope();
         var services = scope.ServiceProvider;
         await SynchronizeTestDefinitionsAsync(services);
         var store = services.GetRequiredService<ICodeFirstDefinitionStore>();
@@ -390,11 +395,11 @@ public class GeneratedDefinitionsIntegrationTests(UmbracoIntegrationFixture fixt
     [Fact]
     public async Task Store_RichTextToolbar_UpdatesExistingDataType_Async() {
         // Arrange
-        if(!fixture.IsEnabled) {
+        if(!_fixture.IsEnabled) {
             throw SkipException.ForSkip("Umbraco integration tests are disabled.");
         }
 
-        using var scope = fixture.Services.CreateScope();
+        using var scope = _fixture.Services.CreateScope();
         var services = scope.ServiceProvider;
         var definition = new GeneratedCodeFirstDefinitionRegistry().Definitions
             .Single(item => item.Alias == UmbracoBlogRichTextDataType.Alias) with {
@@ -434,11 +439,11 @@ public class GeneratedDefinitionsIntegrationTests(UmbracoIntegrationFixture fixt
     [Fact]
     public async Task Store_CustomizedRichTextDefaults_PersistsCollectionChanges_Async() {
         // Arrange
-        if(!fixture.IsEnabled) {
+        if(!_fixture.IsEnabled) {
             throw SkipException.ForSkip("Umbraco integration tests are disabled.");
         }
 
-        using var scope = fixture.Services.CreateScope();
+        using var scope = _fixture.Services.CreateScope();
         var services = scope.ServiceProvider;
         var definition = new GeneratedCodeFirstDefinitionRegistry().Definitions
             .Single(item => item.Alias == UmbracoBlogRichTextDataType.Alias) with {
@@ -482,11 +487,11 @@ public class GeneratedDefinitionsIntegrationTests(UmbracoIntegrationFixture fixt
     [Fact]
     public async Task Store_ChangedDataTypeEditor_UpdatesTagsEditorAndPreservesValues_Async() {
         // Arrange
-        if(!fixture.IsEnabled) {
+        if(!_fixture.IsEnabled) {
             throw SkipException.ForSkip("Umbraco integration tests are disabled.");
         }
 
-        using var scope = fixture.Services.CreateScope();
+        using var scope = _fixture.Services.CreateScope();
         var services = scope.ServiceProvider;
         var original = new CodeFirstDefinition(
             CodeFirstDefinitionKind.DataType,
@@ -551,11 +556,11 @@ public class GeneratedDefinitionsIntegrationTests(UmbracoIntegrationFixture fixt
     [Fact]
     public async Task Store_UnknownReplacementEditor_LeavesDataTypeUnchanged_Async() {
         // Arrange
-        if(!fixture.IsEnabled) {
+        if(!_fixture.IsEnabled) {
             throw SkipException.ForSkip("Umbraco integration tests are disabled.");
         }
 
-        using var scope = fixture.Services.CreateScope();
+        using var scope = _fixture.Services.CreateScope();
         var services = scope.ServiceProvider;
         var definition = new CodeFirstDefinition(
             CodeFirstDefinitionKind.DataType,
@@ -583,11 +588,11 @@ public class GeneratedDefinitionsIntegrationTests(UmbracoIntegrationFixture fixt
     [Fact]
     public async Task AppRegistry_AllowedChildren_ArePersistedAndRestored_Async() {
         // Arrange
-        if(!fixture.IsEnabled) {
+        if(!_fixture.IsEnabled) {
             throw SkipException.ForSkip("Umbraco integration tests are disabled.");
         }
 
-        using var scope = fixture.Services.CreateScope();
+        using var scope = _fixture.Services.CreateScope();
         var services = scope.ServiceProvider;
         var registry = new GeneratedCodeFirstDefinitionRegistry();
         var indexDefinition = registry.Definitions.Single(definition => definition.Alias == BlogIndex.ModelTypeAlias);
@@ -630,11 +635,11 @@ public class GeneratedDefinitionsIntegrationTests(UmbracoIntegrationFixture fixt
     [Fact]
     public async Task BlogIndex_Collection_SortsPostsByPublishDateDescending_Async() {
         // Arrange
-        if(!fixture.IsEnabled) {
+        if(!_fixture.IsEnabled) {
             throw SkipException.ForSkip("Umbraco integration tests are disabled.");
         }
 
-        using var scope = fixture.Services.CreateScope();
+        using var scope = _fixture.Services.CreateScope();
         var services = scope.ServiceProvider;
         var registry = new GeneratedCodeFirstDefinitionRegistry();
         var synchronizer = new CodeFirstSynchronizer(
@@ -677,11 +682,11 @@ public class GeneratedDefinitionsIntegrationTests(UmbracoIntegrationFixture fixt
     [Fact]
     public async Task Store_DateDataType_UsesDateStorageWithoutChangingExistingStorage_Async() {
         // Arrange
-        if(!fixture.IsEnabled) {
+        if(!_fixture.IsEnabled) {
             throw SkipException.ForSkip("Umbraco integration tests are disabled.");
         }
 
-        using var scope = fixture.Services.CreateScope();
+        using var scope = _fixture.Services.CreateScope();
         var services = scope.ServiceProvider;
         var definition = new CodeFirstDefinition(
             CodeFirstDefinitionKind.DataType,
@@ -717,11 +722,11 @@ public class GeneratedDefinitionsIntegrationTests(UmbracoIntegrationFixture fixt
     [Fact]
     public async Task AppRegistry_CodeBlockDependencies_SynchronizeAndPersist_Async() {
         // Arrange
-        if(!fixture.IsEnabled) {
+        if(!_fixture.IsEnabled) {
             throw SkipException.ForSkip("Umbraco integration tests are disabled.");
         }
 
-        using var scope = fixture.Services.CreateScope();
+        using var scope = _fixture.Services.CreateScope();
         var services = scope.ServiceProvider;
         var synchronizer = new CodeFirstSynchronizer(
             new GeneratedCodeFirstDefinitionRegistry(),
@@ -781,11 +786,11 @@ public class GeneratedDefinitionsIntegrationTests(UmbracoIntegrationFixture fixt
     [Fact]
     public async Task AppRegistry_ComposedPublishedModel_ReadsPublishedValue_Async() {
         // Arrange
-        if(!fixture.IsEnabled) {
+        if(!_fixture.IsEnabled) {
             throw SkipException.ForSkip("Umbraco integration tests are disabled.");
         }
 
-        using var scope = fixture.Services.CreateScope();
+        using var scope = _fixture.Services.CreateScope();
         var services = scope.ServiceProvider;
         var synchronizer = new CodeFirstSynchronizer(
             new GeneratedCodeFirstDefinitionRegistry(),
@@ -819,11 +824,11 @@ public class GeneratedDefinitionsIntegrationTests(UmbracoIntegrationFixture fixt
     [Fact]
     public async Task SynchronizeAsync_ChangedPropertyDataType_UpdatesExistingElement_Async() {
         // Arrange
-        if(!fixture.IsEnabled) {
+        if(!_fixture.IsEnabled) {
             throw SkipException.ForSkip("Umbraco integration tests are disabled.");
         }
 
-        using var scope = fixture.Services.CreateScope();
+        using var scope = _fixture.Services.CreateScope();
         var services = scope.ServiceProvider;
         var definitions = new GeneratedCodeFirstDefinitionRegistry().Definitions;
         var editor = definitions.Single(definition => definition.Alias == UmbracoBlogCodeEditorDataType.Alias);
@@ -880,11 +885,11 @@ public class GeneratedDefinitionsIntegrationTests(UmbracoIntegrationFixture fixt
     [Fact]
     public async Task SynchronizeAsync_ChangedPropertyStorageType_FailsWithoutUpdatingElement_Async() {
         // Arrange
-        if(!fixture.IsEnabled) {
+        if(!_fixture.IsEnabled) {
             throw SkipException.ForSkip("Umbraco integration tests are disabled.");
         }
 
-        using var scope = fixture.Services.CreateScope();
+        using var scope = _fixture.Services.CreateScope();
         var services = scope.ServiceProvider;
         var integerDefinition = new IntegrationTestDefinitionRegistry().Definitions
             .Single(definition => definition.Alias == IntegrationIntegerDataType.Alias);
@@ -947,11 +952,11 @@ public class GeneratedDefinitionsIntegrationTests(UmbracoIntegrationFixture fixt
     [Fact]
     public async Task SynchronizeAsync_ChangedPropertyDataType_PreservesExistingStoredValue_Async() {
         // Arrange
-        if(!fixture.IsEnabled) {
+        if(!_fixture.IsEnabled) {
             throw SkipException.ForSkip("Umbraco integration tests are disabled.");
         }
 
-        using var scope = fixture.Services.CreateScope();
+        using var scope = _fixture.Services.CreateScope();
         var services = scope.ServiceProvider;
         var definitions = new GeneratedCodeFirstDefinitionRegistry().Definitions;
         var language = definitions.Single(definition => definition.Alias == UmbracoBlogCodingLanguageDataType.Alias);
@@ -988,11 +993,11 @@ public class GeneratedDefinitionsIntegrationTests(UmbracoIntegrationFixture fixt
     [Fact]
     public async Task Store_DropdownConfiguration_CreatesAndUpdatesDataType_Async() {
         // Arrange
-        if(!fixture.IsEnabled) {
+        if(!_fixture.IsEnabled) {
             throw SkipException.ForSkip("Umbraco integration tests are disabled.");
         }
 
-        using var scope = fixture.Services.CreateScope();
+        using var scope = _fixture.Services.CreateScope();
         var store = scope.ServiceProvider.GetRequiredService<ICodeFirstDefinitionStore>();
         var dataTypeService = scope.ServiceProvider.GetRequiredService<IDataTypeService>();
         var definition = new CodeFirstDefinition(
@@ -1055,11 +1060,11 @@ public class GeneratedDefinitionsIntegrationTests(UmbracoIntegrationFixture fixt
     [Fact]
     public async Task UmbracoHost_WithSqlServerContainer_PersistsGeneratedDefinitions_Async() {
         // Arrange
-        if(!fixture.IsEnabled) {
+        if(!_fixture.IsEnabled) {
             throw SkipException.ForSkip("Umbraco integration tests are disabled.");
         }
 
-        using var scope = fixture.Services.CreateScope();
+        using var scope = _fixture.Services.CreateScope();
 
         // Act
         await SynchronizeTestDefinitionsAsync(scope.ServiceProvider);
@@ -1159,11 +1164,11 @@ public class GeneratedDefinitionsIntegrationTests(UmbracoIntegrationFixture fixt
     [Fact]
     public async Task SynchronizeAsync_TestCompositions_AreCreatedAndRemainIdempotent_Async() {
         // Arrange
-        if(!fixture.IsEnabled) {
+        if(!_fixture.IsEnabled) {
             throw SkipException.ForSkip("Umbraco integration tests are disabled.");
         }
 
-        using var scope = fixture.Services.CreateScope();
+        using var scope = _fixture.Services.CreateScope();
         await SynchronizeTestDefinitionsAsync(scope.ServiceProvider);
         var store = scope.ServiceProvider.GetRequiredService<ICodeFirstDefinitionStore>();
         var synchronizer = new CodeFirstSynchronizer(
@@ -1207,11 +1212,11 @@ public class GeneratedDefinitionsIntegrationTests(UmbracoIntegrationFixture fixt
     [Fact]
     public async Task SynchronizeAsync_UpdatesOwnedTypeAndPropertyMetadata_Async() {
         // Arrange
-        if(!fixture.IsEnabled) {
+        if(!_fixture.IsEnabled) {
             throw SkipException.ForSkip("Umbraco integration tests are disabled.");
         }
 
-        using var scope = fixture.Services.CreateScope();
+        using var scope = _fixture.Services.CreateScope();
         await SynchronizeTestDefinitionsAsync(scope.ServiceProvider);
         var synchronizer = new CodeFirstSynchronizer(
             IntegrationTestDefinitionRegistry.CreateUpdated(),
@@ -1254,11 +1259,11 @@ public class GeneratedDefinitionsIntegrationTests(UmbracoIntegrationFixture fixt
     [Fact]
     public async Task ApplyAsync_OwnedTypeWithoutDeclaredIcon_ClearsIconSetInBackoffice_Async() {
         // Arrange
-        if(!fixture.IsEnabled) {
+        if(!_fixture.IsEnabled) {
             throw SkipException.ForSkip("Umbraco integration tests are disabled.");
         }
 
-        using var scope = fixture.Services.CreateScope();
+        using var scope = _fixture.Services.CreateScope();
         var store = scope.ServiceProvider.GetRequiredService<ICodeFirstDefinitionStore>();
         var contentTypeService = scope.ServiceProvider.GetRequiredService<IContentTypeService>();
         var token = TestContext.Current.CancellationToken;
@@ -1287,11 +1292,11 @@ public class GeneratedDefinitionsIntegrationTests(UmbracoIntegrationFixture fixt
     [Fact]
     public async Task SynchronizeAsync_PreservesUnownedContentTypeWithConflictingAlias_Async() {
         // Arrange
-        if(!fixture.IsEnabled) {
+        if(!_fixture.IsEnabled) {
             throw SkipException.ForSkip("Umbraco integration tests are disabled.");
         }
 
-        using var scope = fixture.Services.CreateScope();
+        using var scope = _fixture.Services.CreateScope();
         var contentTypeService = scope.ServiceProvider.GetRequiredService<IContentTypeService>();
         var shortStringHelper = scope.ServiceProvider.GetRequiredService<IShortStringHelper>();
         var manualContentType = new ContentType(shortStringHelper, -1) {
@@ -1332,11 +1337,11 @@ public class GeneratedDefinitionsIntegrationTests(UmbracoIntegrationFixture fixt
     [Fact]
     public async Task SynchronizeAsync_ManualPropertyAndGroupOnOwnedType_PreservesThemAndListsThemForCleanup_Async() {
         // Arrange
-        if(!fixture.IsEnabled) {
+        if(!_fixture.IsEnabled) {
             throw SkipException.ForSkip("Umbraco integration tests are disabled.");
         }
 
-        using var scope = fixture.Services.CreateScope();
+        using var scope = _fixture.Services.CreateScope();
         await SynchronizeTestDefinitionsAsync(scope.ServiceProvider);
         var contentTypeService = scope.ServiceProvider.GetRequiredService<IContentTypeService>();
         var dataTypeService = scope.ServiceProvider.GetRequiredService<IDataTypeService>();
@@ -1388,8 +1393,11 @@ public class GeneratedDefinitionsIntegrationTests(UmbracoIntegrationFixture fixt
         report.FailedCount.ShouldBe(0);
     }
 
-    private sealed class TestRegistry(IReadOnlyList<CodeFirstDefinition> definitions)
-        : ICodeFirstDefinitionRegistry {
-        public IReadOnlyList<CodeFirstDefinition> Definitions { get; } = definitions;
+    private sealed class TestRegistry : ICodeFirstDefinitionRegistry {
+        public IReadOnlyList<CodeFirstDefinition> Definitions { get; }
+
+        public TestRegistry(IReadOnlyList<CodeFirstDefinition> definitions) {
+            Definitions = definitions;
+        }
     }
 }

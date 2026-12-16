@@ -5,10 +5,16 @@ using Microsoft.CodeAnalysis.CSharp;
 namespace Shorthand.UmbracoCodeFirst.SourceGenerators;
 
 public sealed partial class CodeFirstRegistryGenerator {
-    private sealed class CapturedSource(string fileName, string content, INamedTypeSymbol? definition) {
-        public string FileName { get; } = fileName;
-        public string Content { get; } = content;
-        public INamedTypeSymbol? Definition { get; } = definition;
+    private sealed class CapturedSource {
+        public string FileName { get; }
+        public string Content { get; }
+        public INamedTypeSymbol? Definition { get; }
+
+        public CapturedSource(string fileName, string content, INamedTypeSymbol? definition) {
+            FileName = fileName;
+            Content = content;
+            Definition = definition;
+        }
     }
 
     private static void AddGeneratedSource(

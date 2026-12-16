@@ -632,29 +632,50 @@ public class TemplateGeneratorTests {
         return driver.RunGenerators(compilation, TestContext.Current.CancellationToken).GetRunResult().Results.Single();
     }
 
-    internal sealed class InMemoryAdditionalText(string path, string content) : AdditionalText {
-        public override string Path { get; } = System.IO.Path.GetFullPath(path);
+    internal sealed class InMemoryAdditionalText : AdditionalText {
+        private readonly string _content;
 
-        public override SourceText GetText(CancellationToken cancellationToken = default) => SourceText.From(content);
+        public override string Path { get; }
+
+        public InMemoryAdditionalText(string path, string content) {
+            _content = content;
+            Path = System.IO.Path.GetFullPath(path);
+        }
+
+        public override SourceText GetText(CancellationToken cancellationToken = default) => SourceText.From(_content);
     }
 
-    internal sealed class TestOptionsProvider(string? viewsDirectory = null, bool enabled = true, string? originalPath = null) : AnalyzerConfigOptionsProvider {
-        private readonly AnalyzerConfigOptions _options = new TestOptions(viewsDirectory, enabled, originalPath);
+    internal sealed class TestOptionsProvider : AnalyzerConfigOptionsProvider {
+        private readonly AnalyzerConfigOptions _options;
 
         public override AnalyzerConfigOptions GlobalOptions => _options;
+
+        public TestOptionsProvider(string? viewsDirectory = null, bool enabled = true, string? originalPath = null) {
+            _options = new TestOptions(viewsDirectory, enabled, originalPath);
+        }
 
         public override AnalyzerConfigOptions GetOptions(SyntaxTree tree) => _options;
 
         public override AnalyzerConfigOptions GetOptions(AdditionalText textFile) => _options;
     }
 
-    private sealed class TestOptions(string? viewsDirectory, bool enabled, string? originalPath) : AnalyzerConfigOptions {
+    private sealed class TestOptions : AnalyzerConfigOptions {
+        private string? _viewsDirectory;
+        private readonly bool _enabled;
+        private string? _originalPath;
+
+        public TestOptions(string? viewsDirectory, bool enabled, string? originalPath) {
+            _viewsDirectory = viewsDirectory;
+            _enabled = enabled;
+            _originalPath = originalPath;
+        }
+
         public override bool TryGetValue(string key, out string value) {
             value = key switch {
                 "build_property.MSBuildProjectDirectory" => Path.GetFullPath("site"),
-                "build_property.UmbracoCodeFirstViewsDirectory" => viewsDirectory!,
-                "build_property.UmbracoCodeFirstGenerateTemplates" => enabled ? "true" : "false",
-                "build_metadata.AdditionalFiles.CodeFirstOriginalPath" => originalPath!,
+                "build_property.UmbracoCodeFirstViewsDirectory" => _viewsDirectory!,
+                "build_property.UmbracoCodeFirstGenerateTemplates" => _enabled ? "true" : "false",
+                "build_metadata.AdditionalFiles.CodeFirstOriginalPath" => _originalPath!,
                 _ => null!,
             };
             return value is not null;

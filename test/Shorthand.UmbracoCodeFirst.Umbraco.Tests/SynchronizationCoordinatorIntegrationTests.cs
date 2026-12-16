@@ -13,12 +13,17 @@ namespace Shorthand.UmbracoCodeFirst.Umbraco.Tests;
 
 [Trait("Category", "Integration")]
 [Collection("Umbraco integration")]
-public class SynchronizationCoordinatorIntegrationTests(UmbracoIntegrationFixture fixture)
-    : IClassFixture<UmbracoIntegrationFixture> {
+public class SynchronizationCoordinatorIntegrationTests : IClassFixture<UmbracoIntegrationFixture> {
+    private readonly UmbracoIntegrationFixture _fixture;
+
+    public SynchronizationCoordinatorIntegrationTests(UmbracoIntegrationFixture fixture) {
+        _fixture = fixture;
+    }
+
     [Fact]
     public async Task Package_WithoutExplicitStartupCall_SynchronizesDuringBoot_Async() {
         // Arrange
-        if(!fixture.IsEnabled) {
+        if(!_fixture.IsEnabled) {
             throw SkipException.ForSkip("Umbraco integration tests are disabled.");
         }
 
@@ -26,7 +31,7 @@ public class SynchronizationCoordinatorIntegrationTests(UmbracoIntegrationFixtur
         await using var application = await Program.CreateApplicationAsync(
             [],
             builder => builder.WebHost
-                .UseSetting("ConnectionStrings:umbracoDbDSN", fixture.ConnectionString)
+                .UseSetting("ConnectionStrings:umbracoDbDSN", _fixture.ConnectionString)
                 .UseSetting("ConnectionStrings:umbracoDbDSN_ProviderName", "Microsoft.Data.SqlClient")
                 .UseSetting("Umbraco:CMS:Unattended:InstallUnattended", "true")
                 .UseSetting("Umbraco:CMS:Unattended:UpgradeUnattended", "true")
@@ -35,7 +40,7 @@ public class SynchronizationCoordinatorIntegrationTests(UmbracoIntegrationFixtur
         await using var otherApplication = await Program.CreateApplicationAsync(
             [],
             builder => builder.WebHost
-                .UseSetting("ConnectionStrings:umbracoDbDSN", fixture.ConnectionString)
+                .UseSetting("ConnectionStrings:umbracoDbDSN", _fixture.ConnectionString)
                 .UseSetting("ConnectionStrings:umbracoDbDSN_ProviderName", "Microsoft.Data.SqlClient")
                 .UseSetting("Umbraco:CMS:Unattended:InstallUnattended", "true")
                 .UseSetting("Umbraco:CMS:Unattended:UpgradeUnattended", "true")
@@ -55,11 +60,11 @@ public class SynchronizationCoordinatorIntegrationTests(UmbracoIntegrationFixtur
     [Fact]
     public async Task Package_GracefulShutdown_ReleasesMembershipForDifferentDefinitions_Async() {
         // Arrange
-        if(!fixture.IsEnabled) {
+        if(!_fixture.IsEnabled) {
             throw SkipException.ForSkip("Umbraco integration tests are disabled.");
         }
 
-        var values = fixture.Services.GetRequiredService<IKeyValueService>();
+        var values = _fixture.Services.GetRequiredService<IKeyValueService>();
         var store = new TestStore(_ => Task.CompletedTask);
         using var next = CreateCoordinator(new TestRegistry("next"), store);
         SynchronizationReport conflict;
@@ -68,7 +73,7 @@ public class SynchronizationCoordinatorIntegrationTests(UmbracoIntegrationFixtur
             [],
             builder => builder.WebHost
                 .UseSetting("urls", "http://127.0.0.1:0")
-                .UseSetting("ConnectionStrings:umbracoDbDSN", fixture.ConnectionString)
+                .UseSetting("ConnectionStrings:umbracoDbDSN", _fixture.ConnectionString)
                 .UseSetting("ConnectionStrings:umbracoDbDSN_ProviderName", "Microsoft.Data.SqlClient")
                 .UseSetting("Umbraco:CMS:Unattended:InstallUnattended", "true")
                 .UseSetting("Umbraco:CMS:Unattended:UpgradeUnattended", "true")
@@ -95,13 +100,13 @@ public class SynchronizationCoordinatorIntegrationTests(UmbracoIntegrationFixtur
     [Fact]
     public async Task Package_ClusterCoordinationByDefault_SynchronizesWithoutChangingStaleClaim_Async() {
         // Arrange
-        if(!fixture.IsEnabled) {
+        if(!_fixture.IsEnabled) {
             throw SkipException.ForSkip("Umbraco integration tests are disabled.");
         }
 
         const string staleState = """{"Version":1,"Members":{"stopped":"old"},"Owner":"stopped"}""";
-        var values = fixture.Services.GetRequiredService<IKeyValueService>();
-        var scopes = fixture.Services.GetRequiredService<ICoreScopeProvider>();
+        var values = _fixture.Services.GetRequiredService<IKeyValueService>();
+        var scopes = _fixture.Services.GetRequiredService<ICoreScopeProvider>();
         SetState(staleState);
 
         try {
@@ -111,7 +116,7 @@ public class SynchronizationCoordinatorIntegrationTests(UmbracoIntegrationFixtur
             await using(var application = await Program.CreateApplicationAsync(
                 [],
                 builder => builder.WebHost
-                    .UseSetting("ConnectionStrings:umbracoDbDSN", fixture.ConnectionString)
+                    .UseSetting("ConnectionStrings:umbracoDbDSN", _fixture.ConnectionString)
                     .UseSetting("ConnectionStrings:umbracoDbDSN_ProviderName", "Microsoft.Data.SqlClient")
                     .UseSetting("Umbraco:CMS:Unattended:InstallUnattended", "true")
                     .UseSetting("Umbraco:CMS:Unattended:UpgradeUnattended", "true"))) {
@@ -140,7 +145,7 @@ public class SynchronizationCoordinatorIntegrationTests(UmbracoIntegrationFixtur
     [Fact]
     public async Task Coordinators_SerializeMatchingDefinitions_AndRejectDifferentDefinitions_Async() {
         // Arrange
-        if(!fixture.IsEnabled) {
+        if(!_fixture.IsEnabled) {
             throw SkipException.ForSkip("Umbraco integration tests are disabled.");
         }
 
@@ -188,7 +193,7 @@ public class SynchronizationCoordinatorIntegrationTests(UmbracoIntegrationFixtur
     [Fact]
     public async Task Coordinator_ClusterCoordinationDisabled_SerializesLocalCalls_Async() {
         // Arrange
-        if(!fixture.IsEnabled) {
+        if(!_fixture.IsEnabled) {
             throw SkipException.ForSkip("Umbraco integration tests are disabled.");
         }
 
@@ -222,11 +227,11 @@ public class SynchronizationCoordinatorIntegrationTests(UmbracoIntegrationFixtur
     [InlineData(true)]
     public async Task Coordinator_InsideAmbientScope_FailsWithoutWriting_Async(bool coordinationEnabled) {
         // Arrange
-        if(!fixture.IsEnabled) {
+        if(!_fixture.IsEnabled) {
             throw SkipException.ForSkip("Umbraco integration tests are disabled.");
         }
 
-        var scopes = fixture.Services.GetRequiredService<ICoreScopeProvider>();
+        var scopes = _fixture.Services.GetRequiredService<ICoreScopeProvider>();
         var store = new TestStore(_ => Task.CompletedTask);
         using var coordinator = CreateCoordinator(new TestRegistry("ambient"), store, coordinationEnabled);
         using var scope = scopes.CreateCoreScope();
@@ -244,12 +249,12 @@ public class SynchronizationCoordinatorIntegrationTests(UmbracoIntegrationFixtur
     [Fact]
     public async Task Coordinator_StaleClaim_IsNotTakenOverUntilExplicitRecovery_Async() {
         // Arrange
-        if(!fixture.IsEnabled) {
+        if(!_fixture.IsEnabled) {
             throw SkipException.ForSkip("Umbraco integration tests are disabled.");
         }
 
-        var values = fixture.Services.GetRequiredService<IKeyValueService>();
-        var scopes = fixture.Services.GetRequiredService<ICoreScopeProvider>();
+        var values = _fixture.Services.GetRequiredService<IKeyValueService>();
+        var scopes = _fixture.Services.GetRequiredService<ICoreScopeProvider>();
         var store = new TestStore(_ => Task.CompletedTask);
         using var coordinator = CreateCoordinator(new TestRegistry("recovery"), store);
         using var cancellation = new CancellationTokenSource(TimeSpan.FromMilliseconds(300));
@@ -291,9 +296,9 @@ public class SynchronizationCoordinatorIntegrationTests(UmbracoIntegrationFixtur
             synchronizer,
             registry,
             reports,
-            fixture.Services.GetRequiredService<ICoreScopeProvider>(),
-            fixture.Services.GetRequiredService<IKeyValueService>(),
-            fixture.Services.GetRequiredService<IDistributedLockingMechanismFactory>(),
+            _fixture.Services.GetRequiredService<ICoreScopeProvider>(),
+            _fixture.Services.GetRequiredService<IKeyValueService>(),
+            _fixture.Services.GetRequiredService<IDistributedLockingMechanismFactory>(),
             new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?> {
                 ["Shorthand:UmbracoCodeFirst:EnableClusterCoordination"] = coordinationEnabled.ToString(),
             }).Build(),
@@ -301,18 +306,28 @@ public class SynchronizationCoordinatorIntegrationTests(UmbracoIntegrationFixtur
             NullLogger<SynchronizationCoordinator>.Instance);
     }
 
-    private sealed class TestRegistry(string alias) : ICodeFirstDefinitionRegistry {
-        public IReadOnlyList<CodeFirstDefinition> Definitions { get; } = [
+    private sealed class TestRegistry : ICodeFirstDefinitionRegistry {
+        public IReadOnlyList<CodeFirstDefinition> Definitions { get; }
+
+        public TestRegistry(string alias) {
+            Definitions = [
             new(CodeFirstDefinitionKind.DataType, alias, alias, "Umbraco.TextBox", []),
         ];
+        }
     }
 
-    private sealed class TestStore(Func<CancellationToken, Task> apply) : ICodeFirstDefinitionStore {
+    private sealed class TestStore : ICodeFirstDefinitionStore {
+        private readonly Func<CancellationToken, Task> _apply;
+
         public int Calls { get; private set; }
+
+        public TestStore(Func<CancellationToken, Task> apply) {
+            _apply = apply;
+        }
 
         public async Task<SynchronizationResult> ApplyAsync(CodeFirstDefinition definition, CancellationToken cancellationToken) {
             Calls++;
-            await apply(cancellationToken);
+            await _apply(cancellationToken);
             return new(SynchronizationStatus.Unchanged);
         }
     }

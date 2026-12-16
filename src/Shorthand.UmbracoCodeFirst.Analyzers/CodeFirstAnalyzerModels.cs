@@ -2,73 +2,123 @@ using Microsoft.CodeAnalysis;
 
 namespace Shorthand.UmbracoCodeFirst.Analyzers;
 
-internal sealed class AliasOccurrence(
-    string alias,
-    ISymbol symbol,
-    AliasScope scope,
-    Location? location,
-    bool isValid,
-    string? layoutKind = null,
-    string? layoutName = null,
-    int sortOrder = 0,
-    bool isDerived = false) {
-    public string Alias { get; } = alias;
-    public ISymbol Symbol { get; } = symbol;
-    public AliasScope Scope { get; } = scope;
-    public Location? Location { get; } = location;
-    public bool IsValid { get; } = isValid;
-    public string? LayoutKind { get; } = layoutKind;
-    public string? LayoutName { get; } = layoutName;
-    public int SortOrder { get; } = sortOrder;
+internal sealed class AliasOccurrence {
+    public string Alias { get; }
+    public ISymbol Symbol { get; }
+    public AliasScope Scope { get; }
+    public Location? Location { get; }
+    public bool IsValid { get; }
+    public string? LayoutKind { get; }
+    public string? LayoutName { get; }
+    public int SortOrder { get; }
 
     /// <summary>Gets whether the attribute derives from UCFTab, UCFGroup or UCFValidation instead of being one.</summary>
-    public bool IsDerived { get; } = isDerived;
+    public bool IsDerived { get; }
+
+    public AliasOccurrence(
+            string alias,
+            ISymbol symbol,
+            AliasScope scope,
+            Location? location,
+            bool isValid,
+            string? layoutKind = null,
+            string? layoutName = null,
+            int sortOrder = 0,
+            bool isDerived = false) {
+        Alias = alias;
+        Symbol = symbol;
+        Scope = scope;
+        Location = location;
+        IsValid = isValid;
+        LayoutKind = layoutKind;
+        LayoutName = layoutName;
+        SortOrder = sortOrder;
+        IsDerived = isDerived;
+    }
 }
 
-internal sealed class ValidationOccurrence(
-    string expression,
-    string message,
-    INamedTypeSymbol containingType,
-    Location? location,
-    bool isDerived = false) {
-    public string Expression { get; } = expression;
-    public string Message { get; } = message;
-    public INamedTypeSymbol ContainingType { get; } = containingType;
-    public Location? Location { get; } = location;
-    public bool IsDerived { get; } = isDerived;
+internal sealed class ValidationOccurrence {
+    public string Expression { get; }
+    public string Message { get; }
+    public INamedTypeSymbol ContainingType { get; }
+    public Location? Location { get; }
+    public bool IsDerived { get; }
+
+    public ValidationOccurrence(
+            string expression,
+            string message,
+            INamedTypeSymbol containingType,
+            Location? location,
+            bool isDerived = false) {
+        Expression = expression;
+        Message = message;
+        ContainingType = containingType;
+        Location = location;
+        IsDerived = isDerived;
+    }
 }
 
-internal sealed class CompositionOccurrence(
-    INamedTypeSymbol source,
-    INamedTypeSymbol target,
-    Location? location,
-    string? sourceKind,
-    string? targetKind) {
-    public INamedTypeSymbol Source { get; } = source;
-    public INamedTypeSymbol Target { get; } = target;
-    public Location? Location { get; } = location;
+internal sealed class CompositionOccurrence {
+    public INamedTypeSymbol Source { get; }
+    public INamedTypeSymbol Target { get; }
+    public Location? Location { get; }
 
     /// <summary>Gets the content kind of the composing type (see <see cref="CodeFirstAnalyzerHelpers.GetContentKind"/>).</summary>
-    public string? SourceKind { get; } = sourceKind;
+    public string? SourceKind { get; }
 
     /// <summary>Gets the content kind of the composition target, or <see langword="null"/> when it is not a code-first content type.</summary>
-    public string? TargetKind { get; } = targetKind;
+    public string? TargetKind { get; }
 
     public bool TargetHasDocumentType => TargetKind is not null;
+
+    public CompositionOccurrence(
+            INamedTypeSymbol source,
+            INamedTypeSymbol target,
+            Location? location,
+            string? sourceKind,
+            string? targetKind) {
+        Source = source;
+        Target = target;
+        Location = location;
+        SourceKind = sourceKind;
+        TargetKind = targetKind;
+    }
 }
 
-internal sealed class DataTypeOccurrence(string alias, string editorAlias, ISymbol symbol, AttributeData attribute) {
-    public string Alias { get; } = alias;
-    public string EditorAlias { get; } = editorAlias;
-    public ISymbol Symbol { get; } = symbol;
-    public AttributeData Attribute { get; } = attribute;
+internal sealed class DataTypeOccurrence {
+    public string Alias { get; }
+    public string EditorAlias { get; }
+    public ISymbol Symbol { get; }
+    public AttributeData Attribute { get; }
+
+    public DataTypeOccurrence(
+            string alias,
+            string editorAlias,
+            ISymbol symbol,
+            AttributeData attribute) {
+        Alias = alias;
+        EditorAlias = editorAlias;
+        Symbol = symbol;
+        Attribute = attribute;
+    }
 }
 
-internal sealed class EditorPropertyOccurrence(IPropertySymbol property, string dataTypeAlias, string? dataTypeKey, AttributeData attribute) {
-    public IPropertySymbol Property { get; } = property;
-    public string DataTypeAlias { get; } = dataTypeAlias;
-    public string? DataTypeKey { get; } = dataTypeKey;
-    public AttributeData Attribute { get; } = attribute;
+internal sealed class EditorPropertyOccurrence {
+    public IPropertySymbol Property { get; }
+    public string DataTypeAlias { get; }
+    public string? DataTypeKey { get; }
+    public AttributeData Attribute { get; }
+
+    public EditorPropertyOccurrence(
+            IPropertySymbol property,
+            string dataTypeAlias,
+            string? dataTypeKey,
+            AttributeData attribute) {
+        Property = property;
+        DataTypeAlias = dataTypeAlias;
+        DataTypeKey = dataTypeKey;
+        Attribute = attribute;
+    }
 }
 
 internal enum AliasScope {
