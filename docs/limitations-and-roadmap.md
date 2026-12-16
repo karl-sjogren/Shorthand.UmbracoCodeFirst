@@ -14,10 +14,12 @@
 - Document, Media and Member Type synchronization with folders, tabs/groups, properties and
   same-kind compositions; member property settings (sensitive data, member can view/edit)
 - Template creation/update from Razor views declared with `UCFTemplate`
+- Prototype writable models (`BlogPost.Writable`) and `ICodeFirstContentEditor` for creating and saving
+  documents and library elements from code
 - Non-destructive, ownership-based reconciliation with per-definition error reporting
 - Backoffice page with split tables, links, property details, settings, errors and localization
 - Explicit backoffice cleanup preview and confirmation for obsolete owned items
-- Analyzer and generator diagnostics UCF001 and UCF100–UCF134, with
+- Analyzer and generator diagnostics UCF001 and UCF100–UCF155, with
   [help pages](https://karl-sjogren.github.io/Shorthand.UmbracoCodeFirst/docs/analyzers) and code fixes for many of them (see the
   [analyzer overview](https://karl-sjogren.github.io/Shorthand.UmbracoCodeFirst/docs/analyzers))
 
@@ -91,3 +93,5 @@ collection layouts and the workspace icon, name and content-first settings are n
 2. Typed settings for common editors and validation of `ConfigurationJson`.
 3. Opt-in destructive migrations beyond the explicit cleanup workflow.
 4. Per-member ownership markers and finer-grained manual-structure preservation.
+5. Typed writable values for media pickers, block editors, tags and the Umbraco 19 picker editors, which are
+   raw `object?` values today; writable models for Media and Member Types.

@@ -22,6 +22,7 @@ Umbraco `IComposer`, so it runs automatically. It registers these services, all 
 | `ICodeFirstDefinitionStore` | `UmbracoCodeFirstDefinitionStore` (internal), which also implements `ICodeFirstBlockDefinitionStore`; that contract is not registered on its own, so resolve `ICodeFirstDefinitionStore` | contract |
 | `ISynchronizationReportStore` | `SynchronizationReportStore` | yes |
 | `ICodeFirstCleanupService` | internal | contract |
+| `ICodeFirstContentEditor` | internal; see [Content editing](content-editing.md) | contract |
 | `ICodeFirstGeneratedSourceService` | internal | contract |
 | `ICodeFirstOwnershipStore` | internal | contract |
 | `TimeProvider` | `TimeProvider.System` | – |

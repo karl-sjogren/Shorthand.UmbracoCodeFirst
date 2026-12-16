@@ -265,4 +265,13 @@ internal static class CodeFirstDiagnosticDescriptors {
             DiagnosticSeverity.Info,
             isEnabledByDefault: true,
             helpLinkUri: CodeFirstDiagnosticConstants.HelpLinkUri("UCF154"));
+
+    public static readonly DiagnosticDescriptor WritableMemberConflict = new(
+            CodeFirstDiagnosticIds.WritableMemberConflict,
+        "Member conflicts with the generated writable model",
+        "'{0}' declares a member named 'Writable', so no writable model is generated for it",
+        "CodeFirst",
+            DiagnosticSeverity.Warning,
+            isEnabledByDefault: true,
+            helpLinkUri: CodeFirstDiagnosticConstants.HelpLinkUri("UCF155"));
 }

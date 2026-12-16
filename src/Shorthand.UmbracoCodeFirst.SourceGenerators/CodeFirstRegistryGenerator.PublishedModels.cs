@@ -26,6 +26,9 @@ public sealed partial class CodeFirstRegistryGenerator {
         RemoveConflictingCompositions(context, graph, compilation);
         var compositeTargets = new HashSet<INamedTypeSymbol>(
             graph.Values.SelectMany(static targets => targets), SymbolEqualityComparer.Default);
+        var emitWritableModels = CanEmitWritableModels(compilation);
+        var dataTypeAliases = emitWritableModels ? BuildDataTypeAliasMap(definitions) : null;
+        var dataTypeEditors = emitWritableModels ? BuildDataTypeEditorMap(definitions) : null;
         foreach (var definition in definitions) {
             if (FindDocumentTypeAttribute(definition) is not AttributeData documentTypeAttribute) {
                 continue;
@@ -39,6 +42,21 @@ public sealed partial class CodeFirstRegistryGenerator {
 
             var hintName = $"{SanitizeHintName(definition.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat))}.PublishedModel.g.cs";
             AddGeneratedSource(context, hintName, source, capturedSources, definition);
+            if(dataTypeAliases is null || dataTypeEditors is null) {
+                continue;
+            }
+
+            var properties = GetDeclaredModelProperties(definition)
+                .Concat(GetEffectiveCompositions(definition, graph).SelectMany(GetDeclaredModelProperties))
+                .Where(static property => IsSupportedPublishedPropertyType(property.Type));
+            var writableSource = BuildWritableModel(
+                definition, documentTypeAttribute, properties, compilation, templateCompilation, dataTypeAliases, dataTypeEditors);
+            if(writableSource.Length == 0) {
+                continue;
+            }
+
+            var writableHintName = $"{SanitizeHintName(definition.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat))}.Writable.g.cs";
+            AddGeneratedSource(context, writableHintName, writableSource, capturedSources, definition);
         }
     }
 

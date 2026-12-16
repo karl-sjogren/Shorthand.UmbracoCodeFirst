@@ -135,6 +135,7 @@ open the documentation for the rule.
 | [UCF152](ucf152.md) | Invalid validation expression | Error | Analyzer | No |
 | [UCF153](ucf153.md) | Duplicate property sort order | Warning | Analyzer | Yes |
 | [UCF154](ucf154.md) | Property not declared in sort order | Info | Analyzer | Yes |
+| [UCF155](ucf155.md) | Member conflicts with the generated writable model | Warning | Analyzer | No |
 
 Code fixes for source generator diagnostics are provided by the analyzer package, so they appear in the
 IDE like any other code fix.
