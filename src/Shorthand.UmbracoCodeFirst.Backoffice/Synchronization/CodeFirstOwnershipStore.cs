@@ -5,11 +5,16 @@ using Umbraco.Cms.Core.Services;
 
 namespace Shorthand.UmbracoCodeFirst.Backoffice.Synchronization;
 
-internal sealed class CodeFirstOwnershipStore(IKeyValueService keyValueService) : ICodeFirstOwnershipStore {
+internal sealed class CodeFirstOwnershipStore : ICodeFirstOwnershipStore {
     private const string _keyPrefix = "shorthand.umbraco-codefirst:content-type:";
+    private readonly IKeyValueService _keyValueService;
+
+    public CodeFirstOwnershipStore(IKeyValueService keyValueService) {
+        _keyValueService = keyValueService;
+    }
 
     public CodeFirstDocumentTypeOwnership? Get(string alias, Guid documentTypeKey) {
-        var value = keyValueService.GetValue(GetKey(alias));
+        var value = _keyValueService.GetValue(GetKey(alias));
         if(string.IsNullOrWhiteSpace(value)) {
             return null;
         }
@@ -28,7 +33,7 @@ internal sealed class CodeFirstOwnershipStore(IKeyValueService keyValueService) 
             documentTypeKey,
             alias,
             compositionAliases.ToArray());
-        keyValueService.SetValue(GetKey(alias), JsonSerializer.Serialize(ownership));
+        _keyValueService.SetValue(GetKey(alias), JsonSerializer.Serialize(ownership));
     }
 
     private static string GetKey(string alias) => $"{_keyPrefix}{alias}";

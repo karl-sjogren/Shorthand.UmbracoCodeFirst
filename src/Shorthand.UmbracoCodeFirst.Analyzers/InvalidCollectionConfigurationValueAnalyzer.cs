@@ -222,15 +222,25 @@ public sealed class InvalidCollectionConfigurationValueAnalyzer : DiagnosticAnal
         return false;
     }
 
-    private readonly struct Resolved(bool known, string? value) {
-        public bool Known { get; } = known;
+    private readonly struct Resolved {
+        public bool Known { get; }
 
-        public string? Value { get; } = value;
+        public string? Value { get; }
+
+        public Resolved(bool known, string? value) {
+            Known = known;
+            Value = value;
+        }
     }
 
-    private sealed class Column(Resolved alias, Resolved header) {
-        public Resolved Alias { get; } = alias;
+    private sealed class Column {
+        public Resolved Alias { get; }
 
-        public Resolved Header { get; } = header;
+        public Resolved Header { get; }
+
+        public Column(Resolved alias, Resolved header) {
+            Alias = alias;
+            Header = header;
+        }
     }
 }

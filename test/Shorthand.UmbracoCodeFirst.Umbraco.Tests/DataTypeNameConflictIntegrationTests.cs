@@ -14,12 +14,18 @@ namespace Shorthand.UmbracoCodeFirst.Umbraco.Tests;
 
 [Trait("Category", "Integration")]
 [Collection("Umbraco integration")]
-public class DataTypeNameConflictIntegrationTests(UmbracoIntegrationFixture fixture) : IClassFixture<UmbracoIntegrationFixture> {
+public class DataTypeNameConflictIntegrationTests : IClassFixture<UmbracoIntegrationFixture> {
+    private readonly UmbracoIntegrationFixture _fixture;
+
+    public DataTypeNameConflictIntegrationTests(UmbracoIntegrationFixture fixture) {
+        _fixture = fixture;
+    }
+
     [Fact]
     public async Task SynchronizeAsync_ManualDataTypeWithSameName_SkipsDataTypeAndFailsDependentType_Async() {
         // Arrange
         EnsureEnabled();
-        using var scope = fixture.Services.CreateScope();
+        using var scope = _fixture.Services.CreateScope();
         var services = scope.ServiceProvider;
         var dataTypeService = services.GetRequiredService<IDataTypeService>();
         var editor = services.GetRequiredService<PropertyEditorCollection>()[Constants.PropertyEditors.Aliases.TextBox]!;
@@ -57,7 +63,7 @@ public class DataTypeNameConflictIntegrationTests(UmbracoIntegrationFixture fixt
     public async Task SynchronizeAsync_BuiltInDataTypeName_CreatesDataTypeAndDependentType_Async() {
         // Arrange
         EnsureEnabled();
-        using var scope = fixture.Services.CreateScope();
+        using var scope = _fixture.Services.CreateScope();
         var services = scope.ServiceProvider;
         var dataTypeService = services.GetRequiredService<IDataTypeService>();
         var synchronizer = CreateSynchronizer(services, [
@@ -85,7 +91,7 @@ public class DataTypeNameConflictIntegrationTests(UmbracoIntegrationFixture fixt
     public async Task UmbracoBuiltInDataTypeNames_FreshInstall_MatchesNamesOfBuiltInDataTypesAsync() {
         // Arrange
         EnsureEnabled();
-        using var scope = fixture.Services.CreateScope();
+        using var scope = _fixture.Services.CreateScope();
         var dataTypeService = scope.ServiceProvider.GetRequiredService<IDataTypeService>();
 
         // Act
@@ -99,7 +105,7 @@ public class DataTypeNameConflictIntegrationTests(UmbracoIntegrationFixture fixt
     }
 
     private void EnsureEnabled() {
-        if(!fixture.IsEnabled) {
+        if(!_fixture.IsEnabled) {
             throw SkipException.ForSkip("Umbraco integration tests are disabled.");
         }
     }
@@ -126,7 +132,11 @@ public class DataTypeNameConflictIntegrationTests(UmbracoIntegrationFixture fixt
             [new CodeFirstPropertyDefinition("heading", "Heading", dataTypeAlias, GroupAlias: "content", GroupName: "Content")],
             Settings: new CodeFirstTypeSettings(AllowAsRoot: true));
 
-    private sealed class TestRegistry(IReadOnlyList<CodeFirstDefinition> definitions) : ICodeFirstDefinitionRegistry {
-        public IReadOnlyList<CodeFirstDefinition> Definitions { get; } = definitions;
+    private sealed class TestRegistry : ICodeFirstDefinitionRegistry {
+        public IReadOnlyList<CodeFirstDefinition> Definitions { get; }
+
+        public TestRegistry(IReadOnlyList<CodeFirstDefinition> definitions) {
+            Definitions = definitions;
+        }
     }
 }

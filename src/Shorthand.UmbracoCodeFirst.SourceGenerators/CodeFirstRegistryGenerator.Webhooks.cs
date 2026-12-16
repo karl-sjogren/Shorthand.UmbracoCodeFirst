@@ -25,10 +25,15 @@ public sealed partial class CodeFirstRegistryGenerator {
         System.Text.RegularExpressions.RegexOptions.CultureInvariant);
 
     /// <summary>The event type and content-type filter support of one of Umbraco's built-in webhook events.</summary>
-    private sealed class WebhookEventInfo(string eventType, bool supportsContentTypes) {
-        public string EventType { get; } = eventType;
+    private sealed class WebhookEventInfo {
+        public string EventType { get; }
 
-        public bool SupportsContentTypes { get; } = supportsContentTypes;
+        public bool SupportsContentTypes { get; }
+
+        public WebhookEventInfo(string eventType, bool supportsContentTypes) {
+            EventType = eventType;
+            SupportsContentTypes = supportsContentTypes;
+        }
     }
 
     // Umbraco's built-in events (Constants.WebhookEvents.Aliases), the same in Umbraco 18 and 19. The event type

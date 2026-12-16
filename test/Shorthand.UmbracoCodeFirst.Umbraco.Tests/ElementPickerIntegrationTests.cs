@@ -16,15 +16,21 @@ namespace Shorthand.UmbracoCodeFirst.Umbraco.Tests;
 
 [Trait("Category", "Integration")]
 [Collection("Umbraco integration")]
-public class ElementPickerIntegrationTests(UmbracoIntegrationFixture fixture) : IClassFixture<UmbracoIntegrationFixture> {
+public class ElementPickerIntegrationTests : IClassFixture<UmbracoIntegrationFixture> {
+    private readonly UmbracoIntegrationFixture _fixture;
+
+    public ElementPickerIntegrationTests(UmbracoIntegrationFixture fixture) {
+        _fixture = fixture;
+    }
+
     [Fact]
     public async Task SampleElementPicker_UsesElementTypeKeyAndSelectionLimit_Async() {
         // Arrange
-        if(!fixture.IsEnabled) {
+        if(!_fixture.IsEnabled) {
             throw SkipException.ForSkip("Umbraco integration tests are disabled.");
         }
 
-        using var scope = fixture.Services.CreateScope();
+        using var scope = _fixture.Services.CreateScope();
         var services = scope.ServiceProvider;
         var synchronizer = new CodeFirstSynchronizer(
             new GeneratedCodeFirstDefinitionRegistry(),
@@ -63,11 +69,11 @@ public class ElementPickerIntegrationTests(UmbracoIntegrationFixture fixture) : 
     [Fact]
     public async Task ElementPicker_MultipleAliases_PersistsElementKeys_Async() {
         // Arrange
-        if(!fixture.IsEnabled) {
+        if(!_fixture.IsEnabled) {
             throw SkipException.ForSkip("Umbraco integration tests are disabled.");
         }
 
-        using var scope = fixture.Services.CreateScope();
+        using var scope = _fixture.Services.CreateScope();
         var services = scope.ServiceProvider;
         var registry = new TestRegistry([
             new(CodeFirstDefinitionKind.DataType, "integrationMultiPicker", "Integration Multi Picker",
@@ -108,7 +114,11 @@ public class ElementPickerIntegrationTests(UmbracoIntegrationFixture fixture) : 
         }
     }
 
-    private sealed class TestRegistry(IReadOnlyList<CodeFirstDefinition> definitions) : ICodeFirstDefinitionRegistry {
-        public IReadOnlyList<CodeFirstDefinition> Definitions { get; } = definitions;
+    private sealed class TestRegistry : ICodeFirstDefinitionRegistry {
+        public IReadOnlyList<CodeFirstDefinition> Definitions { get; }
+
+        public TestRegistry(IReadOnlyList<CodeFirstDefinition> definitions) {
+            Definitions = definitions;
+        }
     }
 }

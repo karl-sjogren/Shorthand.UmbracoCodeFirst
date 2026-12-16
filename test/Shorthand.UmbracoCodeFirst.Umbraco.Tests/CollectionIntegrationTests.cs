@@ -16,17 +16,23 @@ namespace Shorthand.UmbracoCodeFirst.Umbraco.Tests;
 
 [Trait("Category", "Integration")]
 [Collection("Umbraco integration")]
-public class CollectionIntegrationTests(UmbracoIntegrationFixture fixture) : IClassFixture<UmbracoIntegrationFixture> {
+public class CollectionIntegrationTests : IClassFixture<UmbracoIntegrationFixture> {
+    private readonly UmbracoIntegrationFixture _fixture;
+
+    public CollectionIntegrationTests(UmbracoIntegrationFixture fixture) {
+        _fixture = fixture;
+    }
+
     [Theory]
     [InlineData(CodeFirstDefinitionKind.DocumentType)]
     [InlineData(CodeFirstDefinitionKind.MediaType)]
     public async Task Store_ManagesCollectionWithoutReplacingManualAssociation_Async(CodeFirstDefinitionKind kind) {
         // Arrange
-        if(!fixture.IsEnabled) {
+        if(!_fixture.IsEnabled) {
             throw SkipException.ForSkip("Umbraco integration tests are disabled.");
         }
 
-        using var scope = fixture.Services.CreateScope();
+        using var scope = _fixture.Services.CreateScope();
         var services = scope.ServiceProvider;
         var store = services.GetRequiredService<ICodeFirstDefinitionStore>();
         var dataTypes = services.GetRequiredService<IDataTypeService>();
@@ -143,11 +149,11 @@ public class CollectionIntegrationTests(UmbracoIntegrationFixture fixture) : ICl
     [InlineData(CodeFirstDefinitionKind.MediaType, "caption")]
     public async Task Store_PersistsTypedCollectionAliasesAsync(CodeFirstDefinitionKind kind, string expectedAlias) {
         // Arrange
-        if(!fixture.IsEnabled) {
+        if(!_fixture.IsEnabled) {
             throw SkipException.ForSkip("Umbraco integration tests are disabled.");
         }
 
-        using var scope = fixture.Services.CreateScope();
+        using var scope = _fixture.Services.CreateScope();
         var services = scope.ServiceProvider;
         var store = services.GetRequiredService<ICodeFirstDefinitionStore>();
         var dataTypes = services.GetRequiredService<IDataTypeService>();

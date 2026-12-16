@@ -9,22 +9,34 @@ using Umbraco.Cms.Core.Notifications;
 
 namespace Shorthand.UmbracoCodeFirst.Backoffice.Synchronization;
 
-internal sealed class StartupSynchronizationHandler(
-    ICodeFirstSynchronizer synchronizer,
-    IConfiguration configuration,
-    IOptions<ModelsBuilderSettings> modelsBuilderSettings,
-    ILogger<StartupSynchronizationHandler> logger) : INotificationAsyncHandler<UmbracoApplicationStartingNotification> {
+internal sealed class StartupSynchronizationHandler : INotificationAsyncHandler<UmbracoApplicationStartingNotification> {
+    private readonly ICodeFirstSynchronizer _synchronizer;
+    private readonly IConfiguration _configuration;
+    private readonly IOptions<ModelsBuilderSettings> _modelsBuilderSettings;
+    private readonly ILogger<StartupSynchronizationHandler> _logger;
+
+    public StartupSynchronizationHandler(
+            ICodeFirstSynchronizer synchronizer,
+            IConfiguration configuration,
+            IOptions<ModelsBuilderSettings> modelsBuilderSettings,
+            ILogger<StartupSynchronizationHandler> logger) {
+        _synchronizer = synchronizer;
+        _configuration = configuration;
+        _modelsBuilderSettings = modelsBuilderSettings;
+        _logger = logger;
+    }
+
     public async Task HandleAsync(UmbracoApplicationStartingNotification notification, CancellationToken cancellationToken) {
-        var modelsMode = modelsBuilderSettings.Value.ModelsMode;
+        var modelsMode = _modelsBuilderSettings.Value.ModelsMode;
         if(!string.Equals(modelsMode, UmbracoConstants.ModelsBuilder.ModelsModes.Nothing, StringComparison.Ordinal)) {
-            logger.LogWarning(
+            _logger.LogWarning(
                 "Umbraco Models Builder mode is {ModelsMode}. Set Umbraco:CMS:ModelsBuilder:ModelsMode to Nothing to avoid conflicts with Code First models.",
                 modelsMode);
         }
 
         if(notification.RuntimeLevel == RuntimeLevel.Run
-            && !configuration.GetValue<bool>("Shorthand:UmbracoCodeFirst:DisableStartupSynchronization")) {
-            await synchronizer.SynchronizeAsync(cancellationToken);
+            && !_configuration.GetValue<bool>("Shorthand:UmbracoCodeFirst:DisableStartupSynchronization")) {
+            await _synchronizer.SynchronizeAsync(cancellationToken);
         }
     }
 }

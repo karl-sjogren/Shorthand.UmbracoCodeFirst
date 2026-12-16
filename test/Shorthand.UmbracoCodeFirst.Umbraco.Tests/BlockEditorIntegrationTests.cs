@@ -12,18 +12,23 @@ namespace Shorthand.UmbracoCodeFirst.Umbraco.Tests;
 
 [Trait("Category", "Integration")]
 [Collection("Umbraco integration")]
-public class BlockEditorIntegrationTests(UmbracoIntegrationFixture fixture) : IClassFixture<UmbracoIntegrationFixture> {
+public class BlockEditorIntegrationTests : IClassFixture<UmbracoIntegrationFixture> {
     private static readonly Guid _explicitAreaKey = Guid.Parse("99722293-22a3-4ba7-8fd5-a6fa56f3b4df");
     private static readonly Guid _explicitGroupKey = Guid.Parse("15593420-3744-4906-aea4-e1e84534cb0d");
+    private readonly UmbracoIntegrationFixture _fixture;
+
+    public BlockEditorIntegrationTests(UmbracoIntegrationFixture fixture) {
+        _fixture = fixture;
+    }
 
     [Fact]
     public async Task SynchronizeAsync_AllBlockEditors_PersistKeysAndRemainStable_Async() {
         // Arrange
-        if(!fixture.IsEnabled) {
+        if(!_fixture.IsEnabled) {
             throw SkipException.ForSkip("Umbraco integration tests are disabled.");
         }
 
-        using var scope = fixture.Services.CreateScope();
+        using var scope = _fixture.Services.CreateScope();
         var registry = new TestRegistry([
             DataType("integrationBlockList", "Umbraco.BlockList", "Umb.PropertyEditorUi.BlockList"),
             DataType("integrationBlockGrid", "Umbraco.BlockGrid", "Umb.PropertyEditorUi.BlockGrid", grid: true),
@@ -220,7 +225,11 @@ public class BlockEditorIntegrationTests(UmbracoIntegrationFixture fixture) : IC
             });
     }
 
-    private sealed class TestRegistry(IReadOnlyList<CodeFirstDefinition> definitions) : ICodeFirstDefinitionRegistry {
-        public IReadOnlyList<CodeFirstDefinition> Definitions { get; } = definitions;
+    private sealed class TestRegistry : ICodeFirstDefinitionRegistry {
+        public IReadOnlyList<CodeFirstDefinition> Definitions { get; }
+
+        public TestRegistry(IReadOnlyList<CodeFirstDefinition> definitions) {
+            Definitions = definitions;
+        }
     }
 }

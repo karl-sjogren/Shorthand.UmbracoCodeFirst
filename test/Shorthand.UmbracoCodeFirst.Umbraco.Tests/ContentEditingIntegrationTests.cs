@@ -15,12 +15,18 @@ namespace Shorthand.UmbracoCodeFirst.Umbraco.Tests;
 
 [Trait("Category", "Integration")]
 [Collection("Umbraco integration")]
-public class ContentEditingIntegrationTests(UmbracoIntegrationFixture fixture) : IClassFixture<UmbracoIntegrationFixture> {
+public class ContentEditingIntegrationTests : IClassFixture<UmbracoIntegrationFixture> {
+    private readonly UmbracoIntegrationFixture _fixture;
+
+    public ContentEditingIntegrationTests(UmbracoIntegrationFixture fixture) {
+        _fixture = fixture;
+    }
+
     [Fact]
     public async Task Save_InvariantDocument_StoresTypedValues_Async() {
         // Arrange
         EnsureEnabled();
-        using var scope = fixture.Services.CreateScope();
+        using var scope = _fixture.Services.CreateScope();
         await LanguageIntegrationTests.SynchronizeSampleAsync(scope.ServiceProvider);
         var editor = scope.ServiceProvider.GetRequiredService<ICodeFirstContentEditor>();
         var contentService = scope.ServiceProvider.GetRequiredService<IContentService>();
@@ -52,7 +58,7 @@ public class ContentEditingIntegrationTests(UmbracoIntegrationFixture fixture) :
     public async Task Save_NullValue_ClearsStoredValue_Async() {
         // Arrange
         EnsureEnabled();
-        using var scope = fixture.Services.CreateScope();
+        using var scope = _fixture.Services.CreateScope();
         await LanguageIntegrationTests.SynchronizeSampleAsync(scope.ServiceProvider);
         var editor = scope.ServiceProvider.GetRequiredService<ICodeFirstContentEditor>();
         var product = editor.Create<ProductPage.Writable>("Cleared product", null, null).ShouldNotBeNull();
@@ -74,7 +80,7 @@ public class ContentEditingIntegrationTests(UmbracoIntegrationFixture fixture) :
     public async Task SaveAndPublish_VariantDocument_PublishesWritableCulture_Async() {
         // Arrange
         EnsureEnabled();
-        using var scope = fixture.Services.CreateScope();
+        using var scope = _fixture.Services.CreateScope();
         await LanguageIntegrationTests.SynchronizeSampleAsync(scope.ServiceProvider);
         var editor = scope.ServiceProvider.GetRequiredService<ICodeFirstContentEditor>();
         var post = editor.Create<BlogPost.Writable>("Writable post", null, "en-US").ShouldNotBeNull();
@@ -99,7 +105,7 @@ public class ContentEditingIntegrationTests(UmbracoIntegrationFixture fixture) :
     public async Task SaveAndPublish_MissingMandatoryValue_ReportsInvalidProperty_Async() {
         // Arrange
         EnsureEnabled();
-        using var scope = fixture.Services.CreateScope();
+        using var scope = _fixture.Services.CreateScope();
         await LanguageIntegrationTests.SynchronizeSampleAsync(scope.ServiceProvider);
         var editor = scope.ServiceProvider.GetRequiredService<ICodeFirstContentEditor>();
         var post = editor.Create<BlogPost.Writable>("Writable post without heading", null, "en-US").ShouldNotBeNull();
@@ -119,7 +125,7 @@ public class ContentEditingIntegrationTests(UmbracoIntegrationFixture fixture) :
     public async Task SaveValidated_MissingMandatoryValue_DoesNotSave_Async(bool setHeading, bool setPublishDate, string invalidAlias) {
         // Arrange
         EnsureEnabled();
-        using var scope = fixture.Services.CreateScope();
+        using var scope = _fixture.Services.CreateScope();
         await LanguageIntegrationTests.SynchronizeSampleAsync(scope.ServiceProvider);
         var editor = scope.ServiceProvider.GetRequiredService<ICodeFirstContentEditor>();
         var contentService = scope.ServiceProvider.GetRequiredService<IContentService>();
@@ -146,7 +152,7 @@ public class ContentEditingIntegrationTests(UmbracoIntegrationFixture fixture) :
     public async Task SaveValidated_ValidDocument_Saves_Async() {
         // Arrange
         EnsureEnabled();
-        using var scope = fixture.Services.CreateScope();
+        using var scope = _fixture.Services.CreateScope();
         await LanguageIntegrationTests.SynchronizeSampleAsync(scope.ServiceProvider);
         var editor = scope.ServiceProvider.GetRequiredService<ICodeFirstContentEditor>();
         var contentService = scope.ServiceProvider.GetRequiredService<IContentService>();
@@ -167,7 +173,7 @@ public class ContentEditingIntegrationTests(UmbracoIntegrationFixture fixture) :
     public async Task SaveAndPublish_PickerValues_AreReadByUmbracosValueConverters_Async() {
         // Arrange
         EnsureEnabled();
-        using var scope = fixture.Services.CreateScope();
+        using var scope = _fixture.Services.CreateScope();
         var services = scope.ServiceProvider;
         await LanguageIntegrationTests.SynchronizeSampleAsync(services);
         var editor = services.GetRequiredService<ICodeFirstContentEditor>();
@@ -199,7 +205,7 @@ public class ContentEditingIntegrationTests(UmbracoIntegrationFixture fixture) :
     public async Task Save_LibraryElement_SavesThroughElementService_Async() {
         // Arrange
         EnsureEnabled();
-        using var scope = fixture.Services.CreateScope();
+        using var scope = _fixture.Services.CreateScope();
         await LanguageIntegrationTests.SynchronizeSampleAsync(scope.ServiceProvider);
         var editor = scope.ServiceProvider.GetRequiredService<ICodeFirstContentEditor>();
         var elementService = scope.ServiceProvider.GetRequiredService<IElementService>();
@@ -224,7 +230,7 @@ public class ContentEditingIntegrationTests(UmbracoIntegrationFixture fixture) :
     public async Task Get_KeyOfOtherContentType_ReturnsNull_Async() {
         // Arrange
         EnsureEnabled();
-        using var scope = fixture.Services.CreateScope();
+        using var scope = _fixture.Services.CreateScope();
         await LanguageIntegrationTests.SynchronizeSampleAsync(scope.ServiceProvider);
         var editor = scope.ServiceProvider.GetRequiredService<ICodeFirstContentEditor>();
         var product = editor.Create<ProductPage.Writable>("Not a blog post", null, null).ShouldNotBeNull();
@@ -246,7 +252,7 @@ public class ContentEditingIntegrationTests(UmbracoIntegrationFixture fixture) :
     }
 
     private void EnsureEnabled() {
-        if(!fixture.IsEnabled) {
+        if(!_fixture.IsEnabled) {
             throw SkipException.ForSkip("Umbraco integration tests are disabled.");
         }
     }

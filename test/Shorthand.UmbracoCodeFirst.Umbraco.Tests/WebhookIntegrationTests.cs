@@ -15,12 +15,18 @@ namespace Shorthand.UmbracoCodeFirst.Umbraco.Tests;
 
 [Trait("Category", "Integration")]
 [Collection("Umbraco integration")]
-public class WebhookIntegrationTests(UmbracoIntegrationFixture fixture) : IClassFixture<UmbracoIntegrationFixture> {
+public class WebhookIntegrationTests : IClassFixture<UmbracoIntegrationFixture> {
+    private readonly UmbracoIntegrationFixture _fixture;
+
+    public WebhookIntegrationTests(UmbracoIntegrationFixture fixture) {
+        _fixture = fixture;
+    }
+
     [Fact]
     public async Task SynchronizeAsync_SampleWebhookWithoutConfiguredUrl_CreatesItDisabledForBlogPosts_Async() {
         // Arrange
         EnsureEnabled();
-        using var scope = fixture.Services.CreateScope();
+        using var scope = _fixture.Services.CreateScope();
         var services = scope.ServiceProvider;
         await LanguageIntegrationTests.SynchronizeSampleAsync(services);
 
@@ -41,7 +47,7 @@ public class WebhookIntegrationTests(UmbracoIntegrationFixture fixture) : IClass
     public async Task ApplyAsync_Webhook_CreatesThenReportsUnchangedThenAppliesConfiguredUrl_Async() {
         // Arrange
         EnsureEnabled();
-        using var scope = fixture.Services.CreateScope();
+        using var scope = _fixture.Services.CreateScope();
         var services = scope.ServiceProvider;
         var token = TestContext.Current.CancellationToken;
         // The webhook filters on Blog Post, which only exists once the sample is synchronized.
@@ -77,7 +83,7 @@ public class WebhookIntegrationTests(UmbracoIntegrationFixture fixture) : IClass
     public async Task Cleanup_OwnedWebhookNoLongerDeclared_IsPreviewedAndDeleted_Async() {
         // Arrange
         EnsureEnabled();
-        using var scope = fixture.Services.CreateScope();
+        using var scope = _fixture.Services.CreateScope();
         var services = scope.ServiceProvider;
         await CreateStore(services, []).ApplyAsync(Webhook("integrationObsolete"), TestContext.Current.CancellationToken);
         var webhookKey = (await GetOwnedWebhookAsync(services, "integrationObsolete")).ShouldNotBeNull().Key;
@@ -132,7 +138,7 @@ public class WebhookIntegrationTests(UmbracoIntegrationFixture fixture) : IClass
             Webhook: new CodeFirstWebhookSettings("Integration webhook", [UmbracoWebhookEvents.ContentPublish], contentTypes ?? []));
 
     private void EnsureEnabled() {
-        if(!fixture.IsEnabled) {
+        if(!_fixture.IsEnabled) {
             throw SkipException.ForSkip("Umbraco integration tests are disabled.");
         }
     }

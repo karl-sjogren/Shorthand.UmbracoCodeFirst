@@ -11,36 +11,56 @@ using Umbraco.Cms.Core.Services;
 
 namespace Shorthand.UmbracoCodeFirst.Backoffice.Synchronization;
 
-internal sealed class SynchronizationCoordinator(
-    CodeFirstSynchronizer synchronizer,
-    ICodeFirstDefinitionRegistry registry,
-    ISynchronizationReportStore reportStore,
-    ICoreScopeProvider scopes,
-    IKeyValueService values,
-    IDistributedLockingMechanismFactory lockingFactory,
-    IConfiguration configuration,
-    TimeProvider timeProvider,
-    ILogger<SynchronizationCoordinator> logger) : ICodeFirstSynchronizer, IDisposable {
+internal sealed class SynchronizationCoordinator : ICodeFirstSynchronizer, IDisposable {
     internal const string CoordinationKey = "shorthand.umbraco-codefirst:synchronization-coordination";
     private readonly string _instance = Guid.NewGuid().ToString("N");
     private readonly SemaphoreSlim _localLock = new(1, 1);
-    private readonly bool _coordinationEnabled = configuration.GetValue<bool>("Shorthand:UmbracoCodeFirst:EnableClusterCoordination");
+    private readonly bool _coordinationEnabled;
     private bool _registered;
     private bool _disposed;
+    private readonly CodeFirstSynchronizer _synchronizer;
+    private readonly ICodeFirstDefinitionRegistry _registry;
+    private readonly ISynchronizationReportStore _reportStore;
+    private readonly ICoreScopeProvider _scopes;
+    private readonly IKeyValueService _values;
+    private readonly IDistributedLockingMechanismFactory _lockingFactory;
+    private readonly TimeProvider _timeProvider;
+    private readonly ILogger<SynchronizationCoordinator> _logger;
+
+    public SynchronizationCoordinator(
+            CodeFirstSynchronizer synchronizer,
+            ICodeFirstDefinitionRegistry registry,
+            ISynchronizationReportStore reportStore,
+            ICoreScopeProvider scopes,
+            IKeyValueService values,
+            IDistributedLockingMechanismFactory lockingFactory,
+            IConfiguration configuration,
+            TimeProvider timeProvider,
+            ILogger<SynchronizationCoordinator> logger) {
+        _synchronizer = synchronizer;
+        _registry = registry;
+        _reportStore = reportStore;
+        _scopes = scopes;
+        _values = values;
+        _lockingFactory = lockingFactory;
+        _timeProvider = timeProvider;
+        _logger = logger;
+        _coordinationEnabled = configuration.GetValue<bool>("Shorthand:UmbracoCodeFirst:EnableClusterCoordination");
+    }
 
     public async Task<SynchronizationReport> SynchronizeAsync(CancellationToken cancellationToken = default) {
         await _localLock.WaitAsync(cancellationToken);
         try {
             ObjectDisposedException.ThrowIf(_disposed, this);
-            if(scopes.Context is not null) {
+            if(_scopes.Context is not null) {
                 throw new InvalidOperationException("Code-first synchronization cannot run inside an existing Umbraco scope.");
             }
 
             if(!_coordinationEnabled) {
-                return await synchronizer.SynchronizeAsync(cancellationToken);
+                return await _synchronizer.SynchronizeAsync(cancellationToken);
             }
 
-            var fingerprint = DefinitionFingerprint.Create(registry.Definitions);
+            var fingerprint = DefinitionFingerprint.Create(_registry.Definitions);
             var timeout = Stopwatch.StartNew();
             while(!TryAcquire(fingerprint)) {
                 if(timeout.Elapsed >= TimeSpan.FromMinutes(2)) {
@@ -51,19 +71,19 @@ internal sealed class SynchronizationCoordinator(
             }
 
             try {
-                return await synchronizer.SynchronizeAsync(cancellationToken);
+                return await _synchronizer.SynchronizeAsync(cancellationToken);
             } finally {
                 ReleaseRun();
             }
         } catch(OperationCanceledException) when(cancellationToken.IsCancellationRequested) {
             throw;
         } catch(Exception exception) {
-            logger.LogError(exception, "Code-first synchronization could not run");
-            var report = new SynchronizationReport(timeProvider.GetUtcNow(), registry.Definitions
+            _logger.LogError(exception, "Code-first synchronization could not run");
+            var report = new SynchronizationReport(_timeProvider.GetUtcNow(), _registry.Definitions
                 .Select(definition => new SynchronizationItem(
                     definition.Kind, definition.Alias, definition.Name, SynchronizationStatus.Failed, exception.Message))
                 .ToArray()) { Error = exception.Message };
-            reportStore.Set(report);
+            _reportStore.Set(report);
             return report;
         } finally {
             _localLock.Release();
@@ -85,7 +105,7 @@ internal sealed class SynchronizationCoordinator(
                         return true;
                     });
                 } catch(Exception exception) {
-                    logger.LogError(exception, "Could not release code-first instance membership; recovery may be required");
+                    _logger.LogError(exception, "Could not release code-first instance membership; recovery may be required");
                 }
             }
         } finally {
@@ -127,22 +147,22 @@ internal sealed class SynchronizationCoordinator(
     });
 
     private bool UpdateState(Func<CoordinationState, bool> update) {
-        if(!lockingFactory.DistributedLockingMechanism.Enabled) {
+        if(!_lockingFactory.DistributedLockingMechanism.Enabled) {
             throw new InvalidOperationException("Code-first synchronization requires an enabled distributed locking mechanism.");
         }
 
-        if(scopes.Context is not null) {
+        if(_scopes.Context is not null) {
             throw new InvalidOperationException("Code-first synchronization cannot run inside an existing Umbraco scope.");
         }
 
-        using var scope = scopes.CreateCoreScope();
+        using var scope = _scopes.CreateCoreScope();
         scope.EagerWriteLock(UmbracoConstants.Locks.KeyValues);
-        var json = values.GetValue(CoordinationKey);
+        var json = _values.GetValue(CoordinationKey);
         var state = ReadState(json);
 
         var changed = update(state);
         if(changed) {
-            values.SetValue(CoordinationKey, JsonSerializer.Serialize(state));
+            _values.SetValue(CoordinationKey, JsonSerializer.Serialize(state));
         }
 
         scope.Complete();

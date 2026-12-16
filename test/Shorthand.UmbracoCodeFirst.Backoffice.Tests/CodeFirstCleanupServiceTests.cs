@@ -1041,8 +1041,11 @@ public class CodeFirstCleanupServiceTests {
         return helper;
     }
 
-    private sealed class TestRegistry(IReadOnlyList<CodeFirstDefinition> definitions)
-        : ICodeFirstDefinitionRegistry {
-        public IReadOnlyList<CodeFirstDefinition> Definitions { get; } = definitions;
+    private sealed class TestRegistry : ICodeFirstDefinitionRegistry {
+        public IReadOnlyList<CodeFirstDefinition> Definitions { get; }
+
+        public TestRegistry(IReadOnlyList<CodeFirstDefinition> definitions) {
+            Definitions = definitions;
+        }
     }
 }

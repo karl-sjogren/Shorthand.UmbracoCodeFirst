@@ -351,17 +351,28 @@ public sealed partial class CodeFirstRegistryGenerator : IIncrementalGenerator {
         }
     }
 
-    private sealed class GroupMetadata(string alias, string name, int sortOrder) {
-        public string Alias { get; } = alias;
+    private sealed class GroupMetadata {
+        public string Alias { get; }
 
-        public string Name { get; } = name;
+        public string Name { get; }
 
-        public int SortOrder { get; } = sortOrder;
+        public int SortOrder { get; }
+
+        public GroupMetadata(string alias, string name, int sortOrder) {
+            Alias = alias;
+            Name = name;
+            SortOrder = sortOrder;
+        }
     }
 
-    private sealed class ValidationMetadata(string expression, string? message) {
-        public string Expression { get; } = expression;
+    private sealed class ValidationMetadata {
+        public string Expression { get; }
 
-        public string? Message { get; } = message;
+        public string? Message { get; }
+
+        public ValidationMetadata(string expression, string? message) {
+            Expression = expression;
+            Message = message;
+        }
     }
 }

@@ -154,20 +154,36 @@ public sealed class TiptapAliasGenerator : IIncrementalGenerator {
     private static string EscapeXml(string value) =>
         value.Replace("&", "&amp;").Replace("<", "&lt;").Replace(">", "&gt;");
 
-    private sealed class AliasMetadata(string name, string alias, string? description) {
-        public string Name { get; } = name;
-        public string Alias { get; } = alias;
-        public string? Description { get; } = description;
+    private sealed class AliasMetadata {
+        public string Name { get; }
+        public string Alias { get; }
+        public string? Description { get; }
+
+        public AliasMetadata(string name, string alias, string? description) {
+            Name = name;
+            Alias = alias;
+            Description = description;
+        }
     }
 
-    private sealed class GroupMetadata(string name, IReadOnlyList<AliasMetadata> aliases) {
-        public string Name { get; } = name;
-        public IReadOnlyList<AliasMetadata> Aliases { get; } = aliases;
+    private sealed class GroupMetadata {
+        public string Name { get; }
+        public IReadOnlyList<AliasMetadata> Aliases { get; }
+
+        public GroupMetadata(string name, IReadOnlyList<AliasMetadata> aliases) {
+            Name = name;
+            Aliases = aliases;
+        }
     }
 
-    private sealed class CatalogResult(IReadOnlyList<GroupMetadata>? groups, string? error) {
-        public IReadOnlyList<GroupMetadata>? Groups { get; } = groups;
-        public string? Error { get; } = error;
+    private sealed class CatalogResult {
+        public IReadOnlyList<GroupMetadata>? Groups { get; }
+        public string? Error { get; }
+
+        public CatalogResult(IReadOnlyList<GroupMetadata>? groups, string? error) {
+            Groups = groups;
+            Error = error;
+        }
 
         public static CatalogResult Success(IReadOnlyList<GroupMetadata> groups) => new(groups, null);
         public static CatalogResult Failure(string error) => new(null, error);

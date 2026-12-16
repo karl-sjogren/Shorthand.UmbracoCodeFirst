@@ -70,8 +70,8 @@ public sealed class CodeFirstBlockType {
     public IReadOnlyList<CodeFirstBlockArea>? Areas { get; set; }
 }
 
-public sealed class CodeFirstBlockArea(string alias) {
-    public string Alias { get; } = alias;
+public sealed class CodeFirstBlockArea {
+    public string Alias { get; }
     public Guid? Key { get; set; }
     public int? ColumnSpan { get; set; }
     public int? RowSpan { get; set; }
@@ -79,6 +79,10 @@ public sealed class CodeFirstBlockArea(string alias) {
     public int? MaxAllowed { get; set; }
     public string? CreateLabel { get; set; }
     public IReadOnlyList<CodeFirstBlockAreaPermission>? SpecifiedAllowance { get; set; }
+
+    public CodeFirstBlockArea(string alias) {
+        Alias = alias;
+    }
 }
 
 public sealed class CodeFirstBlockAreaPermission {
@@ -88,8 +92,13 @@ public sealed class CodeFirstBlockAreaPermission {
     public int? MaxAllowed { get; set; }
 }
 
-public sealed class CodeFirstBlockGroup(string alias, string name) {
-    public string Alias { get; } = alias;
-    public string Name { get; } = name;
+public sealed class CodeFirstBlockGroup {
+    public string Alias { get; }
+    public string Name { get; }
     public Guid? Key { get; set; }
+
+    public CodeFirstBlockGroup(string alias, string name) {
+        Alias = alias;
+        Name = name;
+    }
 }

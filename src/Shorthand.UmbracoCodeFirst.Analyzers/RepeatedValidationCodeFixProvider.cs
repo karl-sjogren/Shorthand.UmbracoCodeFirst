@@ -169,14 +169,21 @@ public sealed class RepeatedValidationCodeFixProvider : CodeFixProvider {
         return CodeFixHelpers.ToPascalIdentifier(source, "Custom") + "ValidationAttribute";
     }
 
-    private sealed class ValidationInfo(
-            string generatedName,
-            string generatedSource,
-            TypeDeclarationSyntax containingType,
-            ImmutableArray<AttributeSyntax> matchingAttributes) {
-        public string GeneratedName { get; } = generatedName;
-        public string GeneratedSource { get; } = generatedSource;
-        public TypeDeclarationSyntax ContainingType { get; } = containingType;
-        public ImmutableArray<AttributeSyntax> MatchingAttributes { get; } = matchingAttributes;
+    private sealed class ValidationInfo {
+        public string GeneratedName { get; }
+        public string GeneratedSource { get; }
+        public TypeDeclarationSyntax ContainingType { get; }
+        public ImmutableArray<AttributeSyntax> MatchingAttributes { get; }
+
+        public ValidationInfo(
+                string generatedName,
+                string generatedSource,
+                TypeDeclarationSyntax containingType,
+                ImmutableArray<AttributeSyntax> matchingAttributes) {
+            GeneratedName = generatedName;
+            GeneratedSource = generatedSource;
+            ContainingType = containingType;
+            MatchingAttributes = matchingAttributes;
+        }
     }
 }

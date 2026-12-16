@@ -99,26 +99,42 @@ internal static class PropertySortOrderHelpers {
     }
 }
 
-internal sealed class PropertySortOrderGroup(string description, ImmutableArray<PropertySortOrderEntry> entries) {
+internal sealed class PropertySortOrderGroup {
     /// <summary>Gets a description of the group for diagnostic messages, such as <c>group 'Contact'</c>.</summary>
-    public string Description { get; } = description;
+    public string Description { get; }
 
     /// <summary>Gets the properties of the group in declaration order.</summary>
-    public ImmutableArray<PropertySortOrderEntry> Entries { get; } = entries;
+    public ImmutableArray<PropertySortOrderEntry> Entries { get; }
 
     /// <summary>Gets whether every property of the group is declared in the same file, so declaration order is defined.</summary>
     public bool IsInSingleFile =>
         Entries.All(entry => entry.Attribute.SyntaxTree == Entries[0].Attribute.SyntaxTree);
+
+    public PropertySortOrderGroup(string description, ImmutableArray<PropertySortOrderEntry> entries) {
+        Description = description;
+        Entries = entries;
+    }
 }
 
-internal sealed class PropertySortOrderEntry(IPropertySymbol property, AttributeSyntax attribute, int sortOrder, bool hasExplicitSortOrder) {
-    public IPropertySymbol Property { get; } = property;
+internal sealed class PropertySortOrderEntry {
+    public IPropertySymbol Property { get; }
 
     /// <summary>Gets the UCFProperty (or derived) attribute of the property.</summary>
-    public AttributeSyntax Attribute { get; } = attribute;
+    public AttributeSyntax Attribute { get; }
 
     /// <summary>Gets the effective sort order; an unset SortOrder counts as 0.</summary>
-    public int SortOrder { get; } = sortOrder;
+    public int SortOrder { get; }
 
-    public bool HasExplicitSortOrder { get; } = hasExplicitSortOrder;
+    public bool HasExplicitSortOrder { get; }
+
+    public PropertySortOrderEntry(
+            IPropertySymbol property,
+            AttributeSyntax attribute,
+            int sortOrder,
+            bool hasExplicitSortOrder) {
+        Property = property;
+        Attribute = attribute;
+        SortOrder = sortOrder;
+        HasExplicitSortOrder = hasExplicitSortOrder;
+    }
 }

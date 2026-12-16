@@ -102,7 +102,13 @@ public class TemplateViewsDirectoryIntegrationTests {
         }
     }
 
-    private sealed class TestRegistry(IReadOnlyList<CodeFirstDefinition> definitions) : ICodeFirstDefinitionRegistry {
-        public IReadOnlyList<CodeFirstDefinition> Definitions => definitions;
+    private sealed class TestRegistry : ICodeFirstDefinitionRegistry {
+        private readonly IReadOnlyList<CodeFirstDefinition> _definitions;
+
+        public IReadOnlyList<CodeFirstDefinition> Definitions => _definitions;
+
+        public TestRegistry(IReadOnlyList<CodeFirstDefinition> definitions) {
+            _definitions = definitions;
+        }
     }
 }

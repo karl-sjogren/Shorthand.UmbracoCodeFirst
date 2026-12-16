@@ -6,20 +6,26 @@ namespace Shorthand.UmbracoCodeFirst.Umbraco.Tests;
 
 [Trait("Category", "Integration")]
 [Collection("Umbraco integration")]
-public class BackofficeOpenApiIntegrationTests(UmbracoIntegrationFixture fixture) : IClassFixture<UmbracoIntegrationFixture> {
+public class BackofficeOpenApiIntegrationTests : IClassFixture<UmbracoIntegrationFixture> {
+    private readonly UmbracoIntegrationFixture _fixture;
+
+    public BackofficeOpenApiIntegrationTests(UmbracoIntegrationFixture fixture) {
+        _fixture = fixture;
+    }
+
     [Fact]
     public async Task GetOpenApiDocumentAsync_BackofficeDocument_ContainsCodeFirstEndpoints_Async() {
         // Arrange
-        if(!fixture.IsEnabled) {
+        if(!_fixture.IsEnabled) {
             throw SkipException.ForSkip("Umbraco integration tests are disabled.");
         }
 
-        var provider = fixture.Services.GetRequiredKeyedService<IOpenApiDocumentProvider>(
+        var provider = _fixture.Services.GetRequiredKeyedService<IOpenApiDocumentProvider>(
             Backoffice.Constants.ApiName);
 
         // Act
         var document = await provider.GetOpenApiDocumentAsync(TestContext.Current.CancellationToken);
-        var management = await fixture.Services.GetRequiredKeyedService<IOpenApiDocumentProvider>("management")
+        var management = await _fixture.Services.GetRequiredKeyedService<IOpenApiDocumentProvider>("management")
             .GetOpenApiDocumentAsync(TestContext.Current.CancellationToken);
         management.Paths.Count.ShouldBeGreaterThan(0, "control: Umbraco's own management document");
 

@@ -496,32 +496,44 @@ public sealed partial class CodeFirstRegistryGenerator {
         return result.ToString();
     }
 
-    private sealed class TemplateDefinition(
-            string alias,
-            string name,
-            string fileName,
-            string relativePath,
-            string contentHash,
-            Location location,
-            string content,
-            string? layoutAlias,
-            Location layoutLocation) {
-        public string Alias { get; } = alias;
+    private sealed class TemplateDefinition {
+        public string Alias { get; }
 
-        public string Name { get; } = name;
+        public string Name { get; }
 
-        public string FileName { get; } = fileName;
+        public string FileName { get; }
 
-        public string RelativePath { get; } = relativePath;
+        public string RelativePath { get; }
 
-        public string ContentHash { get; } = contentHash;
+        public string ContentHash { get; }
 
-        public Location Location { get; } = location;
+        public Location Location { get; }
 
-        public string Content { get; } = content;
+        public string Content { get; }
 
-        public string? LayoutAlias { get; } = layoutAlias;
+        public string? LayoutAlias { get; }
 
-        public Location LayoutLocation { get; } = layoutLocation;
+        public Location LayoutLocation { get; }
+
+        public TemplateDefinition(
+                string alias,
+                string name,
+                string fileName,
+                string relativePath,
+                string contentHash,
+                Location location,
+                string content,
+                string? layoutAlias,
+                Location layoutLocation) {
+            Alias = alias;
+            Name = name;
+            FileName = fileName;
+            RelativePath = relativePath;
+            ContentHash = contentHash;
+            Location = location;
+            Content = content;
+            LayoutAlias = layoutAlias;
+            LayoutLocation = layoutLocation;
+        }
     }
 }

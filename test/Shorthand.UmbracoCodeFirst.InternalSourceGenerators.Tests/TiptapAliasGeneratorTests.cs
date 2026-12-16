@@ -148,11 +148,18 @@ public class TiptapAliasGeneratorTests {
             .GetRunResult().Results.Single();
     }
 
-    private sealed class InMemoryAdditionalText(string path, string content) : AdditionalText {
-        public override string Path { get; } = path;
+    private sealed class InMemoryAdditionalText : AdditionalText {
+        private readonly string _content;
+
+        public override string Path { get; }
+
+        public InMemoryAdditionalText(string path, string content) {
+            _content = content;
+            Path = path;
+        }
 
         public override global::Microsoft.CodeAnalysis.Text.SourceText? GetText(
             CancellationToken cancellationToken = default) =>
-            global::Microsoft.CodeAnalysis.Text.SourceText.From(content);
+            global::Microsoft.CodeAnalysis.Text.SourceText.From(_content);
     }
 }

@@ -6,13 +6,21 @@ using Umbraco.Cms.Core.Services;
 namespace MyProject.HowItWorks;
 
 // <snippet:explicit-synchronization>
-public sealed class RecipeSynchronizationJob(ICodeFirstSynchronizer synchronizer, ILogger<RecipeSynchronizationJob> logger) {
+public sealed class RecipeSynchronizationJob {
+    private readonly ICodeFirstSynchronizer _synchronizer;
+    private readonly ILogger<RecipeSynchronizationJob> _logger;
+
+    public RecipeSynchronizationJob(ICodeFirstSynchronizer synchronizer, ILogger<RecipeSynchronizationJob> logger) {
+        _synchronizer = synchronizer;
+        _logger = logger;
+    }
+
     public async Task RunAsync(CancellationToken cancellationToken) {
         // Call this outside any Umbraco scope: inside one every definition is reported as failed.
-        var report = await synchronizer.SynchronizeAsync(cancellationToken);
+        var report = await _synchronizer.SynchronizeAsync(cancellationToken);
 
         foreach(var item in report.Items.Where(item => item.Status == SynchronizationStatus.Failed)) {
-            logger.LogWarning("{Kind} {Alias} failed: {Message}", item.Kind, item.Alias, item.Message);
+            _logger.LogWarning("{Kind} {Alias} failed: {Message}", item.Kind, item.Alias, item.Message);
         }
     }
 }
