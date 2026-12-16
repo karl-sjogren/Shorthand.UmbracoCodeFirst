@@ -33,7 +33,8 @@ has one property per code-first property, including the ones from compositions:
   writes through.
 
 A property named like a member of `CodeFirstWritableContent` (such as `Name`) hides it. No `Writable` class is
-generated for a declaration that already has a member named `Writable`.
+generated for a declaration that already has a member named `Writable`; [UCF155](../analyzers/ucf155.md)
+warns about it.
 
 ### Value types
 

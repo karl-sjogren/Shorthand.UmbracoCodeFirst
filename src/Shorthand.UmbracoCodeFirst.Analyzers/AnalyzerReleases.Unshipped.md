@@ -17,3 +17,4 @@ UCF151 | CodeFirst | Error | Invalid block editor configuration
 UCF152 | CodeFirst | Error | Invalid validation expression
 UCF153 | CodeFirst | Warning | Duplicate property sort order
 UCF154 | CodeFirst | Info | Property not declared in sort order
+UCF155 | CodeFirst | Warning | Member conflicts with the generated writable model
