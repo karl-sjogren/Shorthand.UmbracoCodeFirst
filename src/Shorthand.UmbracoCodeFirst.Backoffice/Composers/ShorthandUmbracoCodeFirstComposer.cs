@@ -6,6 +6,7 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Shorthand.UmbracoCodeFirst.Backoffice.Cleanup;
 using Shorthand.UmbracoCodeFirst.Backoffice.Contracts;
+using Shorthand.UmbracoCodeFirst.Backoffice.Editing;
 using Shorthand.UmbracoCodeFirst.Backoffice.GeneratedSources;
 using Shorthand.UmbracoCodeFirst.Backoffice.Synchronization;
 using Shorthand.UmbracoCodeFirst.Contracts;
@@ -78,6 +79,7 @@ public sealed class ShorthandUmbracoCodeFirstComposer : IComposer {
         builder.Services.AddSingleton<CodeFirstSynchronizer>();
         builder.Services.AddSingleton<ICodeFirstSynchronizer, SynchronizationCoordinator>();
         builder.Services.AddSingleton<ICodeFirstCleanupService, CodeFirstCleanupService>();
+        builder.Services.AddSingleton<ICodeFirstContentEditor, CodeFirstContentEditor>();
         builder.AddNotificationAsyncHandler<UmbracoApplicationStartingNotification, StartupSynchronizationHandler>();
     }
 

@@ -133,8 +133,8 @@ public class CompositePublishedModelTests {
         var assembly = Assembly.Load(stream.ToArray());
         assembly.GetType("Pages.Probe")!.GetMethod("Run")!.Invoke(null, null).ShouldBe(true);
         var sources = driver.GetRunResult().Results.Single().GeneratedSources;
-        var page = sources.Single(item => item.HintName.Contains("Pages_Page", StringComparison.Ordinal)).SourceText.ToString();
-        var left = sources.Single(item => item.HintName.Contains("Shared_Left", StringComparison.Ordinal)).SourceText.ToString();
+        var page = sources.Single(item => item.HintName.Contains("Pages_Page.PublishedModel", StringComparison.Ordinal)).SourceText.ToString();
+        var left = sources.Single(item => item.HintName.Contains("Shared_Left.PublishedModel", StringComparison.Ordinal)).SourceText.ToString();
         var registry = sources.Single(item => item.HintName == "CodeFirstRegistry.g.cs").SourceText.ToString();
         page.Split("public global::System.String? Title", StringSplitOptions.None).Length.ShouldBe(2);
         left.ShouldContain("interface ILeft : IPublishedContent, global::Shared.IBase");

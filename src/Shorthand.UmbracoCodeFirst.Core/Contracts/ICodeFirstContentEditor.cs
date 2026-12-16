@@ -1,0 +1,34 @@
+using Shorthand.UmbracoCodeFirst.Editing;
+
+namespace Shorthand.UmbracoCodeFirst.Contracts;
+
+/// <summary>
+/// Gets, creates and saves content through the generated <c>Writable</c> models, for example
+/// <c>editor.Get&lt;BlogPost.Writable&gt;(key, "en-US")</c>.
+/// </summary>
+public interface ICodeFirstContentEditor {
+    /// <summary>
+    /// Gets a writable model for the content item with <paramref name="key"/>, or <see langword="null"/> when there
+    /// is no such item or it is of another content type.
+    /// </summary>
+    /// <param name="culture">The culture that culture-variant properties and the name are read and written in.</param>
+    TWritable? Get<TWritable>(Guid key, string? culture)
+        where TWritable : CodeFirstWritableContent, ICodeFirstWritable<TWritable>;
+
+    /// <summary>
+    /// Creates a new, unsaved content item, or returns <see langword="null"/> when the content type or the parent
+    /// does not exist.
+    /// </summary>
+    /// <param name="parentKey">The parent document or element folder; <see langword="null"/> creates it at the root.</param>
+    /// <param name="culture">The culture that culture-variant properties and the name are read and written in.</param>
+    TWritable? Create<TWritable>(string name, Guid? parentKey, string? culture)
+        where TWritable : CodeFirstWritableContent, ICodeFirstWritable<TWritable>;
+
+    CodeFirstSaveResult Save(CodeFirstWritableContent writable);
+
+    /// <summary>
+    /// Saves and publishes the item: <see cref="CodeFirstWritableContent.Culture"/> when it is set and the content
+    /// type varies by culture, otherwise every culture.
+    /// </summary>
+    CodeFirstSaveResult SaveAndPublish(CodeFirstWritableContent writable);
+}
